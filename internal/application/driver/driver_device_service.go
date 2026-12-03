@@ -11,19 +11,18 @@ import (
 	appevents "github.com/ashadashraf/ride-hail-app/internal/application/events"
 	"github.com/ashadashraf/ride-hail-app/internal/domain/events"
 	"github.com/ashadashraf/ride-hail-app/internal/domain/outbox"
-	"github.com/ashadashraf/ride-hail-app/internal/infrastructure/postgres"
 	"github.com/ashadashraf/ride-hail-app/internal/ports"
 	"github.com/google/uuid"
 )
 
 type DriverDeviceService struct {
-	txManager     *postgres.TxManager
+	txManager     ports.TransactionManager
 	pushTokenRepo ports.DriverPushTokenRepository
 	outboxRepo    ports.OutboxRepository
 }
 
 func NewDriverDeviceService(
-	txManager *postgres.TxManager,
+	txManager ports.TransactionManager,
 	pushTokenRepo ports.DriverPushTokenRepository,
 	outboxRepo ports.OutboxRepository,
 ) *DriverDeviceService {

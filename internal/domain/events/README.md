@@ -4,13 +4,13 @@
 Defines the schema and payload contracts for all domain events published across the system.
 
 ## Public Interface
-`DriverStatusChangedEvent`, `DriverLocationUpdatedEvent`, `DriverDeviceHeartbeatEvent`, `MatchingAttemptStartedEvent`, `DriverOfferSentEvent`, event type constants.
+`Event`, `RideRequestedEvent`, `RideAcceptedEvent`, `MatchingStartedEvent`, `MatchingRetryEvent`, `DriverOfferedEvent`, `DriverAcceptedEvent`, `DriverRejectedEvent`, `DriverTimeoutProcessedEvent`, and driver status/device events.
 
 ## Dependencies
 `github.com/google/uuid`, `time`.
 
 ## Invariants & Gotchas
-Ride request and acceptance event payloads use the current snake_case JSON contract (`ride_id`, `pickup_latitude`, `pickup_longitude`, and `driver_id`). In-repository producers and consumers change together; no legacy decoding is provided.
+Ride, matching, and driver response event payloads use snake_case JSON fields. `MatchingRetryEvent` contains `ride_id` and a positive `matching_generation`; timeout recovery sets the generation so delayed retries can be fenced. Invalid retry generations are permanent event errors. In-repository producers and consumers change together.
 
 ## Human-Approval Required
 No (unless changing existing field schemas).

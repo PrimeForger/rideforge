@@ -7,18 +7,21 @@ import (
 	"github.com/ashadashraf/ride-hail-app/internal/application/dispatch/discovery/expansion"
 	"github.com/ashadashraf/ride-hail-app/internal/application/dispatch/discovery/refinement"
 	"github.com/ashadashraf/ride-hail-app/internal/application/dispatch/discovery/search"
-	"github.com/ashadashraf/ride-hail-app/internal/infrastructure/geo"
 )
 
 type H3Strategy struct {
-	h3            *geo.H3Service
+	h3            h3CenterLocator
 	expander      *expansion.RingExpander
 	budgetFactory search.BudgetFactory
 	refiner       refinement.Refiner
 }
 
+type h3CenterLocator interface {
+	CenterCell(float64, float64) (string, error)
+}
+
 func NewH3Strategy(
-	h3 *geo.H3Service,
+	h3 h3CenterLocator,
 	expander *expansion.RingExpander,
 	budgetFactory search.BudgetFactory,
 	refiner refinement.Refiner,
@@ -59,6 +62,7 @@ func (s *H3Strategy) FindCandidates(
 	if err := s.expander.Search(
 		ctx,
 		state,
+		req.CandidateFilter,
 	); err != nil {
 		return search.Result{}, err
 	}

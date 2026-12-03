@@ -9,18 +9,17 @@ import (
 	appevents "github.com/ashadashraf/ride-hail-app/internal/application/events"
 	"github.com/ashadashraf/ride-hail-app/internal/domain/events"
 	"github.com/ashadashraf/ride-hail-app/internal/domain/outbox"
-	"github.com/ashadashraf/ride-hail-app/internal/infrastructure/postgres"
 	"github.com/ashadashraf/ride-hail-app/internal/ports"
 	"github.com/google/uuid"
 )
 
 type DriverResponseCommandService struct {
-	txManager  *postgres.TxManager
+	txManager  ports.TransactionManager
 	outboxRepo ports.OutboxRepository
 }
 
 func NewDriverResponseCommandService(
-	txManager *postgres.TxManager,
+	txManager ports.TransactionManager,
 	outboxRepo ports.OutboxRepository,
 ) *DriverResponseCommandService {
 	return &DriverResponseCommandService{

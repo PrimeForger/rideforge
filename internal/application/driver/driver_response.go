@@ -4,7 +4,6 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
-	"errors"
 	"time"
 
 	appevents "github.com/ashadashraf/ride-hail-app/internal/application/events"
@@ -21,11 +20,14 @@ import (
 )
 
 type DriverResponseService struct {
-	rideRepo   ports.RideRepository
-	driverRepo ports.DriverRepository
-	locker     ports.DriverLocker
-	outboxRepo ports.OutboxRepository
-	logger     *zap.Logger
+	rideRepo      ports.RideRepository
+	driverRepo    ports.DriverRepository
+	locker        ports.DriverLocker
+	outboxRepo    ports.OutboxRepository
+	geography     ports.GeographicResolver
+	servicePolicy ports.ServiceAreaPolicy
+	authorization ports.DriverOperatingAuthorization
+	logger        *zap.Logger
 }
 
 func NewDriverResponseService(
@@ -33,14 +35,20 @@ func NewDriverResponseService(
 	driverRepo ports.DriverRepository,
 	locker ports.DriverLocker,
 	outboxRepo ports.OutboxRepository,
+	geography ports.GeographicResolver,
+	servicePolicy ports.ServiceAreaPolicy,
+	authorization ports.DriverOperatingAuthorization,
 	logger *zap.Logger,
 ) *DriverResponseService {
 	return &DriverResponseService{
-		rideRepo:   rideRepo,
-		driverRepo: driverRepo,
-		locker:     locker,
-		outboxRepo: outboxRepo,
-		logger:     logger,
+		rideRepo:      rideRepo,
+		driverRepo:    driverRepo,
+		locker:        locker,
+		outboxRepo:    outboxRepo,
+		geography:     geography,
+		servicePolicy: servicePolicy,
+		authorization: authorization,
+		logger:        logger,
 	}
 }
 
@@ -79,7 +87,7 @@ func (s *DriverResponseService) HandleDriverAccepted(
 		zap.String("driver_id", driverID.String()),
 	)
 
-	r, err := s.rideRepo.GetByIDTx(ctx, tx, rideID)
+	r, err := s.rideRepo.GetByIDForUpdateTx(ctx, tx, rideID)
 	if err != nil {
 		s.logger.Error("failed to fetch ride for driver acceptance",
 			zap.String("ride_id", rideID.String()),
@@ -91,8 +99,11 @@ func (s *DriverResponseService) HandleDriverAccepted(
 
 	span.SetAttributes(attribute.String("ride.status", string(r.Status)))
 
-	// Already accepted by another driver.
+	// An already committed assignment is idempotent only for its winning driver.
 	if r.Status == ride.StatusAccepted {
+		if r.DriverID != driverID {
+			return fail(ports.ErrRideAlreadyAssigned, "ride_already_assigned")
+		}
 		span.SetAttributes(attribute.String("driver_response.result", "already_accepted"))
 		span.SetStatus(codes.Ok, "already accepted")
 
@@ -104,7 +115,7 @@ func (s *DriverResponseService) HandleDriverAccepted(
 	}
 
 	if r.Status != ride.StatusMatching {
-		err := errors.New("ride is not in matching state")
+		err := ports.ErrRideNotMatchable
 
 		s.logger.Warn("driver acceptance rejected because ride is not matching",
 			zap.String("ride_id", rideID.String()),
@@ -141,13 +152,26 @@ func (s *DriverResponseService) HandleDriverAccepted(
 		return fail(err, "assign_driver_failed")
 	}
 
-	if err := s.rideRepo.SaveTx(ctx, tx, r); err != nil {
-		return fail(err, "ride_save_failed")
-	}
-
 	// Winner becomes BUSY.
 	if err := s.driverRepo.MarkDriverBusyTx(ctx, tx, driverID); err != nil {
 		return fail(err, "mark_driver_busy_failed")
+	}
+	if s.geography == nil || s.servicePolicy == nil || s.authorization == nil {
+		return fail(ports.ErrGeographyUnresolved, "geography_unconfigured")
+	}
+	rideGeo, err := s.geography.GetRideGeographyTx(ctx, tx, rideID)
+	if err != nil {
+		return fail(err, "ride_geography_failed")
+	}
+	if err := s.servicePolicy.ValidateRouteTx(ctx, tx, rideGeo); err != nil {
+		return fail(err, "ride_serviceability_failed")
+	}
+	if err := s.authorization.CheckDriverTx(ctx, tx, rideGeo, driverID); err != nil {
+		return fail(err, "driver_authorization_failed")
+	}
+
+	if err := s.rideRepo.SaveTx(ctx, tx, r); err != nil {
+		return fail(err, "ride_save_failed")
 	}
 
 	// Expire loser offers.
@@ -248,7 +272,7 @@ func (s *DriverResponseService) HandleDriverRejected(
 
 	span.SetAttributes(attribute.String("ride.status", string(r.Status)))
 
-	// If already accepted by another driver → ignore
+	// If already accepted by another driver â†’ ignore
 	if r.Status == ride.StatusAccepted {
 		accResult = "already_accepted"
 		span.SetAttributes(attribute.String("driver_response.result", "already_accepted"))
@@ -296,133 +320,6 @@ func (s *DriverResponseService) HandleDriverRejected(
 
 	span.SetAttributes(attribute.String("driver_response.result", "rejected"))
 	span.SetStatus(codes.Ok, "rejected")
-
-	return nil
-}
-
-func (s *DriverResponseService) HandleDriverTimeout(
-	ctx context.Context,
-	tx *sql.Tx,
-	rideID uuid.UUID,
-	driverID uuid.UUID,
-	offerAcked bool,
-	deliveryStatus string,
-) error {
-	start := time.Now()
-	accResult := "timeout"
-
-	ctx, span := driverResponseTracer.Start(ctx, "dispatch.acceptance")
-	defer func() {
-		observability.DispatchAcceptanceDurationSeconds.WithLabelValues(accResult).Observe(time.Since(start).Seconds())
-		span.End()
-	}()
-
-	span.SetAttributes(
-		attribute.String("ride.id", rideID.String()),
-		attribute.String("driver.id", driverID.String()),
-		attribute.Bool("offer.acked", offerAcked),
-		attribute.String("offer.delivery_status", deliveryStatus),
-	)
-
-	fail := func(err error, status string) error {
-		accResult = "error"
-		span.RecordError(err)
-		span.SetAttributes(attribute.String("driver_response.result", status))
-		span.SetStatus(codes.Error, status)
-		return err
-	}
-
-	s.logger.Warn("driver offer timed out",
-		zap.String("ride_id", rideID.String()),
-		zap.String("driver_id", driverID.String()),
-		zap.Bool("offer_acked", offerAcked),
-		zap.String("delivery_status", deliveryStatus),
-	)
-
-	// 1. Check ride state (important!)
-	r, err := s.rideRepo.GetByIDTx(ctx, tx, rideID)
-	if err != nil {
-		return fail(err, "ride_fetch_failed")
-	}
-
-	span.SetAttributes(attribute.String("ride.status", string(r.Status)))
-
-	// If already accepted → ignore timeout
-	if r.Status == ride.StatusAccepted {
-		span.SetAttributes(attribute.String("driver_response.result", "already_accepted"))
-		span.SetStatus(codes.Ok, "already accepted")
-
-		s.logger.Warn("driver timeout ignored because ride already accepted",
-			zap.String("ride_id", rideID.String()),
-			zap.String("driver_id", driverID.String()),
-		)
-		return nil
-	}
-
-	// 2. Mark offer as TIMEOUT (or REJECTED)
-	if err := s.driverRepo.MarkDriverTimeoutTx(ctx, tx, rideID, driverID); err != nil {
-		return fail(err, "mark_offer_timeout_failed")
-	}
-
-	// 3. Release lock
-	ok, err := s.locker.Release(ctx, driverID, rideID)
-	if err != nil {
-		s.logger.Error("failed to release timed-out driver lock",
-			zap.String("ride_id", rideID.String()),
-			zap.String("driver_id", driverID.String()),
-			zap.Error(err),
-		)
-		span.RecordError(err)
-		span.SetAttributes(attribute.Bool("driver_response.lock_release_error", true))
-	} else if !ok {
-		s.logger.Warn("release skipped: driver not reserved for ride",
-			zap.String("ride_id", rideID.String()),
-			zap.String("driver_id", driverID.String()),
-		)
-		span.SetAttributes(attribute.Bool("driver_response.lock_release_skipped", true))
-	} else {
-		span.SetAttributes(attribute.Bool("driver_response.lock_released", true))
-	}
-
-	reason := "DELIVERY_UNCONFIRMED"
-	if offerAcked {
-		reason = "ACKED_BUT_NO_RESPONSE"
-	} else if deliveryStatus == string(ride.OfferDeliveryWebSocketSent) ||
-		deliveryStatus == string(ride.OfferDeliveryPushSent) {
-		reason = "DELIVERED_BUT_NOT_ACKED"
-	}
-
-	span.SetAttributes(attribute.String("offer.timeout_reason", reason))
-
-	processedEvent := events.DriverTimeoutProcessedEvent{
-		RideID:         rideID,
-		DriverID:       driverID,
-		OfferAcked:     offerAcked,
-		DeliveryStatus: deliveryStatus,
-		TimeoutReason:  reason,
-	}
-
-	if err := s.insertOutboxEvent(ctx, tx, rideID, processedEvent); err != nil {
-		return fail(err, "driver_timeout_processed_outbox_failed")
-	}
-
-	// 4. Emit retry event
-	retryEvent := events.MatchingRetryEvent{
-		RideID: rideID,
-	}
-
-	if err := s.insertOutboxEvent(ctx, tx, rideID, retryEvent); err != nil {
-		return fail(err, "matching_retry_outbox_failed")
-	}
-
-	span.SetAttributes(attribute.String("driver_response.result", "timeout_processed"))
-	span.SetStatus(codes.Ok, "timeout processed")
-
-	s.logger.Info("matching retry emitted after driver timeout",
-		zap.String("ride_id", rideID.String()),
-		zap.String("driver_id", driverID.String()),
-		zap.String("timeout_reason", reason),
-	)
 
 	return nil
 }

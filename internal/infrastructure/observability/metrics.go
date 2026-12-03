@@ -22,6 +22,27 @@ var (
 		},
 		[]string{"delivery_status"},
 	)
+	RealtimeWebSocketConnections = prometheus.NewGauge(prometheus.GaugeOpts{
+		Name: "realtime_websocket_connections",
+		Help: "Current driver WebSocket connections on this API process",
+	})
+	OfferRouteSubscriberHealthy = prometheus.NewGauge(prometheus.GaugeOpts{
+		Name: "offer_route_subscriber_healthy",
+		Help: "Whether this API process has an active offer route subscription",
+	})
+	OfferRouteEventsTotal = prometheus.NewCounterVec(prometheus.CounterOpts{
+		Name: "offer_route_events_total",
+		Help: "Offer route, write, recovery, acknowledgement, and fallback outcomes",
+	}, []string{"result"})
+	DriverLocationUpdatesTotal = prometheus.NewCounterVec(prometheus.CounterOpts{
+		Name: "driver_location_updates_total",
+		Help: "Driver location update outcomes by transport",
+	}, []string{"transport", "outcome"})
+	DriverLocationUpdateDurationSeconds = prometheus.NewHistogramVec(prometheus.HistogramOpts{
+		Name:    "driver_location_update_duration_seconds",
+		Help:    "Driver location validation and Redis mutation latency",
+		Buckets: prometheus.ExponentialBuckets(0.001, 2, 13),
+	}, []string{"transport"})
 
 	DriverResponsesTotal = prometheus.NewCounterVec(
 		prometheus.CounterOpts{
@@ -38,6 +59,41 @@ var (
 		},
 		[]string{"reason"},
 	)
+
+	OfferExpirationBacklog = prometheus.NewGauge(prometheus.GaugeOpts{
+		Name: "offer_expiration_backlog",
+		Help: "Outstanding offers eligible for deadline recovery",
+	})
+	OfferExpirationResultsTotal = prometheus.NewCounterVec(prometheus.CounterOpts{
+		Name: "offer_expiration_results_total",
+		Help: "PostgreSQL offer expiration processing outcomes",
+	}, []string{"result"})
+	OfferExpirationDelaySeconds = prometheus.NewHistogram(prometheus.HistogramOpts{
+		Name:    "offer_expiration_delay_seconds",
+		Help:    "Delay between offer deadline and durable expiration",
+		Buckets: prometheus.ExponentialBuckets(0.1, 2, 12),
+	})
+	OutboxPending = prometheus.NewGauge(prometheus.GaugeOpts{
+		Name: "outbox_pending",
+		Help: "Outstanding unpublished outbox rows",
+	})
+	OutboxOldestAgeSeconds = prometheus.NewGauge(prometheus.GaugeOpts{
+		Name: "outbox_oldest_unpublished_age_seconds",
+		Help: "Age of the oldest unpublished outbox row",
+	})
+	OutboxResultsTotal = prometheus.NewCounterVec(prometheus.CounterOpts{
+		Name: "outbox_publication_results_total",
+		Help: "Outbox claim, publication, and finalization outcomes",
+	}, []string{"result"})
+	OutboxRetryAttemptsTotal = prometheus.NewCounter(prometheus.CounterOpts{
+		Name: "outbox_retry_attempts_total",
+		Help: "Outbox claims after a previous attempt",
+	})
+	OutboxPublicationDurationSeconds = prometheus.NewHistogram(prometheus.HistogramOpts{
+		Name:    "outbox_publication_duration_seconds",
+		Help:    "Kafka acknowledgement time for one outbox event",
+		Buckets: prometheus.DefBuckets,
+	})
 
 	MatchingDurationSeconds = prometheus.NewHistogram(
 		prometheus.HistogramOpts{
@@ -124,6 +180,26 @@ var (
 			Help: "Kafka events processed",
 		},
 		[]string{"event_type", "result"},
+	)
+
+	KafkaRetriesTotal = prometheus.NewCounterVec(
+		prometheus.CounterOpts{Name: "kafka_consumer_retries_total", Help: "Handler retry attempts after the initial attempt"},
+		[]string{"event_type"},
+	)
+	KafkaRetryExhaustionsTotal = prometheus.NewCounterVec(
+		prometheus.CounterOpts{Name: "kafka_consumer_retry_exhaustions_total", Help: "Messages whose handler retries were exhausted"},
+		[]string{"event_type"},
+	)
+	KafkaDLQPublicationsTotal = prometheus.NewCounterVec(
+		prometheus.CounterOpts{Name: "kafka_consumer_dlq_publications_total", Help: "DLQ publication attempts by result"},
+		[]string{"result"},
+	)
+	KafkaOffsetCommitFailuresTotal = prometheus.NewCounter(
+		prometheus.CounterOpts{Name: "kafka_consumer_offset_commit_failures_total", Help: "Source offset commit failures"},
+	)
+	KafkaEventProcessingDurationSeconds = prometheus.NewHistogramVec(
+		prometheus.HistogramOpts{Name: "kafka_consumer_event_processing_duration_seconds", Help: "Processing duration through source commit", Buckets: prometheus.DefBuckets},
+		[]string{"event_type"},
 	)
 
 	HeartbeatRecoveryScansTotal = prometheus.NewCounterVec(
@@ -257,6 +333,19 @@ var (
 		},
 	)
 
+	ProjectionRecoveryRunsTotal = prometheus.NewCounterVec(
+		prometheus.CounterOpts{Name: "projection_recovery_runs_total", Help: "Recovery passes by projection and outcome"},
+		[]string{"projection", "outcome"},
+	)
+	ProjectionRecoveryRecordsTotal = prometheus.NewCounterVec(
+		prometheus.CounterOpts{Name: "projection_recovery_records_total", Help: "Records examined or repaired by recovery"},
+		[]string{"projection", "action"},
+	)
+	ProjectionRecoveryDurationSeconds = prometheus.NewHistogramVec(
+		prometheus.HistogramOpts{Name: "projection_recovery_duration_seconds", Help: "Recovery pass duration in seconds", Buckets: prometheus.DefBuckets},
+		[]string{"projection"},
+	)
+
 	// Stage 7 / Phase B — Hot Cell & Occupancy Metrics
 
 	HotCellClassificationsTotal = prometheus.NewCounterVec(
@@ -304,8 +393,21 @@ var (
 	collectors = []prometheus.Collector{
 		MatchingAttemptsTotal,
 		DriverOffersTotal,
+		RealtimeWebSocketConnections,
+		OfferRouteSubscriberHealthy,
+		OfferRouteEventsTotal,
+		DriverLocationUpdatesTotal,
+		DriverLocationUpdateDurationSeconds,
 		DriverResponsesTotal,
 		DriverTimeoutsTotal,
+		OfferExpirationBacklog,
+		OfferExpirationResultsTotal,
+		OfferExpirationDelaySeconds,
+		OutboxPending,
+		OutboxOldestAgeSeconds,
+		OutboxResultsTotal,
+		OutboxRetryAttemptsTotal,
+		OutboxPublicationDurationSeconds,
 		MatchingDurationSeconds,
 		H3CellUpdatesTotal,
 		H3DriverRemovalsTotal,
@@ -315,6 +417,11 @@ var (
 		H3IndexedDrivers,
 		RedisOperationsTotal,
 		KafkaEventsProcessedTotal,
+		KafkaRetriesTotal,
+		KafkaRetryExhaustionsTotal,
+		KafkaDLQPublicationsTotal,
+		KafkaOffsetCommitFailuresTotal,
+		KafkaEventProcessingDurationSeconds,
 		HeartbeatRecoveryScansTotal,
 		HeartbeatRecoveriesTotal,
 		HeartbeatRecoveryDurationSeconds,
@@ -330,6 +437,9 @@ var (
 		CellDemandEventsTotal,
 		CellActiveDemandTotal,
 		DemandReconciliationDurationSeconds,
+		ProjectionRecoveryRunsTotal,
+		ProjectionRecoveryRecordsTotal,
+		ProjectionRecoveryDurationSeconds,
 		HotCellClassificationsTotal,
 		CellImbalanceRatio,
 		HotCellsActiveTotal,

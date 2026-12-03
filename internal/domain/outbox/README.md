@@ -4,13 +4,13 @@
 Defines the outbox event entity ensuring at-least-once asynchronous event publishing across database transaction boundaries.
 
 ## Public Interface
-`OutboxEvent` struct (`ID`, `AggregateType`, `AggregateID`, `EventType`, `Payload`, `Headers`, `Status`, `RetryCount`, `CreatedAt`), `OutboxStatus` enum (`Pending`, `Published`, `Failed`).
+`Event` struct (`ID`, `AggregateID`, `EventType`, `Payload`, `CreatedAt`, `Published`, `ProcessedAt`) and `NewEvent`.
 
 ## Dependencies
 `github.com/google/uuid`, `time`. Pure domain.
 
 ## Invariants & Gotchas
-Outbox records must ALWAYS be inserted inside the same database transaction as the state change they announce (e.g. creating a ride or accepting an offer).
+Outbox records must be inserted inside the same database transaction as the state change they announce (e.g. creating a ride or accepting an offer). `NewEvent` assigns a stable outbox row ID and an application timestamp; the PostgreSQL adapter assigns publication order when inserting the event. The JSON envelope inside `Payload` has its own stable event ID for consumer deduplication.
 
 ## Human-Approval Required
 Yes. Modifying outbox behavior directly impacts event publishing consistency and data integrity.

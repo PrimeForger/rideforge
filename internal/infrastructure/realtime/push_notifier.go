@@ -2,35 +2,23 @@ package realtime
 
 import (
 	"context"
-	"log"
+	"errors"
 
-	"github.com/ashadashraf/ride-hail-app/internal/infrastructure/redis"
 	"github.com/google/uuid"
 )
 
-type NoopPushNotifier struct {
-	driverCache *redis.DriverCache
+type UnavailablePushNotifier struct{}
+
+var ErrPushUnavailable = errors.New("push provider is not configured")
+
+func NewUnavailablePushNotifier() *UnavailablePushNotifier {
+	return &UnavailablePushNotifier{}
 }
 
-func NewNoopPushNotifier(driverCache *redis.DriverCache) *NoopPushNotifier {
-	return &NoopPushNotifier{driverCache: driverCache}
-}
-
-func (n *NoopPushNotifier) SendRideOffer(
+func (n *UnavailablePushNotifier) SendRideOffer(
 	ctx context.Context,
 	rideID uuid.UUID,
 	driverID uuid.UUID,
 ) error {
-	tokens, err := n.driverCache.GetPushTokens(ctx, driverID)
-	if err != nil {
-		return err
-	}
-
-	if len(tokens) == 0 {
-		log.Printf("no push tokens found: driver_id=%s", driverID)
-		return nil
-	}
-
-	log.Printf("would send push to %d tokens: ride_id=%s driver_id=%s", len(tokens), rideID, driverID)
-	return nil
+	return ErrPushUnavailable
 }

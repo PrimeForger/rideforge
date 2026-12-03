@@ -5,6 +5,7 @@ import (
 	"math"
 	"testing"
 
+	"github.com/ashadashraf/ride-hail-app/internal/infrastructure/redis"
 	"github.com/google/uuid"
 )
 
@@ -22,11 +23,8 @@ func TestDriverLocationService_RejectsInvalidCoordinates(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if err := service.ProcessRealtimeLocation(context.Background(), uuid.Nil, tt.lat, tt.lng, 1, 0, 0, 1); err != ErrInvalidCoordinates {
-				t.Errorf("ProcessRealtimeLocation() error = %v, want %v", err, ErrInvalidCoordinates)
-			}
-			if err := service.PersistLocation(context.Background(), uuid.Nil, tt.lat, tt.lng); err != ErrInvalidCoordinates {
-				t.Errorf("PersistLocation() error = %v, want %v", err, ErrInvalidCoordinates)
+			if err := service.ProcessLocation(context.Background(), "test", uuid.Nil, redis.DriverSession{}, tt.lat, tt.lng, 1, 0, 0, 1); err != ErrInvalidCoordinates {
+				t.Errorf("ProcessLocation() error = %v, want %v", err, ErrInvalidCoordinates)
 			}
 		})
 	}

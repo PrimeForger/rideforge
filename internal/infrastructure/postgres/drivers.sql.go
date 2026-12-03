@@ -12,6 +12,28 @@ import (
 	"github.com/google/uuid"
 )
 
+const driverAcceptPendingOfferTx = `-- name: DriverAcceptPendingOfferTx :execrows
+UPDATE ride_driver_offers AS offer
+    SET status = 'ACCEPTED'
+    WHERE offer.ride_id = $1 AND offer.driver_id = $2
+      AND offer.status = 'OFFERED'
+      AND offer.expires_at > clock_timestamp()
+      AND offer.attempt = (SELECT dispatch_attempt FROM rides WHERE id = $1)
+`
+
+type DriverAcceptPendingOfferTxParams struct {
+	RideID   uuid.UUID
+	DriverID uuid.UUID
+}
+
+func (q *Queries) DriverAcceptPendingOfferTx(ctx context.Context, arg DriverAcceptPendingOfferTxParams) (int64, error) {
+	result, err := q.db.ExecContext(ctx, driverAcceptPendingOfferTx, arg.RideID, arg.DriverID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
+}
+
 const driverCountRideAttemptsTx = `-- name: DriverCountRideAttemptsTx :one
 SELECT COUNT(*) FROM ride_driver_offers WHERE ride_id = $1
 `
@@ -81,14 +103,15 @@ func (q *Queries) DriverGetActiveOfferDriversTx(ctx context.Context, arg DriverG
 }
 
 const driverGetAvailableDrivers = `-- name: DriverGetAvailableDrivers :many
-SELECT id, status, lat, lng FROM drivers WHERE status = 'ONLINE'
+SELECT id, status, lat, lng, status_revision FROM drivers WHERE status = 'ONLINE'
 `
 
 type DriverGetAvailableDriversRow struct {
-	ID     uuid.UUID
-	Status string
-	Lat    sql.NullFloat64
-	Lng    sql.NullFloat64
+	ID             uuid.UUID
+	Status         string
+	Lat            sql.NullFloat64
+	Lng            sql.NullFloat64
+	StatusRevision int64
 }
 
 func (q *Queries) DriverGetAvailableDrivers(ctx context.Context) ([]DriverGetAvailableDriversRow, error) {
@@ -105,6 +128,7 @@ func (q *Queries) DriverGetAvailableDrivers(ctx context.Context) ([]DriverGetAva
 			&i.Status,
 			&i.Lat,
 			&i.Lng,
+			&i.StatusRevision,
 		); err != nil {
 			return nil, err
 		}
@@ -156,18 +180,19 @@ func (q *Queries) DriverGetAvailableDriversExcludingTx(ctx context.Context, ride
 }
 
 const driverGetByID = `-- name: DriverGetByID :one
-SELECT id, status FROM drivers WHERE id=$1
+SELECT id, status, status_revision FROM drivers WHERE id=$1
 `
 
 type DriverGetByIDRow struct {
-	ID     uuid.UUID
-	Status string
+	ID             uuid.UUID
+	Status         string
+	StatusRevision int64
 }
 
 func (q *Queries) DriverGetByID(ctx context.Context, id uuid.UUID) (DriverGetByIDRow, error) {
 	row := q.db.QueryRowContext(ctx, driverGetByID, id)
 	var i DriverGetByIDRow
-	err := row.Scan(&i.ID, &i.Status)
+	err := row.Scan(&i.ID, &i.Status, &i.StatusRevision)
 	return i, err
 }
 
@@ -275,16 +300,31 @@ func (q *Queries) DriverGetEligibleDriversTx(ctx context.Context, arg DriverGetE
 	return items, nil
 }
 
+const driverGetStatusRevision = `-- name: DriverGetStatusRevision :one
+SELECT status_revision FROM drivers WHERE id = $1
+`
+
+func (q *Queries) DriverGetStatusRevision(ctx context.Context, id uuid.UUID) (int64, error) {
+	row := q.db.QueryRowContext(ctx, driverGetStatusRevision, id)
+	var status_revision int64
+	err := row.Scan(&status_revision)
+	return status_revision, err
+}
+
 const driverInsertRideOfferTx = `-- name: DriverInsertRideOfferTx :execrows
-INSERT INTO ride_driver_offers (ride_id, driver_id, status, attempt)
-		VALUES ($1, $2, $3, $4)
+INSERT INTO ride_driver_offers (ride_id, driver_id, status, attempt, expires_at)
+	SELECT $1, $2, $3, $4, clock_timestamp() + ($6::bigint * interval '1 millisecond') FROM rides
+	WHERE id = $1 AND status = 'MATCHING' AND dispatch_attempt = $5
+	FOR UPDATE
 `
 
 type DriverInsertRideOfferTxParams struct {
-	RideID   uuid.UUID
-	DriverID uuid.UUID
-	Status   string
-	Attempt  int32
+	RideID          uuid.UUID
+	DriverID        uuid.UUID
+	Status          string
+	Attempt         int32
+	DispatchAttempt int32
+	Column6         int64
 }
 
 func (q *Queries) DriverInsertRideOfferTx(ctx context.Context, arg DriverInsertRideOfferTxParams) (int64, error) {
@@ -293,6 +333,8 @@ func (q *Queries) DriverInsertRideOfferTx(ctx context.Context, arg DriverInsertR
 		arg.DriverID,
 		arg.Status,
 		arg.Attempt,
+		arg.DispatchAttempt,
+		arg.Column6,
 	)
 	if err != nil {
 		return 0, err
@@ -300,9 +342,48 @@ func (q *Queries) DriverInsertRideOfferTx(ctx context.Context, arg DriverInsertR
 	return result.RowsAffected()
 }
 
+const driverListStatusPage = `-- name: DriverListStatusPage :many
+SELECT id, status, status_revision FROM drivers WHERE id > $1 ORDER BY id LIMIT $2
+`
+
+type DriverListStatusPageParams struct {
+	ID    uuid.UUID
+	Limit int32
+}
+
+type DriverListStatusPageRow struct {
+	ID             uuid.UUID
+	Status         string
+	StatusRevision int64
+}
+
+func (q *Queries) DriverListStatusPage(ctx context.Context, arg DriverListStatusPageParams) ([]DriverListStatusPageRow, error) {
+	rows, err := q.db.QueryContext(ctx, driverListStatusPage, arg.ID, arg.Limit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []DriverListStatusPageRow
+	for rows.Next() {
+		var i DriverListStatusPageRow
+		if err := rows.Scan(&i.ID, &i.Status, &i.StatusRevision); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const driverLockerForceRelease = `-- name: DriverLockerForceRelease :execrows
 UPDATE drivers
 		SET status = 'ONLINE',
+			status_revision = status_revision + 1,
 			reserved_for_ride = NULL,
 			reserved_at = NULL
 		WHERE id = $1
@@ -318,8 +399,9 @@ func (q *Queries) DriverLockerForceRelease(ctx context.Context, id uuid.UUID) (i
 }
 
 const driverLockerRelease = `-- name: DriverLockerRelease :execrows
-UPDATE drivers 
+UPDATE drivers
 		SET status = 'ONLINE',
+			status_revision = status_revision + 1,
 			reserved_for_ride = NULL,
 			reserved_at = NULL
 		WHERE id = $1
@@ -343,6 +425,7 @@ func (q *Queries) DriverLockerRelease(ctx context.Context, arg DriverLockerRelea
 const driverLockerReserve = `-- name: DriverLockerReserve :execrows
 UPDATE drivers
 		SET status = 'RESERVED',
+			status_revision = status_revision + 1,
 			reserved_for_ride = $2,
 			reserved_at = NOW()
 		WHERE id = $1 AND status = 'ONLINE'
@@ -364,9 +447,10 @@ func (q *Queries) DriverLockerReserve(ctx context.Context, arg DriverLockerReser
 const driverMarkDriverBusyTx = `-- name: DriverMarkDriverBusyTx :execrows
 UPDATE drivers
 		SET status = 'BUSY',
+			status_revision = status_revision + 1,
 			reserved_for_ride = NULL,
 			reserved_at = NULL
-		WHERE id = $1
+		WHERE id = $1 AND status = 'ONLINE'
 `
 
 func (q *Queries) DriverMarkDriverBusyTx(ctx context.Context, id uuid.UUID) (int64, error) {
@@ -377,13 +461,27 @@ func (q *Queries) DriverMarkDriverBusyTx(ctx context.Context, id uuid.UUID) (int
 	return result.RowsAffected()
 }
 
+const driverMarkOfflineIfOnlineTx = `-- name: DriverMarkOfflineIfOnlineTx :execrows
+UPDATE drivers SET status = 'OFFLINE', status_revision = status_revision + 1
+WHERE id = $1 AND status = 'ONLINE'
+`
+
+func (q *Queries) DriverMarkOfflineIfOnlineTx(ctx context.Context, id uuid.UUID) (int64, error) {
+	result, err := q.db.ExecContext(ctx, driverMarkOfflineIfOnlineTx, id)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
+}
+
 const driverSave = `-- name: DriverSave :execrows
-INSERT INTO drivers (id, status, lat, lng)
-	VALUES ($1, $2, $3, $4)
+INSERT INTO drivers (id, status, lat, lng, status_revision)
+	VALUES ($1, $2, $3, $4, 1)
 	ON CONFLICT (id) DO UPDATE SET
 	status = EXCLUDED.status,
 	lat = EXCLUDED.lat,
-	lng = EXCLUDED.lng
+	lng = EXCLUDED.lng,
+	status_revision = drivers.status_revision + 1
 `
 
 type DriverSaveParams struct {

@@ -20,6 +20,8 @@ func NewProducer(brokers []string, topic string) *Producer {
 			Topic:        topic,
 			Balancer:     &kafka.Hash{},
 			RequiredAcks: kafka.RequireAll,
+			Async:        false,
+			WriteTimeout: 10 * time.Second,
 		},
 	}
 }
@@ -30,8 +32,12 @@ func (p *Producer) Publish(ctx context.Context, event events.Envelope) error {
 		return err
 	}
 
+	key := event.Aggregate
+	if key == "" {
+		key = event.Type
+	}
 	return p.writer.WriteMessages(ctx, kafka.Message{
-		Key:   []byte(event.Type),
+		Key:   []byte(key),
 		Value: data,
 		Time:  time.Now(),
 	})

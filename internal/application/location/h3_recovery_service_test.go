@@ -2,632 +2,150 @@ package location
 
 import (
 	"context"
-	"database/sql"
 	"errors"
-	"fmt"
 	"testing"
 
 	"github.com/ashadashraf/ride-hail-app/internal/domain/driver"
-	"github.com/ashadashraf/ride-hail-app/internal/domain/ride"
 	"github.com/ashadashraf/ride-hail-app/internal/ports"
 	"github.com/google/uuid"
-	"go.uber.org/zap"
 )
 
-// --- Mock Driver Repository ---
-
-type mockDriverRepo struct {
-	availableDrivers []*driver.Driver
-	err              error
+type recoveryRepoFake struct {
+	ports.DriverRepository
+	drivers []*driver.Driver
+	err     error
 }
 
-func (m *mockDriverRepo) GetAvailableDrivers(ctx context.Context) ([]*driver.Driver, error) {
-	if m.err != nil {
-		return nil, m.err
+func (r *recoveryRepoFake) ListDriverStatusPage(_ context.Context, after uuid.UUID, limit int) ([]*driver.Driver, error) {
+	if r.err != nil {
+		return nil, r.err
 	}
-	return m.availableDrivers, nil
-}
-
-func (m *mockDriverRepo) GetAvailableDriversExcludingTx(ctx context.Context, tx *sql.Tx, rideID uuid.UUID) ([]*driver.Driver, error) {
-	return nil, nil
-}
-func (m *mockDriverRepo) GetEligibleDriversTx(ctx context.Context, tx *sql.Tx, rideID uuid.UUID, driverIDs []uuid.UUID) ([]*driver.Driver, error) {
-	return nil, nil
-}
-func (m *mockDriverRepo) GetByID(ctx context.Context, id uuid.UUID) (*driver.Driver, error) {
-	return nil, nil
-}
-func (m *mockDriverRepo) GetByIDTx(ctx context.Context, tx *sql.Tx, id uuid.UUID) (*driver.Driver, error) {
-	return nil, nil
-}
-func (m *mockDriverRepo) GetByIDs(ctx context.Context, ids []uuid.UUID) ([]*driver.Driver, error) {
-	return nil, nil
-}
-func (m *mockDriverRepo) Save(ctx context.Context, d *driver.Driver) error { return nil }
-func (m *mockDriverRepo) SaveTx(ctx context.Context, tx *sql.Tx, d *driver.Driver) error {
-	return nil
-}
-func (m *mockDriverRepo) InsertRideOfferTx(ctx context.Context, tx *sql.Tx, rideID, driverID uuid.UUID, attempt int) error {
-	return nil
-}
-func (m *mockDriverRepo) MarkDriverAcceptedTx(ctx context.Context, tx *sql.Tx, rideID, driverID uuid.UUID) error {
-	return nil
-}
-func (m *mockDriverRepo) MarkDriverRejectedTx(ctx context.Context, tx *sql.Tx, rideID, driverID uuid.UUID) error {
-	return nil
-}
-func (m *mockDriverRepo) MarkDriverTimeoutTx(ctx context.Context, tx *sql.Tx, rideID, driverID uuid.UUID) error {
-	return nil
-}
-func (m *mockDriverRepo) CountRideAttemptsTx(ctx context.Context, tx *sql.Tx, rideID uuid.UUID) (int, error) {
-	return 0, nil
-}
-func (m *mockDriverRepo) UpdateOfferStatusTx(ctx context.Context, tx *sql.Tx, rideID, driverID uuid.UUID, status ride.OfferStatus) error {
-	return nil
-}
-func (m *mockDriverRepo) GetActiveOfferDriversTx(ctx context.Context, tx *sql.Tx, rideID uuid.UUID, excludeDriverID uuid.UUID) ([]uuid.UUID, error) {
-	return nil, nil
-}
-func (m *mockDriverRepo) ExpireOtherOffersTx(ctx context.Context, tx *sql.Tx, rideID uuid.UUID, acceptedDriverID uuid.UUID) error {
-	return nil
-}
-func (m *mockDriverRepo) MarkDriverBusyTx(ctx context.Context, tx *sql.Tx, driverID uuid.UUID) error {
-	return nil
-}
-
-// --- Mock H3 Cell Calculator ---
-
-type mockH3Calc struct {
-	err error
-}
-
-func (m *mockH3Calc) CellForLocation(lat, lng float64) (string, error) {
-	if m.err != nil {
-		return "", m.err
-	}
-	return fmt.Sprintf("cell_%.2f_%.2f", lat, lng), nil
-}
-
-// --- Mock H3 Driver Index ---
-
-type mockH3Index struct {
-	updatedCells map[uuid.UUID]string
-	removedIDs   []uuid.UUID
-	updateErr    error
-	removeErr    error
-}
-
-func newMockH3Index() *mockH3Index {
-	return &mockH3Index{
-		updatedCells: make(map[uuid.UUID]string),
-	}
-}
-
-func (m *mockH3Index) UpdateDriverCell(ctx context.Context, driverID uuid.UUID, newCell string) (ports.CellUpdateResult, error) {
-	if m.updateErr != nil {
-		return ports.CellUpdateResult{}, m.updateErr
-	}
-	oldCell := m.updatedCells[driverID]
-	status := ports.DriverCellAdded
-	if oldCell != "" {
-		if oldCell == newCell {
-			status = ports.DriverCellUnchanged
-		} else {
-			status = ports.DriverCellMoved
+	var result []*driver.Driver
+	for _, d := range r.drivers {
+		if d.ID.String() > after.String() {
+			result = append(result, d)
 		}
 	}
-	m.updatedCells[driverID] = newCell
-	return ports.CellUpdateResult{
-		Status:  status,
-		OldCell: oldCell,
-		NewCell: newCell,
-	}, nil
-}
-
-func (m *mockH3Index) RemoveDriver(ctx context.Context, driverID uuid.UUID) (ports.DriverRemoveResult, error) {
-	if m.removeErr != nil {
-		return ports.DriverRemoveResult{}, m.removeErr
+	if len(result) > limit {
+		result = result[:limit]
 	}
-	oldCell := m.updatedCells[driverID]
-	delete(m.updatedCells, driverID)
-	m.removedIDs = append(m.removedIDs, driverID)
-	return ports.DriverRemoveResult{
-		Removed: oldCell != "",
-		OldCell: oldCell,
-	}, nil
+	return result, nil
 }
 
-// --- Mock Geo Indexer ---
-
-type mockGeoIndex struct {
-	locations map[uuid.UUID][2]float64
-	removed   []uuid.UUID
-	updateErr error
-	removeErr error
+type recoverySpatialFake struct {
+	snapshot    ports.AcceptedLocation
+	hasLocation bool
+	ensure      bool
+	err         error
+	repaired    []uuid.UUID
+	status      []string
+	sweeps      int
 }
 
-func newMockGeoIndex() *mockGeoIndex {
-	return &mockGeoIndex{
-		locations: make(map[uuid.UUID][2]float64),
+func (f *recoverySpatialFake) EnsureOnline(context.Context, uuid.UUID, int64) (bool, error) {
+	return f.ensure, f.err
+}
+func (f *recoverySpatialFake) ApplyStatus(_ context.Context, _ uuid.UUID, status string, _ int64) (bool, error) {
+	f.status = append(f.status, status)
+	return true, f.err
+}
+func (f *recoverySpatialFake) ReadAcceptedLocation(context.Context, uuid.UUID) (ports.AcceptedLocation, bool, error) {
+	return f.snapshot, f.hasLocation, f.err
+}
+func (f *recoverySpatialFake) RepairAcceptedLocation(_ context.Context, id uuid.UUID, _ ports.AcceptedLocation, _ string) (bool, error) {
+	f.repaired = append(f.repaired, id)
+	return true, f.err
+}
+func (f *recoverySpatialFake) SweepSpatialPage(context.Context, int64) (int, error) {
+	f.sweeps++
+	return 0, f.err
+}
+
+type recoveryH3Fake struct{ err error }
+
+func (h recoveryH3Fake) CellForLocation(float64, float64) (string, error) { return "cell", h.err }
+
+func TestH3RecoveryRequiresAcceptedLocation(t *testing.T) {
+	id := uuid.New()
+	repo := &recoveryRepoFake{drivers: []*driver.Driver{{ID: id, Status: driver.StatusOnline, StatusRevision: 2, Lat: 12, Lng: 77}}}
+	spatial := &recoverySpatialFake{ensure: true}
+	svc := NewH3RecoveryService(repo, recoveryH3Fake{}, spatial, nil)
+	result, err := svc.RebuildIndex(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result.RestoredDrivers != 0 || result.SkippedDrivers != 1 || len(spatial.repaired) != 0 {
+		t.Fatalf("historical coordinates restored: %+v", result)
+	}
+	if spatial.sweeps != 1 {
+		t.Fatal("spatial orphan sweep did not run")
 	}
 }
 
-func (m *mockGeoIndex) UpdateDriverLocation(ctx context.Context, driverID uuid.UUID, lat, lng float64) error {
-	if m.updateErr != nil {
-		return m.updateErr
+func TestH3RecoveryProjectsStatusAndFencesSnapshot(t *testing.T) {
+	online := uuid.New()
+	offline := uuid.New()
+	repo := &recoveryRepoFake{drivers: []*driver.Driver{
+		{ID: online, Status: driver.StatusOnline, StatusRevision: 3},
+		{ID: offline, Status: driver.StatusOffline, StatusRevision: 4},
+	}}
+	spatial := &recoverySpatialFake{ensure: true, hasLocation: true,
+		snapshot: ports.AcceptedLocation{Latitude: 12, Longitude: 77, Session: "s", Sequence: 1, StatusRevision: 2}}
+	svc := NewH3RecoveryService(repo, recoveryH3Fake{}, spatial, nil)
+	result, err := svc.RebuildIndex(context.Background())
+	if err != nil {
+		t.Fatal(err)
 	}
-	m.locations[driverID] = [2]float64{lat, lng}
-	return nil
-}
-
-func (m *mockGeoIndex) RemoveDriver(ctx context.Context, driverID uuid.UUID) error {
-	if m.removeErr != nil {
-		return m.removeErr
+	if result.RestoredDrivers != 0 || len(spatial.repaired) != 0 {
+		t.Fatalf("stale snapshot repaired: %+v", result)
 	}
-	delete(m.locations, driverID)
-	m.removed = append(m.removed, driverID)
-	return nil
-}
-
-// --- Mock Realtime Driver Cache ---
-
-type mockDriverCache struct {
-	onlineIDs     []uuid.UUID
-	onlineIDsErr  error
-	onlineIDCalls int
-	cachedDrivers map[uuid.UUID]*driver.Driver
-	loadErr       error
-	markedOnline  []uuid.UUID
-}
-
-func (m *mockDriverCache) MarkOnline(_ context.Context, driverID uuid.UUID, _, _ float64) error {
-	m.markedOnline = append(m.markedOnline, driverID)
-	return nil
-}
-
-func (m *mockDriverCache) GetOnlineDriverIDs(ctx context.Context) ([]uuid.UUID, error) {
-	m.onlineIDCalls++
-	if m.onlineIDsErr != nil {
-		return nil, m.onlineIDsErr
+	if len(spatial.status) != 1 || spatial.status[0] != "OFFLINE" {
+		t.Fatalf("status projections = %v", spatial.status)
 	}
-	return m.onlineIDs, nil
+	spatial.snapshot.StatusRevision = 3
+	result, err = svc.RebuildIndex(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result.RestoredDrivers != 1 || len(spatial.repaired) != 1 {
+		t.Fatalf("fresh snapshot not repaired: %+v", result)
+	}
 }
 
-func (m *mockDriverCache) LoadDrivers(ctx context.Context, driverIDs []uuid.UUID) ([]*driver.Driver, error) {
-	if m.loadErr != nil {
-		return nil, m.loadErr
-	}
-	res := make([]*driver.Driver, 0, len(driverIDs))
-	for _, id := range driverIDs {
-		if d, ok := m.cachedDrivers[id]; ok {
-			res = append(res, d)
+func TestH3RecoverySurfacesFailures(t *testing.T) {
+	failure := errors.New("dependency unavailable")
+	t.Run("PostgreSQL", func(t *testing.T) {
+		svc := NewH3RecoveryService(&recoveryRepoFake{err: failure}, recoveryH3Fake{}, &recoverySpatialFake{}, nil)
+		if _, err := svc.RebuildIndex(context.Background()); !errors.Is(err, failure) {
+			t.Fatalf("error = %v", err)
+		}
+	})
+	t.Run("Redis", func(t *testing.T) {
+		repo := &recoveryRepoFake{drivers: []*driver.Driver{{ID: uuid.New(), Status: driver.StatusOnline}}}
+		svc := NewH3RecoveryService(repo, recoveryH3Fake{}, &recoverySpatialFake{err: failure}, nil)
+		if _, err := svc.RebuildIndex(context.Background()); !errors.Is(err, failure) {
+			t.Fatalf("error = %v", err)
+		}
+	})
+}
+
+func TestH3RecoveryPagesAndResumes(t *testing.T) {
+	a := uuid.MustParse("10000000-0000-4000-8000-000000000001")
+	b := uuid.MustParse("20000000-0000-4000-8000-000000000002")
+	repo := &recoveryRepoFake{drivers: []*driver.Driver{{ID: a, Status: driver.StatusOffline}, {ID: b, Status: driver.StatusBusy}}}
+	spatial := &recoverySpatialFake{}
+	svc := NewH3RecoveryService(repo, recoveryH3Fake{}, spatial, nil)
+	svc.SetBatchSize(1)
+	for i, wantMore := range []bool{true, true, false} {
+		result, err := svc.RebuildIndex(context.Background())
+		if err != nil {
+			t.Fatal(err)
+		}
+		if result.More != wantMore {
+			t.Fatalf("page %d more=%t, want %t", i, result.More, wantMore)
 		}
 	}
-	return res, nil
-}
-
-// --- Unit Tests ---
-
-func TestH3RecoveryService_EmptyState(t *testing.T) {
-	ctx := context.Background()
-	repo := &mockDriverRepo{availableDrivers: []*driver.Driver{}}
-	h3Calc := &mockH3Calc{}
-	h3Idx := newMockH3Index()
-	geoIdx := newMockGeoIndex()
-	log := zap.NewNop()
-
-	svc := NewH3RecoveryService(repo, h3Calc, h3Idx, geoIdx, nil, log)
-
-	res, err := svc.RebuildIndex(ctx)
-	if err != nil {
-		t.Fatalf("expected no error, got %v", err)
-	}
-
-	if res.TotalDrivers != 0 || res.RestoredDrivers != 0 || res.SkippedDrivers != 0 {
-		t.Errorf("expected all zero counts, got %+v", res)
-	}
-}
-
-func TestH3RecoveryService_SingleDriver(t *testing.T) {
-	ctx := context.Background()
-	dID := uuid.New()
-	d := &driver.Driver{
-		ID:     dID,
-		Status: driver.StatusOnline,
-		Lat:    12.9716,
-		Lng:    77.5946,
-	}
-
-	repo := &mockDriverRepo{availableDrivers: []*driver.Driver{d}}
-	h3Calc := &mockH3Calc{}
-	h3Idx := newMockH3Index()
-	geoIdx := newMockGeoIndex()
-	driverCache := &mockDriverCache{}
-	log := zap.NewNop()
-
-	svc := NewH3RecoveryService(repo, h3Calc, h3Idx, geoIdx, driverCache, log)
-
-	res, err := svc.RebuildIndex(ctx)
-	if err != nil {
-		t.Fatalf("expected no error, got %v", err)
-	}
-
-	if res.RestoredDrivers != 1 || res.SkippedDrivers != 0 {
-		t.Errorf("expected 1 restored driver, got %+v", res)
-	}
-
-	expectedCell := "cell_12.97_77.59"
-	if cell, ok := h3Idx.updatedCells[dID]; !ok || cell != expectedCell {
-		t.Errorf("expected H3 cell %s, got %s", expectedCell, cell)
-	}
-
-	if loc, ok := geoIdx.locations[dID]; !ok || loc[0] != 12.9716 || loc[1] != 77.5946 {
-		t.Errorf("expected Geo location [12.9716, 77.5946], got %v", loc)
-	}
-	if len(driverCache.markedOnline) != 1 || driverCache.markedOnline[0] != dID {
-		t.Errorf("expected recovery to restore Redis ONLINE status for %s, got %v", dID, driverCache.markedOnline)
-	}
-	if driverCache.onlineIDCalls != 1 {
-		t.Errorf("GetOnlineDriverIDs called %d times, want once", driverCache.onlineIDCalls)
-	}
-}
-
-func TestH3RecoveryService_MultipleDrivers(t *testing.T) {
-	ctx := context.Background()
-	d1 := &driver.Driver{ID: uuid.New(), Status: driver.StatusOnline, Lat: 12.9, Lng: 77.5}
-	d2 := &driver.Driver{ID: uuid.New(), Status: driver.StatusOnline, Lat: 13.0, Lng: 77.6}
-	d3 := &driver.Driver{ID: uuid.New(), Status: driver.StatusOnline, Lat: 13.1, Lng: 77.7}
-
-	repo := &mockDriverRepo{availableDrivers: []*driver.Driver{d1, d2, d3}}
-	h3Calc := &mockH3Calc{}
-	h3Idx := newMockH3Index()
-	geoIdx := newMockGeoIndex()
-	log := zap.NewNop()
-
-	svc := NewH3RecoveryService(repo, h3Calc, h3Idx, geoIdx, nil, log)
-
-	res, err := svc.RebuildIndex(ctx)
-	if err != nil {
-		t.Fatalf("expected no error, got %v", err)
-	}
-
-	if res.RestoredDrivers != 3 || res.SkippedDrivers != 0 {
-		t.Errorf("expected 3 restored drivers, got %+v", res)
-	}
-
-	if len(h3Idx.updatedCells) != 3 {
-		t.Errorf("expected 3 H3 cell updates, got %d", len(h3Idx.updatedCells))
-	}
-}
-
-func TestH3RecoveryService_RedisOnlyDriverIgnored(t *testing.T) {
-	ctx := context.Background()
-	pgDriverID := uuid.New()
-	redisOnlyDriverID := uuid.New()
-
-	pgDriver := &driver.Driver{ID: pgDriverID, Status: driver.StatusOnline, Lat: 12.9, Lng: 77.5}
-	redisOnlyDriver := &driver.Driver{ID: redisOnlyDriverID, Status: driver.StatusOnline, Lat: 13.0, Lng: 77.6}
-
-	repo := &mockDriverRepo{availableDrivers: []*driver.Driver{pgDriver}}
-	h3Calc := &mockH3Calc{}
-	h3Idx := newMockH3Index()
-	geoIdx := newMockGeoIndex()
-	log := zap.NewNop()
-
-	cache := &mockDriverCache{
-		onlineIDs: []uuid.UUID{pgDriverID, redisOnlyDriverID},
-		cachedDrivers: map[uuid.UUID]*driver.Driver{
-			pgDriverID:        pgDriver,
-			redisOnlyDriverID: redisOnlyDriver,
-		},
-	}
-
-	svc := NewH3RecoveryService(repo, h3Calc, h3Idx, geoIdx, cache, log)
-
-	res, err := svc.RebuildIndex(ctx)
-	if err != nil {
-		t.Fatalf("expected no error, got %v", err)
-	}
-
-	if res.RestoredDrivers != 1 {
-		t.Errorf("expected exactly 1 restored driver (only PostgreSQL driver), got %d", res.RestoredDrivers)
-	}
-
-	if _, found := h3Idx.updatedCells[pgDriverID]; !found {
-		t.Errorf("expected PostgreSQL driver %s to be restored", pgDriverID)
-	}
-
-	if _, found := h3Idx.updatedCells[redisOnlyDriverID]; found {
-		t.Errorf("expected Redis-only driver %s NOT to be restored", redisOnlyDriverID)
-	}
-}
-
-func TestH3RecoveryService_DriverCacheFailureContinues(t *testing.T) {
-	ctx := context.Background()
-	dID := uuid.New()
-	pgDriver := &driver.Driver{ID: dID, Status: driver.StatusOnline, Lat: 12.9, Lng: 77.5}
-
-	repo := &mockDriverRepo{availableDrivers: []*driver.Driver{pgDriver}}
-	h3Calc := &mockH3Calc{}
-	h3Idx := newMockH3Index()
-	geoIdx := newMockGeoIndex()
-	log := zap.NewNop()
-
-	cache := &mockDriverCache{
-		onlineIDsErr: errors.New("redis connection timeout"),
-	}
-
-	svc := NewH3RecoveryService(repo, h3Calc, h3Idx, geoIdx, cache, log)
-
-	res, err := svc.RebuildIndex(ctx)
-	if err != nil {
-		t.Fatalf("expected recovery to succeed despite DriverCache failure, got error: %v", err)
-	}
-
-	if res.RestoredDrivers != 1 {
-		t.Errorf("expected 1 restored driver using PostgreSQL coordinates, got %d", res.RestoredDrivers)
-	}
-
-	if cell, ok := h3Idx.updatedCells[dID]; !ok || cell != "cell_12.90_77.50" {
-		t.Errorf("expected driver restored with PostgreSQL cell cell_12.90_77.50, got %s", cell)
-	}
-}
-
-func TestH3RecoveryService_InvalidAndOfflineDrivers(t *testing.T) {
-	ctx := context.Background()
-	dValid := &driver.Driver{ID: uuid.New(), Status: driver.StatusOnline, Lat: 12.9, Lng: 77.5}
-	dOfflineID := uuid.New()
-	dOffline := &driver.Driver{ID: dOfflineID, Status: driver.StatusOffline, Lat: 12.9, Lng: 77.5}
-	dZeroCoordsID := uuid.New()
-	dZeroCoords := &driver.Driver{ID: dZeroCoordsID, Status: driver.StatusOnline, Lat: 0, Lng: 0}
-	dBadCoordsID := uuid.New()
-	dBadCoords := &driver.Driver{ID: dBadCoordsID, Status: driver.StatusOnline, Lat: 100.0, Lng: 77.5}
-
-	repo := &mockDriverRepo{availableDrivers: []*driver.Driver{dValid, dOffline, dZeroCoords, dBadCoords}}
-	h3Calc := &mockH3Calc{}
-	h3Idx := newMockH3Index()
-	geoIdx := newMockGeoIndex()
-	log := zap.NewNop()
-
-	// Pre-populate index to verify explicit removal of invalid/offline drivers
-	h3Idx.updatedCells[dOfflineID] = "old_cell"
-	geoIdx.locations[dOfflineID] = [2]float64{12.9, 77.5}
-
-	svc := NewH3RecoveryService(repo, h3Calc, h3Idx, geoIdx, nil, log)
-
-	res, err := svc.RebuildIndex(ctx)
-	if err != nil {
-		t.Fatalf("expected no error, got %v", err)
-	}
-
-	if res.RestoredDrivers != 1 {
-		t.Errorf("expected 1 restored driver, got %d", res.RestoredDrivers)
-	}
-	if res.SkippedDrivers != 3 {
-		t.Errorf("expected 3 skipped drivers, got %d", res.SkippedDrivers)
-	}
-
-	// Verify dOffline was explicitly removed from derived indexes
-	if _, found := h3Idx.updatedCells[dOfflineID]; found {
-		t.Errorf("expected offline driver %s to be removed from H3 index", dOfflineID)
-	}
-	if _, found := geoIdx.locations[dOfflineID]; found {
-		t.Errorf("expected offline driver %s to be removed from Geo index", dOfflineID)
-	}
-}
-
-func TestH3RecoveryService_Idempotency(t *testing.T) {
-	ctx := context.Background()
-	dID := uuid.New()
-	d := &driver.Driver{ID: dID, Status: driver.StatusOnline, Lat: 12.9716, Lng: 77.5946}
-
-	repo := &mockDriverRepo{availableDrivers: []*driver.Driver{d}}
-	h3Calc := &mockH3Calc{}
-	h3Idx := newMockH3Index()
-	geoIdx := newMockGeoIndex()
-	log := zap.NewNop()
-
-	svc := NewH3RecoveryService(repo, h3Calc, h3Idx, geoIdx, nil, log)
-
-	// First execution
-	res1, err := svc.RebuildIndex(ctx)
-	if err != nil {
-		t.Fatalf("first recovery failed: %v", err)
-	}
-
-	// Second execution
-	res2, err := svc.RebuildIndex(ctx)
-	if err != nil {
-		t.Fatalf("second recovery failed: %v", err)
-	}
-
-	if res1.RestoredDrivers != res2.RestoredDrivers {
-		t.Errorf("expected same restored count across runs, run 1=%d, run 2=%d", res1.RestoredDrivers, res2.RestoredDrivers)
-	}
-
-	if res2.CellUpdates != 0 {
-		t.Errorf("expected 0 cell updates on second run due to unchanged cell, got %d", res2.CellUpdates)
-	}
-}
-
-func TestH3RecoveryService_DriverMovement(t *testing.T) {
-	ctx := context.Background()
-	dID := uuid.New()
-
-	repo := &mockDriverRepo{}
-	h3Calc := &mockH3Calc{}
-	h3Idx := newMockH3Index()
-	geoIdx := newMockGeoIndex()
-	log := zap.NewNop()
-
-	svc := NewH3RecoveryService(repo, h3Calc, h3Idx, geoIdx, nil, log)
-
-	// Run 1: Driver at Location A
-	repo.availableDrivers = []*driver.Driver{{ID: dID, Status: driver.StatusOnline, Lat: 12.9, Lng: 77.5}}
-	_, _ = svc.RebuildIndex(ctx)
-	if h3Idx.updatedCells[dID] != "cell_12.90_77.50" {
-		t.Fatalf("unexpected initial cell: %s", h3Idx.updatedCells[dID])
-	}
-
-	// Run 2: Driver moved to Location B
-	repo.availableDrivers = []*driver.Driver{{ID: dID, Status: driver.StatusOnline, Lat: 13.5, Lng: 78.0}}
-	res2, err := svc.RebuildIndex(ctx)
-	if err != nil {
-		t.Fatalf("second recovery failed: %v", err)
-	}
-
-	if res2.CellUpdates != 1 {
-		t.Errorf("expected 1 cell update for moved driver, got %d", res2.CellUpdates)
-	}
-	if h3Idx.updatedCells[dID] != "cell_13.50_78.00" {
-		t.Errorf("expected moved cell cell_13.50_78.00, got %s", h3Idx.updatedCells[dID])
-	}
-}
-
-func TestH3RecoveryService_StaleDriverCleanup(t *testing.T) {
-	ctx := context.Background()
-	activeID := uuid.New()
-	staleID := uuid.New()
-
-	activeDriver := &driver.Driver{ID: activeID, Status: driver.StatusOnline, Lat: 12.9, Lng: 77.5}
-
-	repo := &mockDriverRepo{availableDrivers: []*driver.Driver{activeDriver}}
-	h3Calc := &mockH3Calc{}
-	h3Idx := newMockH3Index()
-	geoIdx := newMockGeoIndex()
-	log := zap.NewNop()
-
-	// Pretend staleID is currently in Redis H3/Geo index
-	h3Idx.updatedCells[staleID] = "cell_old"
-	geoIdx.locations[staleID] = [2]float64{10.0, 10.0}
-
-	cache := &mockDriverCache{
-		onlineIDs: []uuid.UUID{activeID, staleID},
-		cachedDrivers: map[uuid.UUID]*driver.Driver{
-			activeID: activeDriver,
-		},
-	}
-
-	svc := NewH3RecoveryService(repo, h3Calc, h3Idx, geoIdx, cache, log)
-
-	_, err := svc.RebuildIndex(ctx)
-	if err != nil {
-		t.Fatalf("recovery failed: %v", err)
-	}
-
-	// Verify staleID was removed
-	if _, found := h3Idx.updatedCells[staleID]; found {
-		t.Errorf("expected stale driver %s to be removed from H3 index", staleID)
-	}
-	if _, found := geoIdx.locations[staleID]; found {
-		t.Errorf("expected stale driver %s to be removed from Geo index", staleID)
-	}
-}
-
-func TestH3RecoveryService_StaleH3CleanupFailure(t *testing.T) {
-	ctx := context.Background()
-	activeID := uuid.New()
-	staleID := uuid.New()
-
-	activeDriver := &driver.Driver{ID: activeID, Status: driver.StatusOnline, Lat: 12.9, Lng: 77.5}
-
-	repo := &mockDriverRepo{availableDrivers: []*driver.Driver{activeDriver}}
-	h3Calc := &mockH3Calc{}
-	h3Idx := newMockH3Index()
-	h3Idx.removeErr = errors.New("h3 remove operation failed")
-	geoIdx := newMockGeoIndex()
-	log := zap.NewNop()
-
-	cache := &mockDriverCache{
-		onlineIDs: []uuid.UUID{activeID, staleID},
-	}
-
-	svc := NewH3RecoveryService(repo, h3Calc, h3Idx, geoIdx, cache, log)
-
-	_, err := svc.RebuildIndex(ctx)
-	if err == nil {
-		t.Fatal("expected error when stale H3 cleanup fails, got nil")
-	}
-}
-
-func TestH3RecoveryService_StaleGeoCleanupFailure(t *testing.T) {
-	ctx := context.Background()
-	activeID := uuid.New()
-	staleID := uuid.New()
-
-	activeDriver := &driver.Driver{ID: activeID, Status: driver.StatusOnline, Lat: 12.9, Lng: 77.5}
-
-	repo := &mockDriverRepo{availableDrivers: []*driver.Driver{activeDriver}}
-	h3Calc := &mockH3Calc{}
-	h3Idx := newMockH3Index()
-	geoIdx := newMockGeoIndex()
-	geoIdx.removeErr = errors.New("geo remove operation failed")
-	log := zap.NewNop()
-
-	cache := &mockDriverCache{
-		onlineIDs: []uuid.UUID{activeID, staleID},
-	}
-
-	svc := NewH3RecoveryService(repo, h3Calc, h3Idx, geoIdx, cache, log)
-
-	_, err := svc.RebuildIndex(ctx)
-	if err == nil {
-		t.Fatal("expected error when stale Geo cleanup fails, got nil")
-	}
-}
-
-func TestH3RecoveryService_RepositoryFailure(t *testing.T) {
-	ctx := context.Background()
-	repoErr := errors.New("database connection failed")
-	repo := &mockDriverRepo{err: repoErr}
-	h3Calc := &mockH3Calc{}
-	h3Idx := newMockH3Index()
-	geoIdx := newMockGeoIndex()
-	log := zap.NewNop()
-
-	svc := NewH3RecoveryService(repo, h3Calc, h3Idx, geoIdx, nil, log)
-
-	_, err := svc.RebuildIndex(ctx)
-	if err == nil {
-		t.Fatal("expected error on repository failure, got nil")
-	}
-	if !errors.Is(err, repoErr) {
-		t.Errorf("expected error to wrap repo failure, got %v", err)
-	}
-}
-
-func TestH3RecoveryService_H3IndexFailure(t *testing.T) {
-	ctx := context.Background()
-	d := &driver.Driver{ID: uuid.New(), Status: driver.StatusOnline, Lat: 12.9, Lng: 77.5}
-	repo := &mockDriverRepo{availableDrivers: []*driver.Driver{d}}
-	h3Calc := &mockH3Calc{}
-	h3Idx := newMockH3Index()
-	h3Idx.updateErr = errors.New("redis connection refused")
-	geoIdx := newMockGeoIndex()
-	log := zap.NewNop()
-
-	svc := NewH3RecoveryService(repo, h3Calc, h3Idx, geoIdx, nil, log)
-
-	_, err := svc.RebuildIndex(ctx)
-	if err == nil {
-		t.Fatal("expected error on H3 index failure, got nil")
-	}
-}
-
-func TestH3RecoveryService_GeoIndexFailure(t *testing.T) {
-	ctx := context.Background()
-	d := &driver.Driver{ID: uuid.New(), Status: driver.StatusOnline, Lat: 12.9, Lng: 77.5}
-	repo := &mockDriverRepo{availableDrivers: []*driver.Driver{d}}
-	h3Calc := &mockH3Calc{}
-	h3Idx := newMockH3Index()
-	geoIdx := newMockGeoIndex()
-	geoIdx.updateErr = errors.New("redis GEOADD timeout")
-	log := zap.NewNop()
-
-	svc := NewH3RecoveryService(repo, h3Calc, h3Idx, geoIdx, nil, log)
-
-	_, err := svc.RebuildIndex(ctx)
-	if err == nil {
-		t.Fatal("expected error on Geo index failure, got nil")
+	if len(spatial.status) != 2 {
+		t.Fatalf("status projections=%v", spatial.status)
 	}
 }

@@ -22,6 +22,7 @@ type DemandReconciliationWorker struct {
 	metricsRefresher ActiveCellMetricsRefresher
 	enabled          bool
 	interval         time.Duration
+	deadline         time.Duration
 	log              *zap.Logger
 	running          int32
 }
@@ -32,14 +33,21 @@ func NewDemandReconciliationWorker(
 	enabled bool,
 	interval time.Duration,
 	log *zap.Logger,
+	deadline ...time.Duration,
 ) *DemandReconciliationWorker {
-	return &DemandReconciliationWorker{
+	w := &DemandReconciliationWorker{
 		recoveryRunner:   recoveryRunner,
 		metricsRefresher: metricsRefresher,
 		enabled:          enabled,
 		interval:         interval,
 		log:              log,
 	}
+	if len(deadline) > 0 && deadline[0] > 0 {
+		w.deadline = deadline[0]
+	} else {
+		w.deadline = 20 * time.Second
+	}
+	return w
 }
 
 func (w *DemandReconciliationWorker) Start(ctx context.Context) {
@@ -58,6 +66,7 @@ func (w *DemandReconciliationWorker) Start(ctx context.Context) {
 
 	ticker := time.NewTicker(w.interval)
 	defer ticker.Stop()
+	w.runReconciliation(ctx)
 
 	for {
 		select {
@@ -82,10 +91,30 @@ func (w *DemandReconciliationWorker) runReconciliation(ctx context.Context) {
 	defer atomic.StoreInt32(&w.running, 0)
 
 	start := time.Now()
-	result, err := w.recoveryRunner.RebuildDemand(ctx)
+	runCtx, cancel := context.WithTimeout(ctx, w.deadline)
+	defer cancel()
+	result := DemandRecoveryResult{}
+	var err error
+	for {
+		var page DemandRecoveryResult
+		page, err = w.recoveryRunner.RebuildDemand(runCtx)
+		if err != nil {
+			break
+		}
+		result.TotalActiveRides += page.TotalActiveRides
+		result.TotalCells += page.TotalCells
+		if !page.More {
+			break
+		}
+		if err = runCtx.Err(); err != nil {
+			break
+		}
+	}
 	duration := time.Since(start)
 
 	if err != nil {
+		observability.ProjectionRecoveryRunsTotal.WithLabelValues("demand", "error").Inc()
+		observability.ProjectionRecoveryDurationSeconds.WithLabelValues("demand").Observe(duration.Seconds())
 		observability.DemandReconciliationDurationSeconds.Observe(duration.Seconds())
 		if w.log != nil {
 			w.log.Error("Demand reconciliation run failed", zap.Error(err))
@@ -94,9 +123,11 @@ func (w *DemandReconciliationWorker) runReconciliation(ctx context.Context) {
 	}
 
 	observability.DemandReconciliationDurationSeconds.Observe(duration.Seconds())
-	observability.CellActiveDemandTotal.Set(float64(result.TotalActiveRides))
+	observability.ProjectionRecoveryRunsTotal.WithLabelValues("demand", "success").Inc()
+	observability.ProjectionRecoveryDurationSeconds.WithLabelValues("demand").Observe(duration.Seconds())
+	observability.ProjectionRecoveryRecordsTotal.WithLabelValues("demand", "examined").Add(float64(result.TotalActiveRides))
 	if w.metricsRefresher != nil {
-		if err := w.metricsRefresher.RefreshActiveCellMetrics(ctx); err != nil && w.log != nil {
+		if err := w.metricsRefresher.RefreshActiveCellMetrics(runCtx); err != nil && w.log != nil {
 			w.log.Error("failed to refresh active hot-cell metrics", zap.Error(err))
 		}
 	}
@@ -104,7 +135,7 @@ func (w *DemandReconciliationWorker) runReconciliation(ctx context.Context) {
 	if w.log != nil {
 		w.log.Info("Demand reconciliation run completed",
 			zap.Int("total_active_rides", result.TotalActiveRides),
-			zap.Int("total_cells", result.TotalCells),
+			zap.Int("cells_touched", result.TotalCells),
 			zap.Duration("duration", result.Duration),
 		)
 	}

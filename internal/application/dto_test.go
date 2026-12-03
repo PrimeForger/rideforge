@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-func TestCreateRideRequestValidatePickup(t *testing.T) {
+func TestCreateRideRequestValidateCoordinates(t *testing.T) {
 	zero := float64(0)
 	validLatitude := 91.0
 	validLongitude := 181.0
@@ -28,9 +28,30 @@ func TestCreateRideRequestValidatePickup(t *testing.T) {
 
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			err := (CreateRideRequest{PickupLatitude: test.lat, PickupLongitude: test.lng}).ValidatePickup()
+			err := (CreateRideRequest{PickupLatitude: test.lat, PickupLongitude: test.lng,
+				DestinationLatitude: &zero, DestinationLongitude: &zero}).ValidateCoordinates()
 			if (err != nil) != test.wantErr {
-				t.Fatalf("ValidatePickup() error = %v, wantErr %v", err, test.wantErr)
+				t.Fatalf("ValidateCoordinates() error = %v, wantErr %v", err, test.wantErr)
+			}
+		})
+	}
+}
+
+func TestCreateRideRequestValidateDestination(t *testing.T) {
+	zero, bad := 0.0, 181.0
+	for _, test := range []struct {
+		name     string
+		lat, lng *float64
+	}{
+		{"missing latitude", nil, &zero},
+		{"missing longitude", &zero, nil},
+		{"invalid longitude", &zero, &bad},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			req := CreateRideRequest{PickupLatitude: &zero, PickupLongitude: &zero,
+				DestinationLatitude: test.lat, DestinationLongitude: test.lng}
+			if err := req.ValidateCoordinates(); err == nil {
+				t.Fatal("invalid destination was accepted")
 			}
 		})
 	}

@@ -2,6 +2,7 @@ package location
 
 import (
 	"context"
+	"github.com/ashadashraf/ride-hail-app/internal/infrastructure/observability"
 	"sync/atomic"
 	"time"
 
@@ -16,6 +17,7 @@ type H3ReconciliationWorker struct {
 	recoveryRunner RecoveryRunner
 	enabled        bool
 	interval       time.Duration
+	deadline       time.Duration
 	log            *zap.Logger
 	running        int32
 }
@@ -25,13 +27,20 @@ func NewH3ReconciliationWorker(
 	enabled bool,
 	interval time.Duration,
 	log *zap.Logger,
+	deadline ...time.Duration,
 ) *H3ReconciliationWorker {
-	return &H3ReconciliationWorker{
+	w := &H3ReconciliationWorker{
 		recoveryRunner: recoveryRunner,
 		enabled:        enabled,
 		interval:       interval,
 		log:            log,
 	}
+	if len(deadline) > 0 && deadline[0] > 0 {
+		w.deadline = deadline[0]
+	} else {
+		w.deadline = 20 * time.Second
+	}
+	return w
 }
 
 func (w *H3ReconciliationWorker) Start(ctx context.Context) {
@@ -50,6 +59,7 @@ func (w *H3ReconciliationWorker) Start(ctx context.Context) {
 
 	ticker := time.NewTicker(w.interval)
 	defer ticker.Stop()
+	w.runReconciliation(ctx)
 
 	for {
 		select {
@@ -73,13 +83,40 @@ func (w *H3ReconciliationWorker) runReconciliation(ctx context.Context) {
 	}
 	defer atomic.StoreInt32(&w.running, 0)
 
-	result, err := w.recoveryRunner.RebuildIndex(ctx)
+	runCtx, cancel := context.WithTimeout(ctx, w.deadline)
+	defer cancel()
+	start := time.Now()
+	result := RecoveryResult{}
+	var err error
+	for {
+		var page RecoveryResult
+		page, err = w.recoveryRunner.RebuildIndex(runCtx)
+		if err != nil {
+			break
+		}
+		result.TotalDrivers += page.TotalDrivers
+		result.RestoredDrivers += page.RestoredDrivers
+		result.SkippedDrivers += page.SkippedDrivers
+		result.CellUpdates += page.CellUpdates
+		if !page.More {
+			break
+		}
+		if err = runCtx.Err(); err != nil {
+			break
+		}
+	}
+	result.Duration = time.Since(start)
+	observability.ProjectionRecoveryDurationSeconds.WithLabelValues("spatial").Observe(time.Since(start).Seconds())
 	if err != nil {
+		observability.ProjectionRecoveryRunsTotal.WithLabelValues("spatial", "error").Inc()
 		if w.log != nil {
 			w.log.Error("H3 reconciliation run failed", zap.Error(err))
 		}
 		return
 	}
+	observability.ProjectionRecoveryRunsTotal.WithLabelValues("spatial", "success").Inc()
+	observability.ProjectionRecoveryRecordsTotal.WithLabelValues("spatial", "examined").Add(float64(result.TotalDrivers))
+	observability.ProjectionRecoveryRecordsTotal.WithLabelValues("spatial", "repaired").Add(float64(result.RestoredDrivers))
 
 	if w.log != nil {
 		w.log.Info("H3 reconciliation run completed",

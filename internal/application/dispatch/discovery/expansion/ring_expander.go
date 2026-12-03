@@ -6,17 +6,20 @@ import (
 	"github.com/ashadashraf/ride-hail-app/internal/application/dispatch/discovery/contract"
 	"github.com/ashadashraf/ride-hail-app/internal/application/dispatch/discovery/lookup"
 	"github.com/ashadashraf/ride-hail-app/internal/application/dispatch/discovery/search"
-	"github.com/ashadashraf/ride-hail-app/internal/infrastructure/geo"
 )
 
 type RingExpander struct {
-	h3     *geo.H3Service
+	h3     ringCellSource
 	lookup lookup.CellDriverLookup
 	policy RingExpansionPolicy
 }
 
+type ringCellSource interface {
+	CellsInRing(string, int) ([]string, error)
+}
+
 func NewRingExpander(
-	h3 *geo.H3Service,
+	h3 ringCellSource,
 	lookup lookup.CellDriverLookup,
 	policy RingExpansionPolicy,
 ) *RingExpander {
@@ -31,6 +34,7 @@ func NewRingExpander(
 func (e *RingExpander) Search(
 	ctx context.Context,
 	state *search.SearchState,
+	filter search.CandidateFilter,
 ) error {
 
 	for {
@@ -66,6 +70,12 @@ func (e *RingExpander) Search(
 		)
 		if err != nil {
 			return err
+		}
+		if filter != nil && len(driverIDs) > 0 {
+			driverIDs, err = filter(ctx, driverIDs)
+			if err != nil {
+				return err
+			}
 		}
 
 		state.AddDrivers(driverIDs)

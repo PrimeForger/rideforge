@@ -5,8 +5,6 @@ import (
 	"time"
 
 	"github.com/ashadashraf/ride-hail-app/internal/config"
-	"github.com/ashadashraf/ride-hail-app/internal/domain/ride"
-	"github.com/ashadashraf/ride-hail-app/internal/infrastructure/redis"
 	"github.com/ashadashraf/ride-hail-app/internal/ports"
 	"github.com/google/uuid"
 	"go.opentelemetry.io/otel"
@@ -16,26 +14,27 @@ import (
 )
 
 type DriverOfferHandler struct {
-	driverCache      *redis.DriverCache
-	timeoutScheduler *redis.TimeoutScheduler
-	offerGateway     ports.DriverOfferGateway
-	cfg              *config.Config
-	logger           *zap.Logger
+	driverCache  driverOfferMarker
+	offerGateway ports.DriverOfferGateway
+	cfg          *config.Config
+	logger       *zap.Logger
+}
+
+type driverOfferMarker interface {
+	MarkDriverOffered(context.Context, uuid.UUID, uuid.UUID) error
 }
 
 func NewDriverOfferHandler(
-	driverCache *redis.DriverCache,
-	timeoutScheduler *redis.TimeoutScheduler,
+	driverCache driverOfferMarker,
 	offerGateway ports.DriverOfferGateway,
 	cfg *config.Config,
 	logger *zap.Logger,
 ) *DriverOfferHandler {
 	return &DriverOfferHandler{
-		driverCache:      driverCache,
-		timeoutScheduler: timeoutScheduler,
-		offerGateway:     offerGateway,
-		cfg:              cfg,
-		logger:           logger,
+		driverCache:  driverCache,
+		offerGateway: offerGateway,
+		cfg:          cfg,
+		logger:       logger,
 	}
 }
 
@@ -72,15 +71,6 @@ func (h *DriverOfferHandler) HandleDriverOffered(
 		zap.String("driver_id", driverID.String()),
 	)
 
-	if err := h.driverCache.MarkOfferDeliveryStatus(ctx, rideID, driverID, ride.OfferDeliveryOffered); err != nil {
-		h.logger.Error("failed to mark offer delivery status",
-			zap.String("ride_id", rideID.String()),
-			zap.String("driver_id", driverID.String()),
-			zap.Error(err),
-		)
-		return fail(err, "mark_offer_delivery_failed")
-	}
-
 	if err := h.driverCache.MarkDriverOffered(ctx, rideID, driverID); err != nil {
 		h.logger.Error("failed to mark driver offered",
 			zap.String("ride_id", rideID.String()),
@@ -89,24 +79,6 @@ func (h *DriverOfferHandler) HandleDriverOffered(
 		)
 		return fail(err, "mark_driver_offered_failed")
 	}
-
-	if err := h.timeoutScheduler.Schedule(ctx, rideID, driverID, offerTimeout); err != nil {
-		h.logger.Error("failed to schedule driver offer timeout",
-			zap.String("ride_id", rideID.String()),
-			zap.String("driver_id", driverID.String()),
-			zap.Duration("timeout", offerTimeout),
-			zap.Error(err),
-		)
-		return fail(err, "schedule_timeout_failed")
-	}
-
-	span.SetAttributes(attribute.Bool("offer.timeout_scheduled", true))
-
-	h.logger.Info("driver offer timeout scheduled",
-		zap.String("ride_id", rideID.String()),
-		zap.String("driver_id", driverID.String()),
-		zap.Duration("timeout", offerTimeout),
-	)
 
 	if err := h.offerGateway.SendOffer(ctx, rideID, driverID); err != nil {
 		h.logger.Error("failed to send driver offer",
@@ -118,10 +90,10 @@ func (h *DriverOfferHandler) HandleDriverOffered(
 		return fail(err, "send_offer_failed")
 	}
 
-	span.SetAttributes(attribute.String("driver_offer.result", "sent"))
-	span.SetStatus(codes.Ok, "sent")
+	span.SetAttributes(attribute.String("driver_offer.result", "routing_submitted"))
+	span.SetStatus(codes.Ok, "routing submitted")
 
-	h.logger.Info("driver offer sent",
+	h.logger.Info("driver offer routing submitted",
 		zap.String("ride_id", rideID.String()),
 		zap.String("driver_id", driverID.String()),
 	)

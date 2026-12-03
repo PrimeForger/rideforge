@@ -1,8 +1,10 @@
 package config
 
 import (
+	"fmt"
 	"os"
 	"strconv"
+	"strings"
 	"time"
 )
 
@@ -22,10 +24,8 @@ type RankingConfig struct {
 type RealtimeConfig struct {
 	MaxLocationAccuracyMeters        float64
 	MinLocationIntervalMs            int
-	LocationSeqTTLSeconds            int
 	HeartbeatTTLSeconds              int
 	ConnectionTTLSeconds             int
-	DisconnectTTLSeconds             int
 	OfferDeliveryTTLSeconds          int
 	HeartbeatRecoveryIntervalSeconds int
 }
@@ -51,6 +51,17 @@ type LockingConfig struct {
 	DriverLockTTLSeconds int
 }
 
+type OfferExpirationConfig struct {
+	PollInterval time.Duration
+	BatchSize    int
+}
+
+type KafkaConsumerConfig struct {
+	MaxAttempts    int
+	InitialBackoff time.Duration
+	MaxBackoff     time.Duration
+}
+
 type ObservabilityConfig struct {
 	ServiceName    string
 	Environment    string
@@ -66,6 +77,8 @@ type H3Config struct {
 	DriverCellTTLSeconds          int
 	ReconciliationEnabled         bool
 	ReconciliationIntervalSeconds int
+	ReconciliationBatchSize       int
+	ReconciliationDeadlineSeconds int
 }
 
 type RoutingConfig struct {
@@ -76,6 +89,8 @@ type DemandConfig struct {
 	DemandTTLSeconds              int
 	ReconciliationEnabled         bool
 	ReconciliationIntervalSeconds int
+	ReconciliationBatchSize       int
+	ReconciliationDeadlineSeconds int
 }
 
 type OccupancyConfig struct {
@@ -109,35 +124,62 @@ type ExpansionProfileConfig struct {
 }
 
 type Config struct {
-	DatabaseURL            string
-	DatabaseConnectTimeout time.Duration
-	OfferBatchSize         int
-	MaxDriverAttempts      int
-	SearchRadiusKm         float64
-	DriverOfferTimeout     time.Duration
+	Role                    string
+	ProbeAddr               string
+	ShutdownTimeout         time.Duration
+	DatabaseURL             string
+	DatabaseConnectTimeout  time.Duration
+	DatabaseMaxOpenConns    int
+	DatabaseMaxIdleConns    int
+	DatabaseConnMaxLifetime time.Duration
+	DatabaseConnMaxIdleTime time.Duration
+	RedisAddr               string
+	KafkaBrokers            string
+	KafkaConsumerGroup      string
+	HTTPAddr                string
+	DriverWSJWTSecret       string
+	OfferBatchSize          int
+	MaxDriverAttempts       int
+	SearchRadiusKm          float64
+	DriverOfferTimeout      time.Duration
 
-	Ranking       RankingConfig
-	Realtime      RealtimeConfig
-	Matching      MatchingConfig
-	MatchingRetry MatchingRetryConfig
-	Locking       LockingConfig
-	Observability ObservabilityConfig
-	H3            H3Config
-	Demand        DemandConfig
-	Occupancy     OccupancyConfig
-	SurgePolicy   SurgePolicyConfig
-	Routing       RoutingConfig
-	Expansion     ExpansionProfileConfig
+	Ranking         RankingConfig
+	Realtime        RealtimeConfig
+	Matching        MatchingConfig
+	MatchingRetry   MatchingRetryConfig
+	Locking         LockingConfig
+	OfferExpiration OfferExpirationConfig
+	KafkaConsumer   KafkaConsumerConfig
+	Observability   ObservabilityConfig
+	H3              H3Config
+	Demand          DemandConfig
+	Occupancy       OccupancyConfig
+	SurgePolicy     SurgePolicyConfig
+	Routing         RoutingConfig
+	Expansion       ExpansionProfileConfig
 }
 
 func Load() *Config {
 	cfg := &Config{
-		DatabaseURL:            os.Getenv("DATABASE_URL"),
-		DatabaseConnectTimeout: getDuration("DATABASE_CONNECT_TIMEOUT", defaultDatabaseConnectTimeout),
-		OfferBatchSize:         getInt("OFFER_BATCH_SIZE", 3),
-		MaxDriverAttempts:      getInt("MAX_DRIVER_ATTEMPTS", 5),
-		SearchRadiusKm:         getFloat("SEARCH_RADIUS_KM", 5.0),
-		DriverOfferTimeout:     getDuration("DRIVER_OFFER_TIMEOUT", 10*time.Second),
+		Role:                    getString("RIDEFORGE_ROLE", "api"),
+		ProbeAddr:               getString("PROBE_ADDR", ":8082"),
+		ShutdownTimeout:         getDuration("SHUTDOWN_TIMEOUT", 15*time.Second),
+		DatabaseURL:             os.Getenv("DATABASE_URL"),
+		DatabaseConnectTimeout:  getDuration("DATABASE_CONNECT_TIMEOUT", defaultDatabaseConnectTimeout),
+		DatabaseMaxOpenConns:    getInt("DATABASE_MAX_OPEN_CONNS", 10),
+		DatabaseMaxIdleConns:    getInt("DATABASE_MAX_IDLE_CONNS", 5),
+		DatabaseConnMaxLifetime: getDuration("DATABASE_CONN_MAX_LIFETIME", 30*time.Minute),
+		DatabaseConnMaxIdleTime: getDuration("DATABASE_CONN_MAX_IDLE_TIME", 5*time.Minute),
+		RedisAddr:               getString("REDIS_ADDR", "localhost:6379"),
+		KafkaBrokers:            getString("KAFKA_BROKERS", "localhost:9092"),
+		KafkaConsumerGroup:      getString("KAFKA_CONSUMER_GROUP", "matching-group"),
+		HTTPAddr:                getString("HTTP_ADDR", ":8080"),
+		DriverWSJWTSecret:       os.Getenv("DRIVER_WS_JWT_SECRET"),
+		OfferBatchSize:          getInt("OFFER_BATCH_SIZE", 3),
+		MaxDriverAttempts:       getInt("MAX_DRIVER_ATTEMPTS", 5),
+		SearchRadiusKm:          getFloat("SEARCH_RADIUS_KM", 5.0),
+		DriverOfferTimeout:      getDuration("DRIVER_OFFER_TIMEOUT", 10*time.Second),
+		OfferExpiration:         OfferExpirationConfig{PollInterval: getDuration("OFFER_EXPIRATION_POLL_INTERVAL", time.Second), BatchSize: getInt("OFFER_EXPIRATION_BATCH_SIZE", 50)},
 		Ranking: RankingConfig{
 			DistanceWeight:     getFloat("DISTANCE_WEIGHT", 0.35),
 			AcceptanceWeight:   getFloat("ACCEPTANCE_WEIGHT", 0.20),
@@ -151,10 +193,8 @@ func Load() *Config {
 		Realtime: RealtimeConfig{
 			MaxLocationAccuracyMeters:        getFloat("MAX_LOCATION_ACCURACY_METERS", 100),
 			MinLocationIntervalMs:            getInt("MIN_LOCATION_INTERVAL_MS", 1000),
-			LocationSeqTTLSeconds:            getInt("LOCATION_SEQ_TTL_SECONDS", 86400),
 			HeartbeatTTLSeconds:              getInt("DRIVER_HEARTBEAT_TTL_SECONDS", 30),
 			ConnectionTTLSeconds:             getInt("DRIVER_CONNECTION_TTL_SECONDS", 60),
-			DisconnectTTLSeconds:             getInt("DRIVER_DISCONNECT_TTL_SECONDS", 10),
 			OfferDeliveryTTLSeconds:          getInt("OFFER_DELIVERY_TTL_SECONDS", 1800),
 			HeartbeatRecoveryIntervalSeconds: getInt("HEARTBEAT_RECOVERY_INTERVAL_SECONDS", 10),
 		},
@@ -176,8 +216,13 @@ func Load() *Config {
 		Locking: LockingConfig{
 			DriverLockTTLSeconds: getInt("DRIVER_LOCK_TTL_SECONDS", 20),
 		},
+		KafkaConsumer: KafkaConsumerConfig{
+			MaxAttempts:    getInt("KAFKA_CONSUMER_MAX_ATTEMPTS", 3),
+			InitialBackoff: getDuration("KAFKA_CONSUMER_INITIAL_BACKOFF", 100*time.Millisecond),
+			MaxBackoff:     getDuration("KAFKA_CONSUMER_MAX_BACKOFF", 2*time.Second),
+		},
 		Observability: ObservabilityConfig{
-			ServiceName:    getString("SERVICE_NAME", "rideforge-api"),
+			ServiceName:    getString("SERVICE_NAME", "rideforge-"+getString("RIDEFORGE_ROLE", "api")),
 			Environment:    getString("ENVIRONMENT", "local"),
 			OTLPEndpoint:   getString("OTEL_EXPORTER_OTLP_ENDPOINT", "localhost:4317"),
 			TracingEnabled: getBool("TRACING_ENABLED", true),
@@ -190,11 +235,15 @@ func Load() *Config {
 			DriverCellTTLSeconds:          getInt("H3_DRIVER_CELL_TTL_SECONDS", 90),
 			ReconciliationEnabled:         getBool("H3_RECONCILIATION_ENABLED", true),
 			ReconciliationIntervalSeconds: getInt("H3_RECONCILIATION_INTERVAL_SECONDS", 300),
+			ReconciliationBatchSize:       getInt("H3_RECONCILIATION_BATCH_SIZE", 100),
+			ReconciliationDeadlineSeconds: getInt("H3_RECONCILIATION_DEADLINE_SECONDS", 20),
 		},
 		Demand: DemandConfig{
 			DemandTTLSeconds:              getInt("DEMAND_TTL_SECONDS", 1800),
 			ReconciliationEnabled:         getBool("DEMAND_RECONCILIATION_ENABLED", true),
 			ReconciliationIntervalSeconds: getInt("DEMAND_RECONCILIATION_INTERVAL_SECONDS", 300),
+			ReconciliationBatchSize:       getInt("DEMAND_RECONCILIATION_BATCH_SIZE", 100),
+			ReconciliationDeadlineSeconds: getInt("DEMAND_RECONCILIATION_DEADLINE_SECONDS", 20),
 		},
 		Occupancy: OccupancyConfig{
 			WarmImbalanceThreshold: getFloat("OCCUPANCY_WARM_IMBALANCE_THRESHOLD", 1.2),
@@ -233,7 +282,58 @@ func Load() *Config {
 	cfg.validateH3()
 	cfg.validateDemand()
 	cfg.validateSurgePolicy()
+	cfg.validateRealtime()
 	return cfg
+}
+
+// ValidateRuntime rejects settings that would start a partial or unbounded role.
+func (cfg *Config) ValidateRuntime() error {
+	if cfg.Role != "api" && cfg.Role != "worker" {
+		return fmt.Errorf("RIDEFORGE_ROLE must be api or worker")
+	}
+	if strings.TrimSpace(cfg.DatabaseURL) == "" {
+		return fmt.Errorf("DATABASE_URL is required")
+	}
+	if strings.TrimSpace(cfg.RedisAddr) == "" || strings.TrimSpace(cfg.KafkaBrokers) == "" {
+		return fmt.Errorf("REDIS_ADDR and KAFKA_BROKERS are required")
+	}
+	if cfg.Role == "api" && len(cfg.DriverWSJWTSecret) < 32 {
+		return fmt.Errorf("DRIVER_WS_JWT_SECRET must contain at least 32 bytes for API role")
+	}
+	if cfg.DatabaseMaxOpenConns < 1 || cfg.DatabaseMaxOpenConns > 100 || cfg.DatabaseMaxIdleConns < 0 || cfg.DatabaseMaxIdleConns > cfg.DatabaseMaxOpenConns {
+		return fmt.Errorf("DATABASE_MAX_OPEN_CONNS must be 1..100 and DATABASE_MAX_IDLE_CONNS must be 0..max open")
+	}
+	if cfg.DatabaseConnectTimeout <= 0 || cfg.DatabaseConnMaxLifetime <= 0 || cfg.DatabaseConnMaxIdleTime <= 0 || cfg.ShutdownTimeout <= 0 {
+		return fmt.Errorf("database and shutdown durations must be positive")
+	}
+	if strings.TrimSpace(cfg.ProbeAddr) == "" || strings.TrimSpace(cfg.KafkaConsumerGroup) == "" {
+		return fmt.Errorf("PROBE_ADDR and KAFKA_CONSUMER_GROUP are required")
+	}
+	for _, key := range []string{"DATABASE_MAX_OPEN_CONNS", "DATABASE_MAX_IDLE_CONNS"} {
+		if raw := os.Getenv(key); raw != "" {
+			if _, err := strconv.Atoi(raw); err != nil {
+				return fmt.Errorf("%s must be an integer: %w", key, err)
+			}
+		}
+	}
+	for _, key := range []string{"DATABASE_CONN_MAX_LIFETIME", "DATABASE_CONN_MAX_IDLE_TIME", "SHUTDOWN_TIMEOUT"} {
+		if raw := os.Getenv(key); raw != "" {
+			if _, err := time.ParseDuration(raw); err != nil {
+				return fmt.Errorf("%s must be a duration: %w", key, err)
+			}
+		}
+	}
+	return nil
+}
+
+func (cfg *Config) validateRealtime() {
+	// The socket ping period is 20 seconds; leave room for delayed pongs.
+	if cfg.Realtime.ConnectionTTLSeconds < 45 {
+		cfg.Realtime.ConnectionTTLSeconds = 60
+	}
+	if cfg.Realtime.OfferDeliveryTTLSeconds <= 0 {
+		cfg.Realtime.OfferDeliveryTTLSeconds = 1800
+	}
 }
 
 func (cfg *Config) validateSurgePolicy() {
@@ -278,11 +378,23 @@ func (cfg *Config) validateH3() {
 	if cfg.H3.ReconciliationIntervalSeconds <= 0 {
 		cfg.H3.ReconciliationIntervalSeconds = 300
 	}
+	if cfg.H3.ReconciliationBatchSize <= 0 || cfg.H3.ReconciliationBatchSize > 1000 {
+		cfg.H3.ReconciliationBatchSize = 100
+	}
+	if cfg.H3.ReconciliationDeadlineSeconds <= 0 {
+		cfg.H3.ReconciliationDeadlineSeconds = 20
+	}
 }
 
 func (cfg *Config) validateDemand() {
 	if cfg.Demand.ReconciliationIntervalSeconds <= 0 {
 		cfg.Demand.ReconciliationIntervalSeconds = 300
+	}
+	if cfg.Demand.ReconciliationBatchSize <= 0 || cfg.Demand.ReconciliationBatchSize > 1000 {
+		cfg.Demand.ReconciliationBatchSize = 100
+	}
+	if cfg.Demand.ReconciliationDeadlineSeconds <= 0 {
+		cfg.Demand.ReconciliationDeadlineSeconds = 20
 	}
 }
 

@@ -2,67 +2,66 @@ package redis
 
 import (
 	"context"
+	"errors"
+	"strconv"
+	"time"
 
-	"github.com/ashadashraf/ride-hail-app/internal/domain/driver"
 	"github.com/redis/go-redis/v9"
 
+	"github.com/ashadashraf/ride-hail-app/internal/ports"
 	"github.com/google/uuid"
 )
 
 const driverGeoKey = "drivers:geo"
 
 type GeoService struct {
-	client *Client
+	client    *Client
+	freshness time.Duration
 }
 
-func NewGeoService(client *Client) *GeoService {
-	return &GeoService{client: client}
+func NewGeoService(client *Client, freshness ...time.Duration) *GeoService {
+	window := 90 * time.Second
+	if len(freshness) > 0 && freshness[0] > 0 {
+		window = freshness[0]
+	}
+	return &GeoService{client: client, freshness: window}
 }
 
 func (g *GeoService) UpdateDriverLocation(
 	ctx context.Context,
 	driverID uuid.UUID,
 	lat, lng float64,
-) error {
-
-	rdb := g.client.GetRaw()
-
-	return rdb.GeoAdd(ctx, driverGeoKey, &redis.GeoLocation{
-		Name:      driverID.String(),
-		Latitude:  lat,
-		Longitude: lng,
-	}).Err()
+	statusRevision int64,
+) (bool, error) {
+	result, err := restoreGeoPosition.Run(ctx, g.client.GetRaw(), []string{
+		"driver:" + driverID.String(), "driver:heartbeat:" + driverID.String(), driverGeoKey,
+	}, driverID.String(), lat, lng, statusRevision, int(g.freshness.Seconds())).Int()
+	if err != nil {
+		return false, err
+	}
+	return result == 1, nil
 }
 
-func (g *GeoService) SetDriverDetails(
-	ctx context.Context,
-	d *driver.Driver,
-) error {
-
-	key := "driver:" + d.ID.String()
-
-	return g.client.rdb.HSet(ctx, key, map[string]interface{}{
-		"status":            string(d.Status),
-		"rating":            d.Rating,
-		"acceptance_rate":   d.AcceptanceRate,
-		"cancellation_rate": d.CancellationRate,
-		"timeout_rate":      d.TimeoutRate,
-		"completed_rides":   d.CompletedRides,
-		"last_assigned_at":  d.LastAssignedAt.Unix(),
-		"lat":               d.Lat,
-		"lng":               d.Lng,
-	}).Err()
-}
+var restoreGeoPosition = redis.NewScript(`
+if redis.call('HGET', KEYS[1], 'status') ~= 'ONLINE'
+  or redis.call('HGET', KEYS[1], 'status_revision') ~= ARGV[4]
+  or not redis.call('HGET', KEYS[1], 'location_session')
+  or not redis.call('HGET', KEYS[1], 'location_seq')
+  or tonumber(redis.call('HGET', KEYS[1], 'lat')) ~= tonumber(ARGV[2])
+  or tonumber(redis.call('HGET', KEYS[1], 'lng')) ~= tonumber(ARGV[3])
+  or not tonumber(redis.call('HGET', KEYS[1], 'location_updated_at'))
+  or tonumber(redis.call('HGET', KEYS[1], 'location_updated_at')) < tonumber(redis.call('TIME')[1]) - tonumber(ARGV[5])
+  or redis.call('EXISTS', KEYS[2]) == 0 then return 0 end
+redis.call('GEOADD', KEYS[3], ARGV[3], ARGV[2], ARGV[1])
+return 1
+`)
 
 func (g *GeoService) FindNearbyDriversWithDistance(
 	ctx context.Context,
 	lat, lng float64,
 	radiusKm float64,
 	limit int,
-) ([]struct {
-	ID       uuid.UUID
-	Distance float64
-}, error) {
+) ([]ports.NearbyDriver, error) {
 
 	rdb := g.client.GetRaw()
 
@@ -86,10 +85,18 @@ func (g *GeoService) FindNearbyDriversWithDistance(
 		return nil, err
 	}
 
-	var drivers []struct {
-		ID       uuid.UUID
-		Distance float64
+	var drivers []ports.NearbyDriver
+	pipe := rdb.Pipeline()
+	type projection struct {
+		id              uuid.UUID
+		distance        float64
+		status          *redis.StringCmd
+		updated         *redis.StringCmd
+		acceptedSession *redis.StringCmd
+		currentSession  *redis.StringCmd
+		heartbeat       *redis.IntCmd
 	}
+	projections := make([]projection, 0, len(results))
 
 	for _, res := range results {
 
@@ -98,13 +105,34 @@ func (g *GeoService) FindNearbyDriversWithDistance(
 			continue
 		}
 
-		drivers = append(drivers, struct {
-			ID       uuid.UUID
-			Distance float64
-		}{
-			ID:       id,
-			Distance: res.Dist,
+		key := "driver:" + id.String()
+		projections = append(projections, projection{
+			id: id, distance: res.Dist,
+			status:          pipe.HGet(ctx, key, "status"),
+			updated:         pipe.HGet(ctx, key, "location_updated_at"),
+			acceptedSession: pipe.HGet(ctx, key, "location_session"),
+			currentSession:  pipe.Get(ctx, driverLocationSessionKey(id)),
+			heartbeat:       pipe.Exists(ctx, "driver:heartbeat:"+id.String()),
 		})
+	}
+	if len(projections) > 0 {
+		if _, err := pipe.Exec(ctx); err != nil && !errors.Is(err, redis.Nil) {
+			return nil, err
+		}
+	}
+	cutoff := time.Now().Add(-g.freshness).Unix()
+	for _, projection := range projections {
+		for _, cmdErr := range []error{projection.status.Err(), projection.updated.Err(), projection.acceptedSession.Err(), projection.currentSession.Err(), projection.heartbeat.Err()} {
+			if cmdErr != nil && !errors.Is(cmdErr, redis.Nil) {
+				return nil, cmdErr
+			}
+		}
+		updated, err := strconv.ParseInt(projection.updated.Val(), 10, 64)
+		if err != nil || updated < cutoff || projection.status.Val() != "ONLINE" || projection.heartbeat.Val() != 1 ||
+			projection.acceptedSession.Val() == "" || projection.acceptedSession.Val() != projection.currentSession.Val() {
+			continue
+		}
+		drivers = append(drivers, ports.NearbyDriver{ID: projection.id, Distance: projection.distance})
 	}
 
 	return drivers, nil
@@ -118,27 +146,6 @@ func (g *GeoService) RemoveDriver(
 	rdb := g.client.GetRaw()
 
 	return rdb.ZRem(ctx, driverGeoKey, driverID.String()).Err()
-}
-
-func (g *GeoService) Distance(
-	ctx context.Context,
-	lat, lng float64,
-	driverID uuid.UUID,
-) float64 {
-
-	res, err := g.client.rdb.GeoDist(
-		ctx,
-		driverGeoKey,
-		driverID.String(),
-		driverID.String(), // TEMP: replace with point vs driver
-		"km",
-	).Result()
-
-	if err != nil {
-		return 5 // fallback
-	}
-
-	return res
 }
 
 func (g *GeoService) NearestDrivers(

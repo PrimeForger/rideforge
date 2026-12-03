@@ -3,156 +3,51 @@ package demand
 import (
 	"context"
 	"errors"
-	"math"
+	"fmt"
 
-	"github.com/ashadashraf/ride-hail-app/internal/infrastructure/geo"
-	"github.com/ashadashraf/ride-hail-app/internal/infrastructure/observability"
+	"github.com/ashadashraf/ride-hail-app/internal/domain/ride"
 	"github.com/ashadashraf/ride-hail-app/internal/ports"
 	"github.com/google/uuid"
-	"go.opentelemetry.io/otel"
-	"go.opentelemetry.io/otel/attribute"
-	"go.opentelemetry.io/otel/codes"
 	"go.uber.org/zap"
 )
 
-var demandServiceTracer = otel.Tracer("application.demand")
-
 type DemandService struct {
 	demandStore ports.CellDemandStore
-	h3          *geo.H3Service
+	rideRepo    ports.RideRepository
+	h3          ports.H3CellCalculator
 	log         *zap.Logger
 }
 
-func NewDemandService(
-	demandStore ports.CellDemandStore,
-	h3 *geo.H3Service,
-	log *zap.Logger,
-) *DemandService {
-	return &DemandService{
-		demandStore: demandStore,
-		h3:          h3,
-		log:         log,
-	}
+func NewDemandService(store ports.CellDemandStore, h3 ports.H3CellCalculator, repo ports.RideRepository, log *zap.Logger) *DemandService {
+	return &DemandService{demandStore: store, rideRepo: repo, h3: h3, log: log}
 }
 
-func (s *DemandService) HandleRideRequested(
-	ctx context.Context,
-	rideID uuid.UUID,
-	lat, lng float64,
-) error {
-	ctx, span := demandServiceTracer.Start(ctx, "DemandService.HandleRideRequested")
-	defer span.End()
-
-	span.SetAttributes(
-		attribute.String("ride.id", rideID.String()),
-	)
-
-	if math.IsNaN(lat) || math.IsInf(lat, 0) || lat < -90 || lat > 90 ||
-		math.IsNaN(lng) || math.IsInf(lng, 0) || lng < -180 || lng > 180 {
-		observability.CellDemandEventsTotal.WithLabelValues("requested", "invalid_coords").Inc()
-		span.SetStatus(codes.Ok, "skipped_invalid_coords")
-		return nil
-	}
-
-	cellID, err := s.h3.CellForLocation(lat, lng)
+// ProjectRide treats the event as a notification to read current PostgreSQL
+// state. Delayed or duplicate events cannot reapply an older ride state.
+func (s *DemandService) ProjectRide(ctx context.Context, id uuid.UUID) error {
+	r, err := s.rideRepo.GetByID(ctx, id)
 	if err != nil {
-		observability.CellDemandEventsTotal.WithLabelValues("requested", "h3_error").Inc()
-		span.RecordError(err)
-		span.SetStatus(codes.Error, "h3_cell_calculation_failed")
-		return err
+		return fmt.Errorf("load ride for demand projection: %w", err)
 	}
-
-	span.SetAttributes(attribute.String("h3.cell", cellID))
-
-	if err := s.demandStore.AddActiveDemand(ctx, rideID, cellID); err != nil {
-		observability.CellDemandEventsTotal.WithLabelValues("requested", "error").Inc()
-		span.RecordError(err)
-		span.SetStatus(codes.Error, "add_active_demand_failed")
-		return err
+	active := r.Status == ride.StatusRequested || r.Status == ride.StatusMatching
+	cell := ""
+	if active {
+		cell, err = s.h3.CellForLocation(r.PickupLatitude, r.PickupLongitude)
+		if err != nil {
+			return fmt.Errorf("derive demand cell: %w", err)
+		}
 	}
-
-	observability.CellDemandEventsTotal.WithLabelValues("requested", "success").Inc()
-	span.SetStatus(codes.Ok, "demand_added")
-
-	if s.log != nil {
-		s.log.Debug("active demand added",
-			zap.String("ride_id", rideID.String()),
-			zap.String("cell_id", cellID),
-		)
-	}
-
-	return nil
+	_, err = s.demandStore.ProjectRideDemand(ctx, id, r.Version, cell, active)
+	return err
 }
 
-func (s *DemandService) HandleDriverAccepted(
-	ctx context.Context,
-	rideID uuid.UUID,
-) error {
-	ctx, span := demandServiceTracer.Start(ctx, "DemandService.HandleDriverAccepted")
-	defer span.End()
-
-	span.SetAttributes(attribute.String("ride.id", rideID.String()))
-
-	if err := s.demandStore.RemoveActiveDemand(ctx, rideID, ""); err != nil {
-		observability.CellDemandEventsTotal.WithLabelValues("accepted", "error").Inc()
-		span.RecordError(err)
-		span.SetStatus(codes.Error, "remove_active_demand_failed")
-		return err
-	}
-
-	observability.CellDemandEventsTotal.WithLabelValues("accepted", "success").Inc()
-	span.SetStatus(codes.Ok, "demand_removed")
-
-	if s.log != nil {
-		s.log.Debug("active demand removed (accepted)",
-			zap.String("ride_id", rideID.String()),
-		)
-	}
-
-	return nil
-}
-
-func (s *DemandService) HandleRideCancelled(
-	ctx context.Context,
-	rideID uuid.UUID,
-) error {
-	ctx, span := demandServiceTracer.Start(ctx, "DemandService.HandleRideCancelled")
-	defer span.End()
-
-	span.SetAttributes(attribute.String("ride.id", rideID.String()))
-
-	if err := s.demandStore.RemoveActiveDemand(ctx, rideID, ""); err != nil {
-		observability.CellDemandEventsTotal.WithLabelValues("cancelled", "error").Inc()
-		span.RecordError(err)
-		span.SetStatus(codes.Error, "remove_active_demand_failed")
-		return err
-	}
-
-	observability.CellDemandEventsTotal.WithLabelValues("cancelled", "success").Inc()
-	span.SetStatus(codes.Ok, "demand_removed")
-
-	if s.log != nil {
-		s.log.Debug("active demand removed (cancelled)",
-			zap.String("ride_id", rideID.String()),
-		)
-	}
-
-	return nil
-}
-
-func (s *DemandService) GetCellDemand(
-	ctx context.Context,
-	cellID string,
-) (int, error) {
-	if cellID == "" {
+func (s *DemandService) GetCellDemand(ctx context.Context, cell string) (int, error) {
+	if cell == "" {
 		return 0, errors.New("cell_id is required")
 	}
-	return s.demandStore.GetCellDemand(ctx, cellID)
+	return s.demandStore.GetCellDemand(ctx, cell)
 }
 
-func (s *DemandService) GetMultiCellDemand(
-	ctx context.Context,
-	cellIDs []string,
-) (map[string]int, error) {
-	return s.demandStore.GetMultiCellDemand(ctx, cellIDs)
+func (s *DemandService) GetMultiCellDemand(ctx context.Context, cells []string) (map[string]int, error) {
+	return s.demandStore.GetMultiCellDemand(ctx, cells)
 }

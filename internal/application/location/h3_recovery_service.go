@@ -2,11 +2,12 @@ package location
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"sync"
 	"time"
 
 	"github.com/ashadashraf/ride-hail-app/internal/domain/driver"
-	"github.com/ashadashraf/ride-hail-app/internal/domain/location"
 	"github.com/ashadashraf/ride-hail-app/internal/ports"
 	"github.com/google/uuid"
 	"go.uber.org/zap"
@@ -18,234 +19,100 @@ type RecoveryResult struct {
 	SkippedDrivers  int
 	CellUpdates     int
 	Duration        time.Duration
+	More            bool
+}
+
+type driverStatusPager interface {
+	ListDriverStatusPage(context.Context, uuid.UUID, int) ([]*driver.Driver, error)
 }
 
 type H3RecoveryService struct {
-	driverRepo  ports.DriverRepository
-	h3          ports.H3CellCalculator
-	h3Index     ports.H3DriverIndexer
-	geo         ports.GeoIndexer
-	driverCache ports.RealtimeDriverCache
-	log         *zap.Logger
+	driverRepo ports.DriverRepository
+	h3         ports.H3CellCalculator
+	spatial    ports.SpatialRecoveryStore
+	log        *zap.Logger
+	mu         sync.Mutex
+	after      uuid.UUID
+	batchSize  int
 }
 
-func NewH3RecoveryService(
-	driverRepo ports.DriverRepository,
-	h3 ports.H3CellCalculator,
-	h3Index ports.H3DriverIndexer,
-	geo ports.GeoIndexer,
-	driverCache ports.RealtimeDriverCache,
-	log *zap.Logger,
-) *H3RecoveryService {
-	return &H3RecoveryService{
-		driverRepo:  driverRepo,
-		h3:          h3,
-		h3Index:     h3Index,
-		geo:         geo,
-		driverCache: driverCache,
-		log:         log,
+func NewH3RecoveryService(repo ports.DriverRepository, h3 ports.H3CellCalculator, spatial ports.SpatialRecoveryStore, log *zap.Logger) *H3RecoveryService {
+	return &H3RecoveryService{driverRepo: repo, h3: h3, spatial: spatial, log: log, batchSize: 100}
+}
+
+func (s *H3RecoveryService) SetBatchSize(size int) {
+	if size > 0 && size <= 1000 {
+		s.batchSize = size
 	}
 }
 
+// RebuildIndex repairs one bounded page. The Redis mutation verifies the exact
+// accepted session/sequence snapshot and the PostgreSQL status revision.
 func (s *H3RecoveryService) RebuildIndex(ctx context.Context) (RecoveryResult, error) {
-	startTime := time.Now()
-
-	if s.log != nil {
-		s.log.Info("H3 driver index recovery starting")
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	start := time.Now()
+	pager, ok := s.driverRepo.(driverStatusPager)
+	if !ok {
+		return RecoveryResult{}, errors.New("driver repository does not support bounded recovery")
 	}
-
-	result := RecoveryResult{}
-
-	// Step 1: Query authoritative available drivers from PostgreSQL repository.
-	// PostgreSQL is authoritative for driver existence and eligibility. Failure here fails recovery.
-	authDrivers, err := s.driverRepo.GetAvailableDrivers(ctx)
+	page, err := pager.ListDriverStatusPage(ctx, s.after, s.batchSize)
 	if err != nil {
-		if s.log != nil {
-			s.log.Error("failed to query available drivers for recovery", zap.Error(err))
-		}
-		return RecoveryResult{}, fmt.Errorf("failed to fetch available drivers from repository: %w", err)
+		return RecoveryResult{}, fmt.Errorf("list driver recovery page: %w", err)
 	}
-
-	validDriverMap := make(map[uuid.UUID]*driver.Driver)
-	invalidDrivers := make([]*driver.Driver, 0)
-
-	for _, d := range authDrivers {
-		if d == nil {
-			continue
-		}
-		if d.IsAvailable() {
-			validDriverMap[d.ID] = d
-		} else {
-			invalidDrivers = append(invalidDrivers, d)
-		}
-	}
-
-	// Step 2: DriverCache may provide fresher coordinates ONLY for drivers in validDriverMap.
-	// DriverCache failure is logged at WARN level and recovery continues with PostgreSQL coordinates.
-	var redisOnlineIDs []uuid.UUID
-	if s.driverCache != nil {
-		redisOnlineIDs, err = s.driverCache.GetOnlineDriverIDs(ctx)
-		if err != nil {
-			if s.log != nil {
-				s.log.Warn("failed to fetch online driver IDs from driver cache during recovery", zap.Error(err))
-			}
-			redisOnlineIDs = nil
-		} else if len(redisOnlineIDs) > 0 {
-			targetIDs := make([]uuid.UUID, 0, len(redisOnlineIDs))
-			for _, id := range redisOnlineIDs {
-				if _, exists := validDriverMap[id]; exists {
-					targetIDs = append(targetIDs, id)
-				}
-			}
-
-			if len(targetIDs) > 0 {
-				cachedDrivers, err := s.driverCache.LoadDrivers(ctx, targetIDs)
-				if err != nil {
-					if s.log != nil {
-						s.log.Warn("failed to load driver details from driver cache during recovery", zap.Error(err))
-					}
-				} else {
-					for _, cd := range cachedDrivers {
-						if cd != nil && (location.Coordinate{Lat: cd.Lat, Lng: cd.Lng}).IsValid() {
-							if existing, found := validDriverMap[cd.ID]; found {
-								existing.Lat = cd.Lat
-								existing.Lng = cd.Lng
-							}
-						}
-					}
-				}
-			}
-		}
-	}
-
-	// Step 3: Handle PostgreSQL drivers classified as NOT RESTORABLE (ineligible or offline)
-	for _, d := range invalidDrivers {
+	result := RecoveryResult{}
+	for _, d := range page {
 		result.TotalDrivers++
-		result.SkippedDrivers++
-
-		if err := s.removeDriverFromDerivedIndexes(ctx, d.ID); err != nil {
-			return RecoveryResult{}, err
-		}
-	}
-
-	// Step 4: Rebuild H3 and Geo index for each valid driver
-	restoredSet := make(map[uuid.UUID]struct{}, len(validDriverMap))
-	for _, d := range validDriverMap {
-		result.TotalDrivers++
-
-		if !(location.Coordinate{Lat: d.Lat, Lng: d.Lng}).IsValid() {
-			result.SkippedDrivers++
-			if err := s.removeDriverFromDerivedIndexes(ctx, d.ID); err != nil {
-				return RecoveryResult{}, err
-			}
-			continue
-		}
-
-		if s.driverCache != nil {
-			if err := s.driverCache.MarkOnline(ctx, d.ID, d.Lat, d.Lng); err != nil {
-				return RecoveryResult{}, fmt.Errorf("restore available driver cache state for %s: %w", d.ID, err)
-			}
-		}
-
-		cell, err := s.h3.CellForLocation(d.Lat, d.Lng)
-		if err != nil {
-			if s.log != nil {
-				s.log.Warn("failed to calculate H3 cell for driver",
-					zap.String("driver_id", d.ID.String()),
-					zap.Float64("lat", d.Lat),
-					zap.Float64("lng", d.Lng),
-					zap.Error(err),
-				)
+		if d.Status != driver.StatusOnline {
+			if _, err := s.spatial.ApplyStatus(ctx, d.ID, string(d.Status), d.StatusRevision); err != nil {
+				return RecoveryResult{}, fmt.Errorf("project driver %s status: %w", d.ID, err)
 			}
 			result.SkippedDrivers++
-			if err := s.removeDriverFromDerivedIndexes(ctx, d.ID); err != nil {
-				return RecoveryResult{}, err
-			}
+			s.after = d.ID
 			continue
 		}
-
-		updateRes, err := s.h3Index.UpdateDriverCell(ctx, d.ID, cell)
+		ready, err := s.spatial.EnsureOnline(ctx, d.ID, d.StatusRevision)
 		if err != nil {
-			if s.log != nil {
-				s.log.Error("failed to update H3 driver cell during recovery",
-					zap.String("driver_id", d.ID.String()),
-					zap.String("cell", cell),
-					zap.Error(err),
-				)
-			}
-			return RecoveryResult{}, fmt.Errorf("failed to update H3 driver cell for driver %s: %w", d.ID, err)
+			return RecoveryResult{}, fmt.Errorf("project online driver %s: %w", d.ID, err)
 		}
-
-		if updateRes.Status != ports.DriverCellUnchanged {
+		if !ready {
+			result.SkippedDrivers++
+			s.after = d.ID
+			continue
+		}
+		snapshot, valid, err := s.spatial.ReadAcceptedLocation(ctx, d.ID)
+		if err != nil {
+			return RecoveryResult{}, fmt.Errorf("read accepted location for %s: %w", d.ID, err)
+		}
+		if !valid || snapshot.StatusRevision != d.StatusRevision {
+			result.SkippedDrivers++
+			s.after = d.ID
+			continue
+		}
+		cell, err := s.h3.CellForLocation(snapshot.Latitude, snapshot.Longitude)
+		if err != nil {
+			return RecoveryResult{}, fmt.Errorf("derive accepted location cell for %s: %w", d.ID, err)
+		}
+		repaired, err := s.spatial.RepairAcceptedLocation(ctx, d.ID, snapshot, cell)
+		if err != nil {
+			return RecoveryResult{}, fmt.Errorf("repair spatial projection for %s: %w", d.ID, err)
+		}
+		if repaired {
+			result.RestoredDrivers++
 			result.CellUpdates++
+		} else {
+			result.SkippedDrivers++
 		}
-
-		if s.geo != nil {
-			if err := s.geo.UpdateDriverLocation(ctx, d.ID, d.Lat, d.Lng); err != nil {
-				if s.log != nil {
-					s.log.Error("failed to update geo driver location during recovery",
-						zap.String("driver_id", d.ID.String()),
-						zap.Error(err),
-					)
-				}
-				return RecoveryResult{}, fmt.Errorf("failed to update geo location for driver %s: %w", d.ID, err)
-			}
-		}
-
-		result.RestoredDrivers++
-		restoredSet[d.ID] = struct{}{}
+		s.after = d.ID
 	}
-
-	// Step 5: Reconcile against the Redis online-driver snapshot fetched in Step 2.
-	if s.driverCache != nil {
-		for _, redisID := range redisOnlineIDs {
-			if _, active := restoredSet[redisID]; !active {
-				if err := s.removeDriverFromDerivedIndexes(ctx, redisID); err != nil {
-					return RecoveryResult{}, err
-				}
-			}
-		}
+	if len(page) < s.batchSize {
+		s.after = uuid.Nil
 	}
-
-	result.Duration = time.Since(startTime)
-
-	if s.log != nil {
-		s.log.Info("H3 driver index recovery completed",
-			zap.Int("total_drivers", result.TotalDrivers),
-			zap.Int("restored_drivers", result.RestoredDrivers),
-			zap.Int("skipped_drivers", result.SkippedDrivers),
-			zap.Int("cell_updates", result.CellUpdates),
-			zap.Duration("duration", result.Duration),
-		)
+	_, err = s.spatial.SweepSpatialPage(ctx, int64(s.batchSize))
+	if err != nil {
+		return RecoveryResult{}, fmt.Errorf("sweep spatial orphans: %w", err)
 	}
-
+	result.More = len(page) == s.batchSize
+	result.Duration = time.Since(start)
 	return result, nil
-}
-
-func (s *H3RecoveryService) removeDriverFromDerivedIndexes(ctx context.Context, driverID uuid.UUID) error {
-	if s.h3Index != nil {
-		if _, err := s.h3Index.RemoveDriver(ctx, driverID); err != nil {
-			if s.log != nil {
-				s.log.Error("failed to remove stale driver from H3 index",
-					zap.String("driver_id", driverID.String()),
-					zap.Error(err),
-				)
-			}
-			return fmt.Errorf("failed to remove stale H3 driver cell for driver %s: %w", driverID, err)
-		}
-	}
-
-	if s.geo != nil {
-		if err := s.geo.RemoveDriver(ctx, driverID); err != nil {
-			if s.log != nil {
-				s.log.Error("failed to remove stale driver from geo index",
-					zap.String("driver_id", driverID.String()),
-					zap.Error(err),
-				)
-			}
-			return fmt.Errorf("failed to remove stale geo driver location for driver %s: %w", driverID, err)
-		}
-	}
-
-	return nil
 }

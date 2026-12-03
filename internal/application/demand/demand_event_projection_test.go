@@ -8,26 +8,18 @@ import (
 
 	appevents "github.com/ashadashraf/ride-hail-app/internal/application/events"
 	"github.com/ashadashraf/ride-hail-app/internal/domain/events"
+	"github.com/ashadashraf/ride-hail-app/internal/domain/ride"
 	"github.com/ashadashraf/ride-hail-app/internal/infrastructure/geo"
 	"github.com/google/uuid"
 )
 
 type projectionDemandServiceFake struct {
-	requested int
-	accepted  int
-	err       error
-	lat       float64
-	lng       float64
+	calls int
+	err   error
 }
 
-func (f *projectionDemandServiceFake) HandleRideRequested(_ context.Context, _ uuid.UUID, lat, lng float64) error {
-	f.requested++
-	f.lat, f.lng = lat, lng
-	return f.err
-}
-
-func (f *projectionDemandServiceFake) HandleDriverAccepted(_ context.Context, _ uuid.UUID) error {
-	f.accepted++
+func (f *projectionDemandServiceFake) ProjectRide(_ context.Context, _ uuid.UUID) error {
+	f.calls++
 	return f.err
 }
 
@@ -92,11 +84,8 @@ func TestProcessDemandProjectionRecordsOnlySuccessfulProjection(t *testing.T) {
 				t.Fatalf("processDemandProjection() error = %v", err)
 			}
 		}
-		if demand.requested != 1 {
-			t.Fatalf("requested calls = %d, want 1", demand.requested)
-		}
-		if demand.lat != 0 || demand.lng != 0 {
-			t.Fatalf("coordinates = (%v, %v), want (0, 0)", demand.lat, demand.lng)
+		if demand.calls != 1 {
+			t.Fatalf("projection calls = %d, want 1", demand.calls)
 		}
 	})
 
@@ -111,17 +100,18 @@ func TestProcessDemandProjectionRecordsOnlySuccessfulProjection(t *testing.T) {
 		if err := processDemandProjection(context.Background(), envelope, demand, processed); err != nil {
 			t.Fatalf("processDemandProjection() error = %v", err)
 		}
-		if demand.accepted != 1 {
-			t.Fatalf("accepted calls = %d, want 1", demand.accepted)
+		if demand.calls != 1 {
+			t.Fatalf("projection calls = %d, want 1", demand.calls)
 		}
 	})
 
 	t.Run("requested event derives the demand cell", func(t *testing.T) {
 		store := newMockDemandStore()
 		h3 := geo.NewH3Service(8, 1)
-		demand := NewDemandService(store, h3, nil)
-		processed := &projectionProcessedEventsFake{processed: make(map[string]bool)}
 		lat, lng := 9.9312, 76.2673
+		repo := &demandRecoveryRideRepositoryFake{rides: []*ride.Ride{{ID: rideID, Status: ride.StatusRequested, PickupLatitude: lat, PickupLongitude: lng}}}
+		demand := NewDemandService(store, h3, repo, nil)
+		processed := &projectionProcessedEventsFake{processed: make(map[string]bool)}
 		envelope := appevents.Envelope{
 			ID:       uuid.NewString(),
 			Type:     "ride.requested",

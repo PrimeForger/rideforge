@@ -1,16 +1,16 @@
 # Application Event Routing (`internal/application/events`)
 
 ## Purpose
-Defines event envelopes, header propagation, and event routing metadata for application messaging.
+Defines the application event envelope and a typed permanent-failure marker used by event handlers.
 
 ## Public Interface
-`AppEvent` struct, event naming constants, traceparent extraction helpers.
+`Envelope`, `PermanentError`, `Permanent(err)`, and `IsPermanent(err)`.
 
 ## Dependencies
-`time`, `context`.
+`time` and `errors` from the standard library.
 
 ## Invariants & Gotchas
-Distributed trace context (`traceparent`, `tracestate`) must be preserved in headers across event boundaries.
+The envelope carries an event ID, type, aggregate, data, and occurrence time. Mark only deterministic payload failures permanent; infrastructure failures remain retryable.
 
 ## Human-Approval Required
 No.

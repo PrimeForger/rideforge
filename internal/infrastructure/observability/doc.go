@@ -20,8 +20,8 @@
 //   - End: WebSocket or Push delivery completed (labels: status = delivered_ws | ws_failed | delivered_push | push_failed).
 //
 // 5. Driver Acceptance Handling (dispatch.acceptance / dispatch_acceptance_duration_seconds):
-//   - Start: Driver response processing (DriverResponseService.HandleDriverAccepted / HandleDriverRejected / HandleDriverTimeout).
-//   - End: Response handling, outbox event generation, and state updates complete (labels: result = accepted | rejected | timeout | already_accepted | error).
+//   - Start: Driver response processing (DriverResponseService.HandleDriverAccepted / HandleDriverRejected).
+//   - End: Response handling, outbox event generation, and state updates complete (labels: result = accepted | rejected | already_accepted | error).
 //
 // 6. End-to-End Matching Attempt (MatchingEngine.HandleMatchingStarted / matching_duration_seconds):
 //   - Preserved from initial design to measure complete matching attempt duration.

@@ -14,44 +14,80 @@ import (
 	"github.com/google/uuid"
 )
 
-const outboxGetUnpublishedTx = `-- name: OutboxGetUnpublishedTx :many
-SELECT id, aggregate_id, event_type, payload, created_at, published, processed_at
-	FROM outbox_events
-	WHERE published = false
-	ORDER BY created_at ASC
-	FOR UPDATE SKIP LOCKED
-	LIMIT 50
+const outboxBacklogStats = `-- name: OutboxBacklogStats :one
+SELECT COUNT(*), COALESCE(EXTRACT(EPOCH FROM clock_timestamp() - MIN(created_at)), 0)::double precision
+FROM outbox_events WHERE published = false
 `
 
-func (q *Queries) OutboxGetUnpublishedTx(ctx context.Context) ([]OutboxEvent, error) {
-	rows, err := q.db.QueryContext(ctx, outboxGetUnpublishedTx)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var items []OutboxEvent
-	for rows.Next() {
-		var i OutboxEvent
-		if err := rows.Scan(
-			&i.ID,
-			&i.AggregateID,
-			&i.EventType,
-			&i.Payload,
-			&i.CreatedAt,
-			&i.Published,
-			&i.ProcessedAt,
-		); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
+type OutboxBacklogStatsRow struct {
+	Count   int64
+	Column2 float64
+}
+
+func (q *Queries) OutboxBacklogStats(ctx context.Context) (OutboxBacklogStatsRow, error) {
+	row := q.db.QueryRowContext(ctx, outboxBacklogStats)
+	var i OutboxBacklogStatsRow
+	err := row.Scan(&i.Count, &i.Column2)
+	return i, err
+}
+
+const outboxClaimNext = `-- name: OutboxClaimNext :one
+WITH candidate AS (
+    SELECT e.id, e.claim_token IS NOT NULL AS recovered
+    FROM outbox_events e
+    WHERE e.published = false
+      AND e.next_attempt_at <= clock_timestamp()
+      AND (e.claim_token IS NULL OR e.claimed_until <= clock_timestamp())
+      AND NOT EXISTS (
+          SELECT 1 FROM outbox_events earlier
+          WHERE earlier.aggregate_id = e.aggregate_id
+            AND earlier.publication_order < e.publication_order
+            AND earlier.published = false
+      )
+    ORDER BY e.publication_order
+    LIMIT 1
+    FOR UPDATE OF e SKIP LOCKED
+)
+UPDATE outbox_events e
+SET claim_token = $1,
+    claimed_until = clock_timestamp() + interval '30 seconds',
+    attempt_count = attempt_count + 1
+FROM candidate
+WHERE e.id = candidate.id
+RETURNING e.id, e.aggregate_id, e.event_type, e.payload, e.created_at,
+          e.publication_order, e.claim_token, e.claimed_until, e.attempt_count,
+          candidate.recovered
+`
+
+type OutboxClaimNextRow struct {
+	ID               uuid.UUID
+	AggregateID      uuid.UUID
+	EventType        string
+	Payload          json.RawMessage
+	CreatedAt        time.Time
+	PublicationOrder sql.NullInt64
+	ClaimToken       uuid.NullUUID
+	ClaimedUntil     sql.NullTime
+	AttemptCount     int32
+	Recovered        interface{}
+}
+
+func (q *Queries) OutboxClaimNext(ctx context.Context, claimToken uuid.NullUUID) (OutboxClaimNextRow, error) {
+	row := q.db.QueryRowContext(ctx, outboxClaimNext, claimToken)
+	var i OutboxClaimNextRow
+	err := row.Scan(
+		&i.ID,
+		&i.AggregateID,
+		&i.EventType,
+		&i.Payload,
+		&i.CreatedAt,
+		&i.PublicationOrder,
+		&i.ClaimToken,
+		&i.ClaimedUntil,
+		&i.AttemptCount,
+		&i.Recovered,
+	)
+	return i, err
 }
 
 const outboxInsert = `-- name: OutboxInsert :execrows
@@ -65,7 +101,7 @@ type OutboxInsertParams struct {
 	EventType   string
 	Payload     json.RawMessage
 	CreatedAt   time.Time
-	Published   sql.NullBool
+	Published   bool
 	ProcessedAt sql.NullTime
 }
 
@@ -85,14 +121,52 @@ func (q *Queries) OutboxInsert(ctx context.Context, arg OutboxInsertParams) (int
 	return result.RowsAffected()
 }
 
-const outboxMarkPublishedTx = `-- name: OutboxMarkPublishedTx :execrows
-UPDATE outbox_events 
-		SET published = true, processed_at = NOW()
-		WHERE id = $1
+const outboxLockAggregate = `-- name: OutboxLockAggregate :exec
+SELECT pg_advisory_xact_lock(hashtextextended($1::text, 0))
 `
 
-func (q *Queries) OutboxMarkPublishedTx(ctx context.Context, id uuid.UUID) (int64, error) {
-	result, err := q.db.ExecContext(ctx, outboxMarkPublishedTx, id)
+func (q *Queries) OutboxLockAggregate(ctx context.Context, dollar_1 string) error {
+	_, err := q.db.ExecContext(ctx, outboxLockAggregate, dollar_1)
+	return err
+}
+
+const outboxMarkPublished = `-- name: OutboxMarkPublished :execrows
+UPDATE outbox_events
+SET published = true, processed_at = clock_timestamp(),
+    claim_token = NULL, claimed_until = NULL
+WHERE id = $1 AND claim_token = $2 AND published = false
+  AND claimed_until > clock_timestamp()
+`
+
+type OutboxMarkPublishedParams struct {
+	ID         uuid.UUID
+	ClaimToken uuid.NullUUID
+}
+
+func (q *Queries) OutboxMarkPublished(ctx context.Context, arg OutboxMarkPublishedParams) (int64, error) {
+	result, err := q.db.ExecContext(ctx, outboxMarkPublished, arg.ID, arg.ClaimToken)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
+}
+
+const outboxReleaseFailed = `-- name: OutboxReleaseFailed :execrows
+UPDATE outbox_events
+SET claim_token = NULL, claimed_until = NULL,
+    next_attempt_at = clock_timestamp() + ($3::bigint * interval '1 millisecond')
+WHERE id = $1 AND claim_token = $2 AND published = false
+  AND claimed_until > clock_timestamp()
+`
+
+type OutboxReleaseFailedParams struct {
+	ID         uuid.UUID
+	ClaimToken uuid.NullUUID
+	Column3    int64
+}
+
+func (q *Queries) OutboxReleaseFailed(ctx context.Context, arg OutboxReleaseFailedParams) (int64, error) {
+	result, err := q.db.ExecContext(ctx, outboxReleaseFailed, arg.ID, arg.ClaimToken, arg.Column3)
 	if err != nil {
 		return 0, err
 	}

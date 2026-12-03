@@ -25,6 +25,26 @@ func TestRideEventJSONContract(t *testing.T) {
 			value: RideAcceptedEvent{RideID: rideID, DriverID: driverID},
 			want:  `{"ride_id":"` + rideID.String() + `","driver_id":"` + driverID.String() + `"}`,
 		},
+		{
+			name:  "matching started",
+			value: MatchingStartedEvent{RideID: rideID},
+			want:  `{"ride_id":"` + rideID.String() + `"}`,
+		},
+		{
+			name:  "driver accepted",
+			value: DriverAcceptedEvent{RideID: rideID, DriverID: driverID},
+			want:  `{"ride_id":"` + rideID.String() + `","driver_id":"` + driverID.String() + `"}`,
+		},
+		{
+			name:  "driver rejected",
+			value: DriverRejectedEvent{RideID: rideID, DriverID: driverID},
+			want:  `{"ride_id":"` + rideID.String() + `","driver_id":"` + driverID.String() + `"}`,
+		},
+		{
+			name:  "driver rejection processed",
+			value: DriverRejectedProcessedEvent{RideID: rideID, DriverID: driverID},
+			want:  `{"ride_id":"` + rideID.String() + `","driver_id":"` + driverID.String() + `"}`,
+		},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {

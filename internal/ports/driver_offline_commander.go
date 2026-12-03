@@ -7,5 +7,5 @@ import (
 )
 
 type DriverOfflineCommander interface {
-	GoOffline(ctx context.Context, driverID uuid.UUID, reason string) error
+	GoOfflineIfOnline(ctx context.Context, driverID uuid.UUID, reason string) (bool, error)
 }

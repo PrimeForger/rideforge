@@ -45,7 +45,8 @@ func DecodeDriverCellScriptResult(
 	switch status {
 	case DriverCellScriptUnchanged,
 		DriverCellScriptMoved,
-		DriverCellScriptAdded:
+		DriverCellScriptAdded,
+		DriverCellScriptSkipped:
 
 	default:
 		return DriverCellScriptResult{},

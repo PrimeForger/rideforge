@@ -3,165 +3,108 @@ package demand
 import (
 	"context"
 	"testing"
-	"time"
 
+	"github.com/ashadashraf/ride-hail-app/internal/domain/ride"
 	"github.com/ashadashraf/ride-hail-app/internal/infrastructure/geo"
 	"github.com/google/uuid"
 )
 
 type mockDemandStore struct {
-	added     map[string]map[uuid.UUID]time.Time
-	removed   map[uuid.UUID]string
-	reconcile map[string]map[uuid.UUID]time.Time
+	added    map[string]map[uuid.UUID]struct{}
+	versions map[uuid.UUID]int
 }
 
 func newMockDemandStore() *mockDemandStore {
-	return &mockDemandStore{
-		added:     make(map[string]map[uuid.UUID]time.Time),
-		removed:   make(map[uuid.UUID]string),
-		reconcile: make(map[string]map[uuid.UUID]time.Time),
-	}
+	return &mockDemandStore{added: make(map[string]map[uuid.UUID]struct{}), versions: make(map[uuid.UUID]int)}
 }
 
-func (m *mockDemandStore) AddActiveDemand(ctx context.Context, rideID uuid.UUID, cellID string) error {
-	if m.added[cellID] == nil {
-		m.added[cellID] = make(map[uuid.UUID]time.Time)
+func (m *mockDemandStore) ProjectRideDemand(_ context.Context, id uuid.UUID, version int, cell string, active bool) (bool, error) {
+	if old, ok := m.versions[id]; ok && version < old {
+		return false, nil
 	}
-	m.added[cellID][rideID] = time.Now()
-	return nil
+	for _, members := range m.added {
+		delete(members, id)
+	}
+	if active {
+		if m.added[cell] == nil {
+			m.added[cell] = make(map[uuid.UUID]struct{})
+		}
+		m.added[cell][id] = struct{}{}
+	}
+	m.versions[id] = version
+	return true, nil
 }
-
-func (m *mockDemandStore) RemoveActiveDemand(ctx context.Context, rideID uuid.UUID, cellID string) error {
-	m.removed[rideID] = cellID
-	for c, set := range m.added {
-		delete(set, rideID)
-		if len(set) == 0 {
-			delete(m.added, c)
+func (m *mockDemandStore) ScanDemandRides(context.Context, uint64, int64) ([]uuid.UUID, uint64, error) {
+	var ids []uuid.UUID
+	for _, members := range m.added {
+		for id := range members {
+			ids = append(ids, id)
 		}
 	}
+	return ids, 0, nil
+}
+func (m *mockDemandStore) RemoveMissingRide(_ context.Context, id uuid.UUID) error {
+	for _, members := range m.added {
+		delete(members, id)
+	}
 	return nil
 }
-
-func (m *mockDemandStore) GetCellDemand(ctx context.Context, cellID string) (int, error) {
-	return len(m.added[cellID]), nil
+func (m *mockDemandStore) GetCellDemand(_ context.Context, cell string) (int, error) {
+	return len(m.added[cell]), nil
 }
-
-func (m *mockDemandStore) GetMultiCellDemand(ctx context.Context, cellIDs []string) (map[string]int, error) {
-	res := make(map[string]int)
-	for _, c := range cellIDs {
-		res[c] = len(m.added[c])
+func (m *mockDemandStore) GetMultiCellDemand(_ context.Context, cells []string) (map[string]int, error) {
+	result := make(map[string]int, len(cells))
+	for _, cell := range cells {
+		result[cell] = len(m.added[cell])
 	}
-	return res, nil
+	return result, nil
 }
-
-func (m *mockDemandStore) ReconcileCellDemand(ctx context.Context, cellID string, activeRideIDs map[uuid.UUID]time.Time) error {
-	m.reconcile[cellID] = activeRideIDs
-	return nil
-}
-
-func TestDemandService_HandleRideRequested(t *testing.T) {
-	store := newMockDemandStore()
-	h3 := geo.NewH3Service(8, 1)
-	service := NewDemandService(store, h3, nil)
-
-	ctx := context.Background()
-	rideID := uuid.New()
-
-	// Kochi coordinates
-	lat, lng := 9.9312, 76.2673
-	err := service.HandleRideRequested(ctx, rideID, lat, lng)
-	if err != nil {
-		t.Fatalf("unexpected error adding ride requested demand: %v", err)
-	}
-
-	cellID, err := h3.CellForLocation(lat, lng)
-	if err != nil {
-		t.Fatalf("failed to calculate H3 cell: %v", err)
-	}
-
-	count, err := service.GetCellDemand(ctx, cellID)
-	if err != nil {
-		t.Fatalf("failed to get cell demand: %v", err)
-	}
-
-	if count != 1 {
-		t.Errorf("expected demand count 1, got %d", count)
-	}
-}
-
-func TestDemandService_HandleDriverAccepted(t *testing.T) {
-	store := newMockDemandStore()
-	h3 := geo.NewH3Service(8, 1)
-	service := NewDemandService(store, h3, nil)
-
-	ctx := context.Background()
-	rideID := uuid.New()
-
-	lat, lng := 9.9312, 76.2673
-	_ = service.HandleRideRequested(ctx, rideID, lat, lng)
-
-	cellID, _ := h3.CellForLocation(lat, lng)
-
-	err := service.HandleDriverAccepted(ctx, rideID)
-	if err != nil {
-		t.Fatalf("unexpected error removing active demand: %v", err)
-	}
-
-	count, _ := service.GetCellDemand(ctx, cellID)
-	if count != 0 {
-		t.Errorf("expected demand count 0 after acceptance, got %d", count)
-	}
-}
-
-func TestDemandService_InvalidCoordsSkipped(t *testing.T) {
-	store := newMockDemandStore()
-	h3 := geo.NewH3Service(8, 1)
-	service := NewDemandService(store, h3, nil)
-
-	ctx := context.Background()
-	rideID := uuid.New()
-
-	// Out-of-range coordinates are invalid.
-	err := service.HandleRideRequested(ctx, rideID, 91, 0)
-	if err != nil {
-		t.Fatalf("unexpected error for invalid coords: %v", err)
-	}
-
-	if len(store.added) != 0 {
-		t.Errorf("expected no demand added for invalid coords, got %d cells", len(store.added))
-	}
-}
-
-func (m *mockDemandStore) ListDemandCells(ctx context.Context) ([]string, error) {
-	cells := make([]string, 0, len(m.reconcile)+len(m.added))
-	seen := make(map[string]struct{})
-	for cellID := range m.added {
-		seen[cellID] = struct{}{}
-	}
-	for cellID := range m.reconcile {
-		seen[cellID] = struct{}{}
-	}
-	for cellID := range seen {
-		cells = append(cells, cellID)
+func (m *mockDemandStore) ListDemandCells(context.Context) ([]string, error) {
+	var cells []string
+	for cell, members := range m.added {
+		if len(members) > 0 {
+			cells = append(cells, cell)
+		}
 	}
 	return cells, nil
 }
 
-func TestDemandService_ZeroCoordinatesAreValid(t *testing.T) {
+func TestDemandServiceProjectsCurrentRideState(t *testing.T) {
+	id := uuid.New()
+	r := &ride.Ride{ID: id, Version: 1, Status: ride.StatusRequested, PickupLatitude: 9.9, PickupLongitude: 76.2}
+	repo := &demandRecoveryRideRepositoryFake{rides: []*ride.Ride{r}}
 	store := newMockDemandStore()
 	h3 := geo.NewH3Service(8, 1)
-	service := NewDemandService(store, h3, nil)
-
-	rideID := uuid.New()
-	if err := service.HandleRideRequested(context.Background(), rideID, 0, 0); err != nil {
-		t.Fatalf("unexpected error for valid zero coordinates: %v", err)
+	service := NewDemandService(store, h3, repo, nil)
+	ctx := context.Background()
+	if err := service.ProjectRide(ctx, id); err != nil {
+		t.Fatal(err)
 	}
-
-	cellID, err := h3.CellForLocation(0, 0)
+	cell, err := h3.CellForLocation(r.PickupLatitude, r.PickupLongitude)
 	if err != nil {
-		t.Fatalf("failed to calculate H3 cell: %v", err)
+		t.Fatal(err)
 	}
-	if got := len(store.added[cellID]); got != 1 {
-		t.Fatalf("expected demand in cell %s, got %d rides", cellID, got)
+	if count, err := service.GetCellDemand(ctx, cell); err != nil || count != 1 {
+		t.Fatalf("active demand=%d err=%v", count, err)
+	}
+	r.Version = 2
+	r.Status = ride.StatusAccepted
+	if err := service.ProjectRide(ctx, id); err != nil {
+		t.Fatal(err)
+	}
+	if count, err := service.GetCellDemand(ctx, cell); err != nil || count != 0 {
+		t.Fatalf("accepted demand=%d err=%v", count, err)
+	}
+	if applied, err := store.ProjectRideDemand(ctx, id, 1, cell, true); err != nil || applied {
+		t.Fatalf("stale projection applied=%t err=%v", applied, err)
+	}
+}
+
+func TestDemandServiceRejectsInvalidActiveCoordinates(t *testing.T) {
+	id := uuid.New()
+	repo := &demandRecoveryRideRepositoryFake{rides: []*ride.Ride{{ID: id, Status: ride.StatusRequested, PickupLatitude: 91}}}
+	service := NewDemandService(newMockDemandStore(), geo.NewH3Service(8, 1), repo, nil)
+	if err := service.ProjectRide(context.Background(), id); err == nil {
+		t.Fatal("invalid active coordinates were projected")
 	}
 }

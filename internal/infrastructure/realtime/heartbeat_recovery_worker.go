@@ -100,11 +100,12 @@ func (w *HeartbeatRecoveryWorker) process(ctx context.Context) {
 			zap.String("reason", string(driver.DriverOfflineReasonHeartbeatExpired)),
 		)
 
-		if err := w.driverCmd.GoOffline(
+		changed, err := w.driverCmd.GoOfflineIfOnline(
 			ctx,
 			driverID,
 			driver.DriverOfflineReasonHeartbeatExpired,
-		); err != nil {
+		)
+		if err != nil {
 			failedCount++
 
 			span.RecordError(err)
@@ -116,6 +117,9 @@ func (w *HeartbeatRecoveryWorker) process(ctx context.Context) {
 			)
 
 			observability.HeartbeatRecoveriesTotal.WithLabelValues("error").Inc()
+			continue
+		}
+		if !changed {
 			continue
 		}
 

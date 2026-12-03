@@ -1,4 +1,4 @@
--- Reference snapshot of the schema after root migrations/000005.
+-- Reference snapshot of the schema after root migrations/000006.
 -- Apply migrations/ with golang-migrate; this file is not an installation script.
 CREATE EXTENSION IF NOT EXISTS postgis;
 CREATE EXTENSION IF NOT EXISTS btree_gist;
@@ -9,10 +9,17 @@ CREATE TABLE IF NOT EXISTS rides (
     driver_id UUID,
     status VARCHAR(20) NOT NULL,
     version INT NOT NULL DEFAULT 0,
+    dispatch_attempt INT NOT NULL DEFAULT 0,
     created_at TIMESTAMP NOT NULL,
     updated_at TIMESTAMP NOT NULL,
     pickup_latitude DOUBLE PRECISION NOT NULL,
-    pickup_longitude DOUBLE PRECISION NOT NULL
+    pickup_longitude DOUBLE PRECISION NOT NULL,
+    destination_latitude DOUBLE PRECISION,
+    destination_longitude DOUBLE PRECISION,
+    pickup_administrative_region_id UUID,
+    destination_administrative_region_id UUID,
+    pickup_service_area_id UUID,
+    destination_service_area_id UUID
 );
 
 CREATE TABLE IF NOT EXISTS drivers (
@@ -27,11 +34,15 @@ CREATE TABLE IF NOT EXISTS drivers (
     completed_rides INT DEFAULT 0,
     last_assigned_at TIMESTAMP NULL,
     lat DOUBLE PRECISION DEFAULT 0,
-    lng DOUBLE PRECISION DEFAULT 0
+    lng DOUBLE PRECISION DEFAULT 0,
+    status_revision BIGINT NOT NULL DEFAULT 0
 );
 
 CREATE INDEX idx_rides_status ON rides(status);
 CREATE INDEX idx_rides_id_version ON rides(id, version);
+CREATE UNIQUE INDEX idx_rides_one_active_assignment_per_driver
+	ON rides (driver_id)
+	WHERE driver_id IS NOT NULL AND status IN ('ACCEPTED', 'ARRIVED', 'STARTED');
 CREATE INDEX idx_drivers_status ON drivers(status);
 
 CREATE TABLE ride_driver_offers (
@@ -40,11 +51,18 @@ CREATE TABLE ride_driver_offers (
     status VARCHAR(20) NOT NULL, -- OFFERED, REJECTED, ACCEPTED, TIMEOUT
     attempt INT NOT NULL,
     created_at TIMESTAMP DEFAULT NOW(),
+    expires_at TIMESTAMPTZ NOT NULL,
 
     PRIMARY KEY (ride_id, driver_id)
 );
 
 CREATE INDEX idx_ride_offers_ride ON ride_driver_offers(ride_id);
+CREATE INDEX idx_ride_offers_due
+    ON ride_driver_offers (expires_at ASC, ride_id, driver_id)
+    WHERE status = 'OFFERED';
+CREATE INDEX idx_ride_offers_driver_pending
+    ON ride_driver_offers (driver_id, expires_at, ride_id)
+    WHERE status = 'OFFERED';
 
 CREATE TABLE IF NOT EXISTS outbox_events (
     id UUID PRIMARY KEY,
@@ -52,11 +70,21 @@ CREATE TABLE IF NOT EXISTS outbox_events (
     event_type VARCHAR(100) NOT NULL,
     payload JSONB NOT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT NOW(),
-    published BOOLEAN DEFAULT FALSE,
-    processed_at TIMESTAMP NULL
+    published BOOLEAN NOT NULL DEFAULT FALSE,
+    processed_at TIMESTAMP NULL,
+    publication_order BIGINT GENERATED ALWAYS AS IDENTITY,
+    claim_token UUID,
+    claimed_until TIMESTAMPTZ,
+    attempt_count INT NOT NULL DEFAULT 0,
+    next_attempt_at TIMESTAMPTZ NOT NULL DEFAULT '-infinity',
+    CONSTRAINT uq_outbox_publication_order UNIQUE (publication_order),
+    CONSTRAINT chk_outbox_claim_pair CHECK ((claim_token IS NULL) = (claimed_until IS NULL))
 );
 
-CREATE INDEX idx_outbox_unpublished ON outbox_events(published);
+CREATE INDEX idx_outbox_pending_order ON outbox_events (publication_order)
+    WHERE published = false;
+CREATE INDEX idx_outbox_pending_aggregate_order ON outbox_events (aggregate_id, publication_order)
+    WHERE published = false;
 
 CREATE TABLE IF NOT EXISTS processed_events (
     event_id UUID NOT NULL,
@@ -122,9 +150,41 @@ CREATE TABLE IF NOT EXISTS administrative_regions (
     country_id UUID NOT NULL REFERENCES countries(id),
     code TEXT NOT NULL,
     name TEXT NOT NULL,
+    boundary geometry(MultiPolygon, 4326),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     UNIQUE (country_id, code),
     UNIQUE (country_id, name)
+);
+
+CREATE INDEX IF NOT EXISTS idx_administrative_regions_boundary ON administrative_regions USING GIST(boundary);
+
+CREATE TABLE IF NOT EXISTS service_areas (
+    id UUID PRIMARY KEY,
+    name TEXT NOT NULL,
+    boundary geometry(MultiPolygon, 4326) NOT NULL,
+    status TEXT NOT NULL DEFAULT 'DRAFT' CHECK (status IN ('DRAFT', 'ACTIVE', 'INACTIVE')),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    CHECK (ST_IsValid(boundary) AND NOT ST_IsEmpty(boundary))
+);
+CREATE INDEX IF NOT EXISTS idx_service_areas_boundary ON service_areas USING GIST(boundary);
+
+CREATE TABLE IF NOT EXISTS service_area_routes (
+    id UUID PRIMARY KEY,
+    origin_area_id UUID NOT NULL REFERENCES service_areas(id),
+    destination_area_id UUID REFERENCES service_areas(id),
+    destination_region_id UUID REFERENCES administrative_regions(id),
+    active BOOLEAN NOT NULL DEFAULT false,
+    CHECK (num_nonnulls(destination_area_id, destination_region_id) = 1)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_service_area_routes_area ON service_area_routes(origin_area_id, destination_area_id) WHERE destination_area_id IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS idx_service_area_routes_region ON service_area_routes(origin_area_id, destination_region_id) WHERE destination_region_id IS NOT NULL;
+
+CREATE TABLE IF NOT EXISTS driver_region_authorizations (
+    driver_id UUID NOT NULL REFERENCES drivers(id),
+    administrative_region_id UUID NOT NULL REFERENCES administrative_regions(id),
+    active BOOLEAN NOT NULL DEFAULT false,
+    PRIMARY KEY (driver_id, administrative_region_id)
 );
 
 CREATE TABLE IF NOT EXISTS localities (

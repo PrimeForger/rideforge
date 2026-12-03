@@ -10,7 +10,7 @@ Calculates cell occupancy from demand and available driver supply and exposes th
 
 ## Dependencies
 
-`internal/domain/occupancy`, `internal/infrastructure/geo`, `internal/infrastructure/observability`, `internal/ports`, OpenTelemetry, and Zap.
+`internal/domain/occupancy`, `internal/infrastructure/observability`, `internal/ports`, OpenTelemetry, and Zap. H3 ring lookup is injected through a consumer-owned interface.
 
 ## Invariants & Gotchas
 

@@ -1,0 +1,86 @@
+name: Kafka consumer reliability
+
+on:
+  push:
+    paths:
+      - 'internal/infrastructure/kafka/**'
+      - 'internal/infrastructure/outbox/**'
+      - 'internal/infrastructure/postgres/**'
+      - 'internal/ports/**'
+      - 'migrations/**'
+      - 'internal/application/events/**'
+      - 'internal/application/event_router*.go'
+      - 'internal/config/**'
+      - 'internal/infrastructure/observability/**'
+      - 'cmd/api/**'
+      - '.github/workflows/kafka-consumer.yml'
+  pull_request:
+    paths:
+      - 'internal/infrastructure/kafka/**'
+      - 'internal/infrastructure/outbox/**'
+      - 'internal/infrastructure/postgres/**'
+      - 'internal/ports/**'
+      - 'migrations/**'
+      - 'internal/application/events/**'
+      - 'internal/application/event_router*.go'
+      - 'internal/config/**'
+      - 'internal/infrastructure/observability/**'
+      - 'cmd/api/**'
+      - '.github/workflows/kafka-consumer.yml'
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgis/postgis:15-3.5
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ${{ github.run_id }}
+          POSTGRES_DB: rideforge_outbox_check
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d rideforge_outbox_check"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+      kafka:
+        image: confluentinc/cp-kafka:7.5.0
+        env:
+          KAFKA_NODE_ID: 1
+          KAFKA_PROCESS_ROLES: broker,controller
+          KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:19093
+          KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:19092,CONTROLLER://0.0.0.0:19093
+          KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:19092
+          KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+          KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+          KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+          KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+          KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+          KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+          CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+        ports:
+          - 19092:19092
+        options: >-
+          --health-cmd "kafka-topics --bootstrap-server localhost:19092 --list"
+          --health-interval 10s
+          --health-timeout 10s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Apply schema for broker-backed outbox tests
+        run: docker run --rm --network host -v "$PWD/migrations:/migrations:ro" migrate/migrate:v4.20.1 -path=/migrations -database "$MIGRATION_URL" up
+        env:
+          MIGRATION_URL: postgres://postgres:${{ github.run_id }}@127.0.0.1:5432/rideforge_outbox_check?sslmode=disable
+      - name: Verify consumer and outbox broker scenarios
+        run: go test -race -count=1 -timeout 180s ./internal/infrastructure/kafka ./internal/infrastructure/outbox
+        env:
+          RIDEFORGE_TEST_KAFKA_BROKERS: localhost:19092
+          RIDEFORGE_REQUIRE_KAFKA_TESTS: '1'
+          RIDEFORGE_TEST_DATABASE_URL: postgres://postgres:${{ github.run_id }}@127.0.0.1:5432/rideforge_outbox_check?sslmode=disable
+          RIDEFORGE_REQUIRE_POSTGRES_TESTS: '1'

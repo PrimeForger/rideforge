@@ -14,11 +14,11 @@ func TestMetricsRegistration(t *testing.T) {
 	reg := prometheus.NewRegistry()
 	observability.RegisterWithRegistry(reg)
 
-	// Exercise legacy metrics
+	// Exercise dispatch metrics
 	observability.MatchingAttemptsTotal.WithLabelValues("success").Inc()
 	observability.DriverOffersTotal.WithLabelValues("delivered_ws").Inc()
 	observability.DriverResponsesTotal.WithLabelValues("accepted").Inc()
-	observability.DriverTimeoutsTotal.WithLabelValues("raw_timeout").Inc()
+	observability.DriverTimeoutsTotal.WithLabelValues("deadline_expired").Inc()
 	observability.MatchingDurationSeconds.Observe(0.045)
 
 	observability.H3CellUpdatesTotal.WithLabelValues("success").Inc()

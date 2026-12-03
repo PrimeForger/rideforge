@@ -5,16 +5,20 @@ import (
 
 	"github.com/ashadashraf/ride-hail-app/internal/application/dispatch/candidate"
 	"github.com/ashadashraf/ride-hail-app/internal/application/dispatch/discovery/search"
-	"github.com/ashadashraf/ride-hail-app/internal/infrastructure/redis"
+	"github.com/ashadashraf/ride-hail-app/internal/ports"
 	"github.com/google/uuid"
 )
 
 type GeoStrategy struct {
-	geo *redis.GeoService
+	geo geoCandidateSource
+}
+
+type geoCandidateSource interface {
+	FindNearbyDriversWithDistance(context.Context, float64, float64, float64, int) ([]ports.NearbyDriver, error)
 }
 
 func NewGeoStrategy(
-	geo *redis.GeoService,
+	geo geoCandidateSource,
 ) *GeoStrategy {
 	return &GeoStrategy{
 		geo: geo,
@@ -42,6 +46,12 @@ func (s *GeoStrategy) FindCandidates(
 
 	for _, d := range nearby {
 		ids = append(ids, d.ID)
+	}
+	if req.CandidateFilter != nil && len(ids) > 0 {
+		ids, err = req.CandidateFilter(ctx, ids)
+		if err != nil {
+			return search.Result{}, err
+		}
 	}
 
 	collection := candidate.NewCollectionFromIDs(ids)

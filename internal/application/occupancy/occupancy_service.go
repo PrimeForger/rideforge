@@ -6,7 +6,6 @@ import (
 	"strings"
 
 	"github.com/ashadashraf/ride-hail-app/internal/domain/occupancy"
-	"github.com/ashadashraf/ride-hail-app/internal/infrastructure/geo"
 	"github.com/ashadashraf/ride-hail-app/internal/infrastructure/observability"
 	"github.com/ashadashraf/ride-hail-app/internal/ports"
 	"go.opentelemetry.io/otel"
@@ -19,15 +18,19 @@ var occupancyServiceTracer = otel.Tracer("application.occupancy")
 
 type OccupancyService struct {
 	store ports.CellOccupancyStore
-	h3    *geo.H3Service
+	h3    occupancyRingSource
 	log   *zap.Logger
+}
+
+type occupancyRingSource interface {
+	CellsInRing(string, int) ([]string, error)
 }
 
 var _ ports.CellOccupancyProvider = (*OccupancyService)(nil)
 
 func NewOccupancyService(
 	store ports.CellOccupancyStore,
-	h3 *geo.H3Service,
+	h3 occupancyRingSource,
 	log *zap.Logger,
 ) *OccupancyService {
 	return &OccupancyService{

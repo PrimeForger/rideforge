@@ -12,21 +12,21 @@ import (
 	"github.com/ashadashraf/ride-hail-app/internal/domain/driver"
 	"github.com/ashadashraf/ride-hail-app/internal/domain/events"
 	"github.com/ashadashraf/ride-hail-app/internal/domain/outbox"
-	"github.com/ashadashraf/ride-hail-app/internal/infrastructure/postgres"
+	"github.com/ashadashraf/ride-hail-app/internal/infrastructure/redis"
 	"github.com/ashadashraf/ride-hail-app/internal/ports"
 	"github.com/google/uuid"
 )
 
 type DriverService struct {
 	driverRepo            ports.DriverRepository
-	txManager             *postgres.TxManager
+	txManager             ports.TransactionManager
 	outboxRepo            ports.OutboxRepository
 	driverLocationService *location.DriverLocationService
 }
 
 func NewDriverService(
 	driverRepo ports.DriverRepository,
-	txManager *postgres.TxManager,
+	txManager ports.TransactionManager,
 	outboxRepo ports.OutboxRepository,
 	driverLocationService *location.DriverLocationService,
 ) *DriverService {
@@ -96,39 +96,31 @@ func (s *DriverService) GoOffline(
 	})
 }
 
+// GoOfflineIfOnline is used by concurrent heartbeat recovery workers. The
+// conditional PostgreSQL update and event insertion share one transaction.
+func (s *DriverService) GoOfflineIfOnline(ctx context.Context, driverID uuid.UUID, reason string) (bool, error) {
+	changed := false
+	err := s.txManager.WithinTx(ctx, func(tx *sql.Tx) error {
+		var err error
+		changed, err = s.driverRepo.MarkOfflineIfOnlineTx(ctx, tx, driverID)
+		if err != nil || !changed {
+			return err
+		}
+		return s.emitEvent(ctx, tx, driverID, events.DriverOfflineEvent{DriverID: driverID, Reason: reason})
+	})
+	return changed && err == nil, err
+}
+
 func (s *DriverService) UpdateLocation(
 	ctx context.Context,
 	driverID uuid.UUID,
-	lat, lng float64,
+	session redis.DriverSession,
+	lat, lng, accuracy, speed, bearing float64,
+	seq int64,
 ) error {
 
-	return s.driverLocationService.PersistLocation(
-		ctx,
-		driverID,
-		lat,
-		lng,
-	)
+	return s.driverLocationService.ProcessLocation(ctx, "http", driverID, session, lat, lng, accuracy, speed, bearing, seq)
 }
-
-// func (s *DriverService) AssignRide(
-// 	ctx context.Context,
-// 	driverID uuid.UUID,
-// ) error {
-
-// 	return s.txManager.WithinTx(ctx, func(tx *sql.Tx) error {
-
-// 		driver, err := s.driverRepo.GetByID(ctx, driverID)
-// 		if err != nil {
-// 			return err
-// 		}
-
-// 		if err := driver.AssignRide(); err != nil {
-// 			return err
-// 		}
-
-// 		return s.driverRepo.Save(ctx, driver)
-// 	})
-// }
 
 func (s *DriverService) CompleteRide(
 	ctx context.Context,
@@ -155,7 +147,7 @@ func (s *DriverService) CompleteRide(
 	if completedDriver == nil {
 		return errors.New("completed driver was not loaded")
 	}
-	return s.driverLocationService.MarkAvailable(ctx, driverID, completedDriver.Lat, completedDriver.Lng)
+	return s.driverLocationService.MarkAvailable(ctx, driverID, completedDriver.StatusRevision)
 }
 
 func (s *DriverService) emitEvent(

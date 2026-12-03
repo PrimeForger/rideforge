@@ -3,7 +3,7 @@ package events
 import "github.com/google/uuid"
 
 type MatchingStartedEvent struct {
-	RideID uuid.UUID
+	RideID uuid.UUID `json:"ride_id"`
 }
 
 func (e MatchingStartedEvent) Name() string {
@@ -11,7 +11,8 @@ func (e MatchingStartedEvent) Name() string {
 }
 
 type MatchingRetryEvent struct {
-	RideID uuid.UUID
+	RideID             uuid.UUID `json:"ride_id"`
+	MatchingGeneration int       `json:"matching_generation"`
 }
 
 func (e MatchingRetryEvent) Name() string {
@@ -31,8 +32,8 @@ func (e DriverOfferedEvent) Name() string {
 }
 
 type DriverAcceptedEvent struct {
-	RideID   uuid.UUID
-	DriverID uuid.UUID
+	RideID   uuid.UUID `json:"ride_id"`
+	DriverID uuid.UUID `json:"driver_id"`
 }
 
 func (e DriverAcceptedEvent) Name() string {
@@ -40,8 +41,8 @@ func (e DriverAcceptedEvent) Name() string {
 }
 
 type DriverRejectedEvent struct {
-	RideID   uuid.UUID
-	DriverID uuid.UUID
+	RideID   uuid.UUID `json:"ride_id"`
+	DriverID uuid.UUID `json:"driver_id"`
 }
 
 func (e DriverRejectedEvent) Name() string {
@@ -49,21 +50,12 @@ func (e DriverRejectedEvent) Name() string {
 }
 
 type DriverRejectedProcessedEvent struct {
-	RideID   uuid.UUID
-	DriverID uuid.UUID
-}
-
-func (e DriverRejectedProcessedEvent) Name() string {
-	return "driver.rejected.processed"
-}
-
-type DriverTimeoutEvent struct {
 	RideID   uuid.UUID `json:"ride_id"`
 	DriverID uuid.UUID `json:"driver_id"`
 }
 
-func (e DriverTimeoutEvent) Name() string {
-	return "driver.timeout"
+func (e DriverRejectedProcessedEvent) Name() string {
+	return "driver.rejected.processed"
 }
 
 type DriverTimeoutProcessedEvent struct {

@@ -13,8 +13,12 @@ Coordinates driver lifecycle, device, response, metrics, and driver-facing ride 
 `internal/application/events`, `internal/application/location`, `internal/domain`, `internal/infrastructure`, `internal/ports`, Zap, and UUID.
 
 ## Invariants & Gotchas
+`DriverService.GoOfflineIfOnline` is used by concurrent heartbeat recovery workers. Only the worker that changes an ONLINE row emits the offline event and revision; BUSY and already-OFFLINE rows remain unchanged.
 
-State changes use repository transactions and outbox events. Driver location orchestration is provided by the location application package.
+
+State changes use repository transactions and outbox events. Driver location orchestration is provided by the location application package. `DriverResponseService` handles acceptance and rejection; `matching.OfferExpirationWorker` owns deadline expiration and its timeout outbox event.
+The driver services use `ports.TransactionManager`; the metrics cache is injected through its required method contract. Location sessions still use a Redis-owned type through `DriverLocationService`.
+`DriverService.UpdateLocation` requires a server-issued location session and positive sequence. Completion applies the committed PostgreSQL status revision to Redis before a fresh GPS packet can populate spatial supply.
 
 ## Human-Approval Required
 

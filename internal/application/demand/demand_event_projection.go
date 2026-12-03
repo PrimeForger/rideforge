@@ -11,8 +11,7 @@ import (
 const demandProjectionConsumer = "demand-projection"
 
 type demandProjectionService interface {
-	HandleRideRequested(context.Context, uuid.UUID, float64, float64) error
-	HandleDriverAccepted(context.Context, uuid.UUID) error
+	ProjectRide(context.Context, uuid.UUID) error
 }
 
 type demandProjectionProcessedEvents interface {
@@ -47,9 +46,7 @@ func ProcessProjection(
 	switch envelope.Type {
 	case "ride.requested":
 		var data struct {
-			RideID          string  `json:"ride_id"`
-			PickupLatitude  float64 `json:"pickup_latitude"`
-			PickupLongitude float64 `json:"pickup_longitude"`
+			RideID string `json:"ride_id"`
 		}
 		if err := decodeEventData(envelope, &data); err != nil {
 			return fmt.Errorf("decode ride.requested demand payload: %w", err)
@@ -58,7 +55,7 @@ func ProcessProjection(
 		if err != nil {
 			return err
 		}
-		if err := demandService.HandleRideRequested(ctx, rideID, data.PickupLatitude, data.PickupLongitude); err != nil {
+		if err := demandService.ProjectRide(ctx, rideID); err != nil {
 			return fmt.Errorf("project ride.requested demand: %w", err)
 		}
 	case "ride.accepted":
@@ -72,7 +69,7 @@ func ProcessProjection(
 		if err != nil {
 			return err
 		}
-		if err := demandService.HandleDriverAccepted(ctx, rideID); err != nil {
+		if err := demandService.ProjectRide(ctx, rideID); err != nil {
 			return fmt.Errorf("project ride.accepted demand: %w", err)
 		}
 	default:

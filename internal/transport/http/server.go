@@ -7,7 +7,9 @@ import (
 	"github.com/ashadashraf/ride-hail-app/internal/config"
 	"github.com/ashadashraf/ride-hail-app/internal/infrastructure/realtime"
 	"github.com/ashadashraf/ride-hail-app/internal/infrastructure/redis"
+	"github.com/ashadashraf/ride-hail-app/internal/ports"
 	"github.com/ashadashraf/ride-hail-app/internal/transport/http/handlers"
+	"github.com/google/uuid"
 )
 
 type Server struct {
@@ -25,6 +27,12 @@ func NewServer(
 	realtimeHub *realtime.Hub,
 	geoService *redis.GeoService,
 	driverCache *redis.DriverCache,
+	registry *redis.DriverSessionRegistry,
+	subscriber *realtime.OfferRouteSubscriber,
+	offers ports.OfferDeliveryReader,
+	telemetry ports.OfferDeliveryTelemetry,
+	instanceID uuid.UUID,
+	jwtSecret string,
 	realtimeCfg *config.RealtimeConfig,
 ) *Server {
 
@@ -34,12 +42,21 @@ func NewServer(
 			driverService,
 			driverResponseCommandService,
 			driverDeviceService,
+			registry,
+			instanceID,
+			jwtSecret,
 		),
 		webSocketHandler: handlers.NewWebSocketHandler(
 			realtimeHub,
 			geoService,
 			driverCache,
 			driverLocationService,
+			registry,
+			subscriber,
+			offers,
+			telemetry,
+			instanceID,
+			jwtSecret,
 			realtimeCfg,
 		),
 	}

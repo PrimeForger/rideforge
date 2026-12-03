@@ -1,5 +1,15 @@
 -- name: DriverGetAvailableDrivers :many
-SELECT id, status, lat, lng FROM drivers WHERE status = 'ONLINE';
+SELECT id, status, lat, lng, status_revision FROM drivers WHERE status = 'ONLINE';
+
+-- name: DriverListStatusPage :many
+SELECT id, status, status_revision FROM drivers WHERE id > $1 ORDER BY id LIMIT $2;
+
+-- name: DriverGetStatusRevision :one
+SELECT status_revision FROM drivers WHERE id = $1;
+
+-- name: DriverMarkOfflineIfOnlineTx :execrows
+UPDATE drivers SET status = 'OFFLINE', status_revision = status_revision + 1
+WHERE id = $1 AND status = 'ONLINE';
 
 -- name: DriverGetAvailableDriversExcludingTx :many
 SELECT id, status FROM drivers WHERE status = 'ONLINE'
@@ -28,22 +38,33 @@ SELECT d.id, d.status,
 	);
 
 -- name: DriverGetByID :one
-SELECT id, status FROM drivers WHERE id=$1;
+SELECT id, status, status_revision FROM drivers WHERE id=$1;
 
 -- name: DriverGetByIDs :many
 SELECT id, status FROM drivers WHERE id = ANY($1);
 
 -- name: DriverSave :execrows
-INSERT INTO drivers (id, status, lat, lng)
-	VALUES ($1, $2, $3, $4)
+INSERT INTO drivers (id, status, lat, lng, status_revision)
+	VALUES ($1, $2, $3, $4, 1)
 	ON CONFLICT (id) DO UPDATE SET
 	status = EXCLUDED.status,
 	lat = EXCLUDED.lat,
-	lng = EXCLUDED.lng;
+	lng = EXCLUDED.lng,
+	status_revision = drivers.status_revision + 1;
 
 -- name: DriverInsertRideOfferTx :execrows
-INSERT INTO ride_driver_offers (ride_id, driver_id, status, attempt)
-		VALUES ($1, $2, $3, $4);
+INSERT INTO ride_driver_offers (ride_id, driver_id, status, attempt, expires_at)
+	SELECT $1, $2, $3, $4, clock_timestamp() + ($6::bigint * interval '1 millisecond') FROM rides
+	WHERE id = $1 AND status = 'MATCHING' AND dispatch_attempt = $5
+	FOR UPDATE;
+
+-- name: DriverAcceptPendingOfferTx :execrows
+UPDATE ride_driver_offers AS offer
+    SET status = 'ACCEPTED'
+    WHERE offer.ride_id = $1 AND offer.driver_id = $2
+      AND offer.status = 'OFFERED'
+      AND offer.expires_at > clock_timestamp()
+      AND offer.attempt = (SELECT dispatch_attempt FROM rides WHERE id = $1);
 
 -- name: DriverUpdatePendingOfferStatusTx :execrows
 UPDATE ride_driver_offers
@@ -76,20 +97,23 @@ UPDATE ride_driver_offers
 -- name: DriverMarkDriverBusyTx :execrows
 UPDATE drivers
 		SET status = 'BUSY',
+			status_revision = status_revision + 1,
 			reserved_for_ride = NULL,
 			reserved_at = NULL
-		WHERE id = $1;
+		WHERE id = $1 AND status = 'ONLINE';
 
 -- name: DriverLockerReserve :execrows
 UPDATE drivers
 		SET status = 'RESERVED',
+			status_revision = status_revision + 1,
 			reserved_for_ride = $2,
 			reserved_at = NOW()
 		WHERE id = $1 AND status = 'ONLINE';
 
 -- name: DriverLockerRelease :execrows
-UPDATE drivers 
+UPDATE drivers
 		SET status = 'ONLINE',
+			status_revision = status_revision + 1,
 			reserved_for_ride = NULL,
 			reserved_at = NULL
 		WHERE id = $1
@@ -99,6 +123,7 @@ UPDATE drivers
 -- name: DriverLockerForceRelease :execrows
 UPDATE drivers
 		SET status = 'ONLINE',
+			status_revision = status_revision + 1,
 			reserved_for_ride = NULL,
 			reserved_at = NULL
 		WHERE id = $1

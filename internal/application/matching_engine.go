@@ -28,9 +28,12 @@ import (
 var matchingTracer = otel.Tracer("application.matching")
 
 type MatchingEngine struct {
-	driverRepo ports.DriverRepository
-	locker     ports.DriverLocker
-	outboxRepo ports.OutboxRepository
+	driverRepo    ports.DriverRepository
+	locker        ports.DriverLocker
+	outboxRepo    ports.OutboxRepository
+	geography     ports.GeographicResolver
+	servicePolicy ports.ServiceAreaPolicy
+	authorization ports.DriverOperatingAuthorization
 
 	candidateSearcher strategy.CandidateSearcher
 	candidatePipeline pipeline.Pipeline
@@ -44,6 +47,9 @@ func NewMatchingEngine(
 	driverRepo ports.DriverRepository,
 	locker ports.DriverLocker,
 	outboxRepo ports.OutboxRepository,
+	geography ports.GeographicResolver,
+	servicePolicy ports.ServiceAreaPolicy,
+	authorization ports.DriverOperatingAuthorization,
 	candidateSearcher strategy.CandidateSearcher,
 	candidatePipeline pipeline.Pipeline,
 	cfg *config.Config,
@@ -54,6 +60,9 @@ func NewMatchingEngine(
 		driverRepo:        driverRepo,
 		locker:            locker,
 		outboxRepo:        outboxRepo,
+		geography:         geography,
+		servicePolicy:     servicePolicy,
+		authorization:     authorization,
 		candidateSearcher: candidateSearcher,
 		candidatePipeline: candidatePipeline,
 		cfg:               cfg,
@@ -66,6 +75,7 @@ func (e *MatchingEngine) HandleMatchingStarted(
 	ctx context.Context,
 	tx *sql.Tx,
 	rideID uuid.UUID,
+	expectedGeneration ...int,
 ) error {
 
 	ctx, span := matchingTracer.Start(ctx, "MatchingEngine.HandleMatchingStarted")
@@ -91,6 +101,25 @@ func (e *MatchingEngine) HandleMatchingStarted(
 		observability.MatchingAttemptsTotal.WithLabelValues(result).Inc()
 		span.SetAttributes(attribute.String("matching.final_result", result))
 	}()
+
+	generation, err := e.driverRepo.ClaimMatchingAttemptTx(ctx, tx, rideID, expectedGeneration...)
+	if errors.Is(err, ports.ErrMatchingAttemptUnavailable) {
+		result = "claim_skipped"
+		return nil
+	}
+	if err != nil {
+		return fail("claim_attempt_error", err)
+	}
+	if e.geography == nil || e.servicePolicy == nil || e.authorization == nil {
+		return fail("geography_unconfigured", ports.ErrGeographyUnresolved)
+	}
+	rideGeo, err := e.geography.GetRideGeographyTx(ctx, tx, rideID)
+	if err != nil {
+		return fail("ride_geography_error", err)
+	}
+	if err := e.servicePolicy.ValidateRouteTx(ctx, tx, rideGeo); err != nil {
+		return fail("ride_serviceability_error", err)
+	}
 
 	// -----------------------------------------------------------------------------
 	// Phase 1: Determine matching attempt and derive the initial dispatch strategy.
@@ -133,9 +162,7 @@ func (e *MatchingEngine) HandleMatchingStarted(
 		zap.Float64("radius_km", initialDecision.RadiusKm),
 	)
 
-	// TODO: replace with real pickup location
-	pickupLat := 17.3850
-	pickupLng := 78.4867
+	pickupLat, pickupLng := rideGeo.PickupLat, rideGeo.PickupLng
 
 	// -----------------------------------------------------------------------------
 	// Phase 2: Discover nearby candidate drivers using the configured search
@@ -157,6 +184,19 @@ func (e *MatchingEngine) HandleMatchingStarted(
 			CandidateLimit: initialDecision.CandidateLimit,
 
 			MatchingAttempt: attemptCount,
+			CandidateFilter: func(ctx context.Context, ids []uuid.UUID) ([]uuid.UUID, error) {
+				allowed, err := e.authorization.EligibleDrivers(ctx, rideGeo, ids)
+				if err != nil {
+					return nil, err
+				}
+				filtered := make([]uuid.UUID, 0, len(allowed))
+				for _, id := range ids {
+					if _, ok := allowed[id]; ok {
+						filtered = append(filtered, id)
+					}
+				}
+				return filtered, nil
+			},
 		},
 	)
 	observability.DispatchCandidateLookupDurationSeconds.Observe(time.Since(lookupStart).Seconds())
@@ -172,7 +212,6 @@ func (e *MatchingEngine) HandleMatchingStarted(
 		)
 		return fail("candidate_search_error", err)
 	}
-
 	discoveredCount := 0
 	if discoveryResult.Candidates != nil {
 		discoveredCount = discoveryResult.Candidates.Len()
@@ -317,8 +356,10 @@ func (e *MatchingEngine) HandleMatchingStarted(
 			ctx,
 			tx,
 			rideID,
-			attemptCount+1,
+			generation,
+			generation,
 			dispatchDecision,
+			rideGeo,
 			candidate,
 		)
 		if err != nil {
@@ -368,11 +409,19 @@ func (e *MatchingEngine) offerCandidate(
 	tx *sql.Tx,
 	rideID uuid.UUID,
 	attempt int,
+	generation int,
 	dispatchDecision matching.RetryDecision,
+	rideGeo ports.RideGeography,
 	candidate *candidate.Candidate,
 ) (bool, error) {
 
 	driverID := candidate.ID
+	if err := e.authorization.CheckDriverTx(ctx, tx, rideGeo, driverID); err != nil {
+		if errors.Is(err, ports.ErrDriverUnauthorized) {
+			return false, nil
+		}
+		return false, err
+	}
 
 	// Reserve the driver atomically.
 	// Another dispatcher may have already reserved this driver.
@@ -419,7 +468,7 @@ func (e *MatchingEngine) offerCandidate(
 	// Persist the ride offer before publishing any event.
 	// If persistence fails the reservation must be released.
 
-	if err := e.driverRepo.InsertRideOfferTx(ctx, tx, rideID, driverID, attempt); err != nil {
+	if err := e.driverRepo.InsertRideOfferTx(ctx, tx, rideID, driverID, attempt, generation, dispatchDecision.OfferTimeout); err != nil {
 		e.logger.Error("failed to insert ride driver offer",
 			zap.String("ride_id", rideID.String()),
 			zap.String("driver_id", driverID.String()),

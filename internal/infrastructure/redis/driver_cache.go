@@ -7,22 +7,19 @@ import (
 	"time"
 
 	"github.com/ashadashraf/ride-hail-app/internal/domain/driver"
-	"github.com/ashadashraf/ride-hail-app/internal/domain/ride"
 	"github.com/google/uuid"
 	goredis "github.com/redis/go-redis/v9"
 )
 
 type DriverCacheOptions struct {
-	LocationSeqTTLSeconds int
-	HeartbeatTTL          time.Duration
-	ConnectionTTL         time.Duration
-	DisconnectTTL         time.Duration
-	OfferDeliveryTTL      time.Duration
+	HeartbeatTTL time.Duration
+	SessionTTL   time.Duration
 }
 
 type DriverCache struct {
 	client  *Client
 	options DriverCacheOptions
+	sweep   spatialSweepState
 }
 
 func NewDriverCache(client *Client, options DriverCacheOptions) *DriverCache {
@@ -31,54 +28,6 @@ func NewDriverCache(client *Client, options DriverCacheOptions) *DriverCache {
 		options: options,
 	}
 }
-
-// Connection
-
-func (c *DriverCache) MarkConnected(
-	ctx context.Context,
-	driverID uuid.UUID,
-) error {
-	key := "driver:connection:" + driverID.String()
-
-	return c.client.GetRaw().Set(ctx, key, "online", c.options.ConnectionTTL).Err()
-}
-
-func (c *DriverCache) RefreshConnection(
-	ctx context.Context,
-	driverID uuid.UUID,
-) error {
-	key := "driver:connection:" + driverID.String()
-
-	return c.client.GetRaw().Expire(ctx, key, c.options.ConnectionTTL).Err()
-}
-
-func (c *DriverCache) MarkDisconnected(
-	ctx context.Context,
-	driverID uuid.UUID,
-) error {
-	key := "driver:connection:" + driverID.String()
-
-	return c.client.GetRaw().Set(ctx, key, "disconnecting", c.options.DisconnectTTL).Err()
-}
-
-func (c *DriverCache) IsConnected(
-	ctx context.Context,
-	driverID uuid.UUID,
-) (bool, error) {
-	key := "driver:connection:" + driverID.String()
-
-	val, err := c.client.GetRaw().Get(ctx, key).Result()
-	if err != nil {
-		if err == goredis.Nil {
-			return false, nil
-		}
-		return false, err
-	}
-
-	return val == "online", nil
-}
-
-// Connection
 
 func (c *DriverCache) LoadDrivers(ctx context.Context, driverIDs []uuid.UUID) ([]*driver.Driver, error) {
 
@@ -218,46 +167,6 @@ func (c *DriverCache) GetOfferedDrivers(
 	return set, nil
 }
 
-func (c *DriverCache) UpdateDriverLocation(
-	ctx context.Context,
-	driverID uuid.UUID,
-	lat, lng float64,
-) error {
-	key := "driver:" + driverID.String()
-
-	now := time.Now().Unix()
-
-	return c.client.GetRaw().HSet(ctx, key, map[string]interface{}{
-		"lat":        lat,
-		"lng":        lng,
-		"updated_at": now,
-	}).Err()
-}
-
-func (c *DriverCache) UpdateDriverLocationDetails(
-	ctx context.Context,
-	driverID uuid.UUID,
-	lat, lng float64,
-	accuracy float64,
-	speed float64,
-	bearing float64,
-	seq int64,
-) error {
-	key := "driver:" + driverID.String()
-
-	now := time.Now().Unix()
-
-	return c.client.GetRaw().HSet(ctx, key, map[string]interface{}{
-		"lat":        lat,
-		"lng":        lng,
-		"accuracy":   accuracy,
-		"speed":      speed,
-		"bearing":    bearing,
-		"seq":        seq,
-		"updated_at": now,
-	}).Err()
-}
-
 func (c *DriverCache) MarkOfferAcked(
 	ctx context.Context,
 	rideID uuid.UUID,
@@ -286,70 +195,6 @@ func (c *DriverCache) IsOfferAcked(
 	}
 
 	return exists == 1, nil
-}
-
-func (c *DriverCache) MarkOnline(
-	ctx context.Context,
-	driverID uuid.UUID,
-	lat, lng float64,
-) error {
-	key := "driver:" + driverID.String()
-
-	pipe := c.client.GetRaw().TxPipeline()
-
-	pipe.HSet(ctx, key, map[string]interface{}{
-		"status":     "ONLINE",
-		"lat":        lat,
-		"lng":        lng,
-		"updated_at": time.Now().Unix(),
-	})
-
-	pipe.SAdd(ctx, "drivers:online", driverID.String())
-
-	_, err := pipe.Exec(ctx)
-	return err
-}
-
-func (c *DriverCache) MarkBusy(ctx context.Context, driverID uuid.UUID) error {
-	key := "driver:" + driverID.String()
-	pipe := c.client.GetRaw().TxPipeline()
-	pipe.HSet(ctx, key, map[string]interface{}{
-		"status":     "BUSY",
-		"updated_at": time.Now().Unix(),
-	})
-	pipe.SRem(ctx, "drivers:online", driverID.String())
-	_, err := pipe.Exec(ctx)
-	return err
-}
-
-func (c *DriverCache) IsAvailable(ctx context.Context, driverID uuid.UUID) (bool, error) {
-	status, err := c.client.GetRaw().HGet(ctx, "driver:"+driverID.String(), "status").Result()
-	if err == goredis.Nil {
-		return false, nil
-	}
-	if err != nil {
-		return false, err
-	}
-	return status == "ONLINE", nil
-}
-
-func (c *DriverCache) MarkOffline(
-	ctx context.Context,
-	driverID uuid.UUID,
-) error {
-	key := "driver:" + driverID.String()
-
-	pipe := c.client.GetRaw().TxPipeline()
-
-	pipe.HSet(ctx, key, map[string]interface{}{
-		"status":     "OFFLINE",
-		"updated_at": time.Now().Unix(),
-	})
-
-	pipe.SRem(ctx, "drivers:online", driverID.String())
-
-	_, err := pipe.Exec(ctx)
-	return err
 }
 
 func (c *DriverCache) RefreshHeartbeat(
@@ -394,86 +239,6 @@ func (c *DriverCache) HasHeartbeat(
 	}
 
 	return exists == 1, nil
-}
-
-var acceptLocationSeqScript = goredis.NewScript(`
-local current = redis.call("GET", KEYS[1])
-
-if current and tonumber(ARGV[1]) <= tonumber(current) then
-	return 0
-end
-
-redis.call("SET", KEYS[1], ARGV[1], "EX", ARGV[2])
-return 1
-`)
-
-func (c *DriverCache) AcceptLocationSeq(
-	ctx context.Context,
-	driverID uuid.UUID,
-	seq int64,
-) (bool, error) {
-	if seq <= 0 {
-		return false, nil
-	}
-
-	key := "driver:last_location_seq:" + driverID.String()
-
-	res, err := acceptLocationSeqScript.Run(
-		ctx,
-		c.client.GetRaw(),
-		[]string{key},
-		seq,
-		c.options.LocationSeqTTLSeconds,
-	).Int()
-
-	if err != nil {
-		return false, err
-	}
-
-	return res == 1, nil
-}
-
-func offerDeliveryKey(rideID uuid.UUID, driverID uuid.UUID) string {
-	return "ride_offer_delivery:" + rideID.String() + ":" + driverID.String()
-}
-
-func (c *DriverCache) MarkOfferDeliveryStatus(
-	ctx context.Context,
-	rideID uuid.UUID,
-	driverID uuid.UUID,
-	status ride.OfferDeliveryStatus,
-) error {
-	key := offerDeliveryKey(rideID, driverID)
-
-	pipe := c.client.GetRaw().TxPipeline()
-
-	pipe.HSet(ctx, key, map[string]interface{}{
-		"status":     string(status),
-		"updated_at": time.Now().Unix(),
-	})
-
-	pipe.Expire(ctx, key, c.options.OfferDeliveryTTL)
-
-	_, err := pipe.Exec(ctx)
-	return err
-}
-
-func (c *DriverCache) GetOfferDeliveryStatus(
-	ctx context.Context,
-	rideID uuid.UUID,
-	driverID uuid.UUID,
-) (ride.OfferDeliveryStatus, error) {
-	key := offerDeliveryKey(rideID, driverID)
-
-	status, err := c.client.GetRaw().HGet(ctx, key, "status").Result()
-	if err != nil {
-		if err == goredis.Nil {
-			return "", nil
-		}
-		return "", err
-	}
-
-	return ride.OfferDeliveryStatus(status), nil
 }
 
 func driverPushTokensKey(driverID uuid.UUID) string {

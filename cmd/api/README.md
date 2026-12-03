@@ -2,11 +2,11 @@
 
 ## Purpose
 
-Main application entrypoint that boots the RideForge HTTP server, WebSocket gateway, Kafka event consumers, background outbox and spatial reconciliation workers, and coordinates graceful process shutdown.
+Runs one explicit `api` or `worker` role with independent startup, readiness, and graceful shutdown.
 
 ## Public Interface
 
-Executable entrypoint (`main()`). Exposes the HTTP REST API, `/ws` WebSocket gateway, `/metrics` Prometheus endpoint, and health check routes configured by `internal/config`.
+Executable entrypoint (`main()`). The API role serves REST and `/ws/driver`; both roles serve `/livez`, `/readyz`, and `/metrics` on `PROBE_ADDR`.
 
 ## Dependencies
 
@@ -14,7 +14,10 @@ Relies on `internal/bootstrap` for dependency injection, `internal/transport/htt
 
 ## Invariants & Gotchas
 
-Tracing and metrics must initialize before the container and server. Signal handling traps `SIGINT` and `SIGTERM` to trigger a 5-second graceful shutdown drain that flushes logs, closes WebSocket connections, and commits consumer offsets before exit.
+`RIDEFORGE_ROLE=api` starts HTTP/WebSocket, the Redis offer-route subscriber, and local surge refresh. `RIDEFORGE_ROLE=worker` starts Kafka consumption, outbox publication, offer expiration, heartbeat recovery, H3 reconciliation, and demand reconciliation. Worker offer routing uses Redis and the PostgreSQL offer reader; it does not require a local socket. The subscriber confirms its Redis subscription before API traffic starts and is closed on SIGTERM to interrupt a blocked receive.
+An API listener bind failure also closes the subscriber before waiting for startup goroutines.
+
+Readiness requires PostgreSQL and Redis checks, plus the API's active route subscription or the worker's Kafka topic metadata. Liveness is independent of transient dependency loss. Unexpected critical-loop exits fail the process. SIGTERM marks the process unready, cancels work, closes sockets or consumer, and waits up to `SHUTDOWN_TIMEOUT`. Uncommitted Kafka work and unfinished outbox claims remain replayable.
 
 ## Human-Approval Required
 
@@ -26,4 +29,4 @@ ADR-0002 (Architecture Style), ADR-0014 (API & Service Communication), ADR-0022 
 
 ## Known Issues / Tech Debt
 
-Monolithic container startup; will decompose into separate domain microservice entrypoints (`cmd/dispatch`, `cmd/driver`, etc.) in future milestones.
+Both roles currently construct the shared dependency graph; only role-owned listeners and loops run. Matching still holds the ride transaction during external discovery.

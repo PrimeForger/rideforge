@@ -8,28 +8,27 @@ import (
 )
 
 type CreateRideRequest struct {
-	RiderID         uuid.UUID
-	PickupLatitude  *float64
-	PickupLongitude *float64
-	From            string
-	To              string
+	RiderID              uuid.UUID
+	PickupLatitude       *float64
+	PickupLongitude      *float64
+	DestinationLatitude  *float64
+	DestinationLongitude *float64
 }
 
-func (r CreateRideRequest) ValidatePickup() error {
-	if r.PickupLatitude == nil || r.PickupLongitude == nil {
-		return errors.New("pickup latitude and longitude are required")
-	}
-	lat, lng := *r.PickupLatitude, *r.PickupLongitude
-	if math.IsNaN(lat) || math.IsInf(lat, 0) || lat < -90 || lat > 90 {
-		return errors.New("pickup latitude must be between -90 and 90")
-	}
-	if math.IsNaN(lng) || math.IsInf(lng, 0) || lng < -180 || lng > 180 {
-		return errors.New("pickup longitude must be between -180 and 180")
+func (r CreateRideRequest) ValidateCoordinates() error {
+	for _, point := range []struct {
+		name     string
+		lat, lng *float64
+	}{{"pickup", r.PickupLatitude, r.PickupLongitude}, {"destination", r.DestinationLatitude, r.DestinationLongitude}} {
+		if point.lat == nil || point.lng == nil {
+			return errors.New(point.name + " latitude and longitude are required")
+		}
+		if math.IsNaN(*point.lat) || math.IsInf(*point.lat, 0) || *point.lat < -90 || *point.lat > 90 {
+			return errors.New(point.name + " latitude must be between -90 and 90")
+		}
+		if math.IsNaN(*point.lng) || math.IsInf(*point.lng, 0) || *point.lng < -180 || *point.lng > 180 {
+			return errors.New(point.name + " longitude must be between -180 and 180")
+		}
 	}
 	return nil
-}
-
-type AssignDriverRequest struct {
-	RideID   uuid.UUID
-	DriverID uuid.UUID
 }

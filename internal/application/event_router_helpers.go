@@ -16,16 +16,16 @@ type driverRideEventData struct {
 func decodeEventData(envelope appevents.Envelope, dst any) error {
 	raw, err := json.Marshal(envelope.Data)
 	if err != nil {
-		return err
+		return appevents.Permanent(err)
 	}
 
-	return json.Unmarshal(raw, dst)
+	return appevents.Permanent(json.Unmarshal(raw, dst))
 }
 
 func parseUUID(raw string, field string) (uuid.UUID, error) {
 	id, err := uuid.Parse(raw)
 	if err != nil {
-		return uuid.Nil, errors.New("invalid " + field)
+		return uuid.Nil, appevents.Permanent(errors.New("invalid " + field))
 	}
 
 	return id, nil

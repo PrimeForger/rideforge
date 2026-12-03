@@ -2,11 +2,13 @@ package handlers
 
 import (
 	"net/http"
+	"strings"
 
 	applicationlocation "github.com/ashadashraf/ride-hail-app/internal/application/location"
 	"github.com/ashadashraf/ride-hail-app/internal/config"
 	"github.com/ashadashraf/ride-hail-app/internal/infrastructure/realtime"
 	"github.com/ashadashraf/ride-hail-app/internal/infrastructure/redis"
+	"github.com/ashadashraf/ride-hail-app/internal/ports"
 	"github.com/google/uuid"
 	"github.com/gorilla/websocket"
 )
@@ -16,6 +18,12 @@ type WebSocketHandler struct {
 	geo                   *redis.GeoService
 	driverCache           *redis.DriverCache
 	driverLocationService *applicationlocation.DriverLocationService
+	registry              *redis.DriverSessionRegistry
+	subscriber            *realtime.OfferRouteSubscriber
+	offers                ports.OfferDeliveryReader
+	telemetry             ports.OfferDeliveryTelemetry
+	instanceID            uuid.UUID
+	jwtSecret             string
 	cfg                   *config.RealtimeConfig
 }
 
@@ -24,6 +32,12 @@ func NewWebSocketHandler(
 	geo *redis.GeoService,
 	driverCache *redis.DriverCache,
 	driverLocationService *applicationlocation.DriverLocationService,
+	registry *redis.DriverSessionRegistry,
+	subscriber *realtime.OfferRouteSubscriber,
+	offers ports.OfferDeliveryReader,
+	telemetry ports.OfferDeliveryTelemetry,
+	instanceID uuid.UUID,
+	jwtSecret string,
 	cfg *config.RealtimeConfig,
 ) *WebSocketHandler {
 	return &WebSocketHandler{
@@ -31,6 +45,12 @@ func NewWebSocketHandler(
 		geo:                   geo,
 		driverCache:           driverCache,
 		driverLocationService: driverLocationService,
+		registry:              registry,
+		subscriber:            subscriber,
+		offers:                offers,
+		telemetry:             telemetry,
+		instanceID:            instanceID,
+		jwtSecret:             jwtSecret,
 		cfg:                   cfg,
 	}
 }
@@ -38,18 +58,22 @@ func NewWebSocketHandler(
 var upgrader = websocket.Upgrader{
 	ReadBufferSize:  1024,
 	WriteBufferSize: 1024,
-
-	CheckOrigin: func(r *http.Request) bool {
-		// TODO: replace with strict allowed origins
-		return true
-	},
 }
 
 func (h *WebSocketHandler) DriverSocket(w http.ResponseWriter, r *http.Request) {
-	driverIDRaw := r.URL.Query().Get("driver_id")
-	driverID, err := uuid.Parse(driverIDRaw)
+	const prefix = "Bearer "
+	authorization := r.Header.Get("Authorization")
+	if !strings.HasPrefix(authorization, prefix) {
+		http.Error(w, "driver authentication required", http.StatusUnauthorized)
+		return
+	}
+	driverID, err := verifyDriverToken(strings.TrimPrefix(authorization, prefix), h.jwtSecret)
 	if err != nil {
-		http.Error(w, "invalid driver_id", http.StatusBadRequest)
+		http.Error(w, "invalid driver authentication", http.StatusUnauthorized)
+		return
+	}
+	if h.subscriber == nil || !h.subscriber.Ready() {
+		http.Error(w, "offer routing unavailable", http.StatusServiceUnavailable)
 		return
 	}
 
@@ -60,15 +84,17 @@ func (h *WebSocketHandler) DriverSocket(w http.ResponseWriter, r *http.Request) 
 
 	client := realtime.NewClient(
 		driverID,
+		redis.DriverSession{InstanceID: h.instanceID, SessionID: uuid.New()},
 		conn,
 		h.hub,
 		h.geo,
 		h.driverCache,
+		h.registry,
+		h.offers,
+		h.telemetry,
 		h.driverLocationService,
 		h.cfg,
 	)
 
-	client.Start(r.Context())
+	_ = client.Start(r.Context())
 }
-
-// For now auth placeholder is query param. Later replace with JWT.

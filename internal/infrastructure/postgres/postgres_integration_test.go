@@ -13,6 +13,9 @@ import (
 func TestRepositoriesAgainstMigratedPostgres(t *testing.T) {
 	url := os.Getenv("RIDEFORGE_TEST_DATABASE_URL")
 	if url == "" {
+		if os.Getenv("RIDEFORGE_REQUIRE_POSTGRES_TESTS") == "1" {
+			t.Fatal("RIDEFORGE_TEST_DATABASE_URL is required for PostgreSQL integration tests")
+		}
 		t.Skip("RIDEFORGE_TEST_DATABASE_URL is unset")
 	}
 
@@ -36,7 +39,7 @@ func TestRepositoriesAgainstMigratedPostgres(t *testing.T) {
 	}
 	defer tx.Rollback()
 	rides := NewRideRepository(db)
-	if err := rides.SaveTx(ctx, tx, entity); err != nil {
+	if err := rides.InsertTx(ctx, tx, entity); err != nil {
 		t.Fatalf("save ride in migrated schema: %v", err)
 	}
 	loaded, err := rides.GetByIDTx(ctx, tx, entity.ID)

@@ -1,0 +1,133 @@
+name: rideforge-stage84
+
+x-app-env: &app-env
+  DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@postgres:5432/rideforge?sslmode=disable
+  REDIS_ADDR: redis:6379
+  KAFKA_BROKERS: redpanda:9092
+  KAFKA_CONSUMER_GROUP: matching-group
+  TRACING_ENABLED: "false"
+  DATABASE_MAX_OPEN_CONNS: "10"
+  DATABASE_MAX_IDLE_CONNS: "5"
+  PROBE_ADDR: :8082
+
+x-app: &app
+  build: .
+  environment: *app-env
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+    redis:
+      condition: service_healthy
+    kafka-init:
+      condition: service_completed_successfully
+  restart: unless-stopped
+  stop_grace_period: 20s
+  healthcheck:
+    test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8082/readyz"]
+    interval: 5s
+    timeout: 2s
+    retries: 5
+
+services:
+  postgres:
+    image: postgis/postgis:15-3.5
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      POSTGRES_DB: rideforge
+    ports: ["15433:5432"]
+    volumes: ["stage84-pg:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d rideforge"]
+      interval: 5s
+      timeout: 2s
+      retries: 10
+
+  redis:
+    image: redis:7.4.4
+    ports: ["16380:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 2s
+      retries: 10
+
+  redpanda:
+    image: redpandadata/redpanda:v24.3.10
+    command:
+      - redpanda
+      - start
+      - --overprovisioned
+      - --smp
+      - "1"
+      - --memory
+      - 1G
+      - --reserve-memory
+      - 0M
+      - --node-id
+      - "0"
+      - --check=false
+      - --kafka-addr
+      - internal://0.0.0.0:9092,external://0.0.0.0:19092
+      - --advertise-kafka-addr
+      - internal://redpanda:9092,external://localhost:19093
+    ports: ["19093:19092"]
+    volumes: ["stage84-redpanda:/var/lib/redpanda/data"]
+    healthcheck:
+      test: ["CMD", "rpk", "cluster", "health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  kafka-init:
+    image: redpandadata/redpanda:v24.3.10
+    entrypoint: ["/bin/sh", "/stage84-kafka-init.sh"]
+    volumes: ["./scripts/stage84-kafka-init.sh:/stage84-kafka-init.sh:ro"]
+    depends_on:
+      redpanda:
+        condition: service_healthy
+
+  migrate:
+    image: migrate/migrate:v4.18.3
+    volumes: ["./migrations:/migrations:ro"]
+    command: ["-path", "/migrations", "-database", "postgres://postgres:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@postgres:5432/rideforge?sslmode=disable", "up"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  api-1:
+    <<: *app
+    environment:
+      <<: *app-env
+      RIDEFORGE_ROLE: api
+      DRIVER_WS_JWT_SECRET: ${DRIVER_WS_JWT_SECRET:?Set DRIVER_WS_JWT_SECRET}
+      HTTP_ADDR: :8080
+    ports: ["8080:8080", "8082:8082"]
+
+  api-2:
+    <<: *app
+    environment:
+      <<: *app-env
+      RIDEFORGE_ROLE: api
+      DRIVER_WS_JWT_SECRET: ${DRIVER_WS_JWT_SECRET:?Set DRIVER_WS_JWT_SECRET}
+      HTTP_ADDR: :8080
+    ports: ["8083:8080", "8084:8082"]
+
+  worker-1:
+    <<: *app
+    environment:
+      <<: *app-env
+      RIDEFORGE_ROLE: worker
+    ports: ["8085:8082"]
+
+  worker-2:
+    <<: *app
+    environment:
+      <<: *app-env
+      RIDEFORGE_ROLE: worker
+    ports: ["8086:8082"]
+
+volumes:
+  stage84-pg:
+  stage84-redpanda:

@@ -10,7 +10,10 @@ Composes the HTTP and WebSocket handlers and registers their routes on the calle
 Relies on `net/http`, `internal/application`, `internal/application/driver`, `internal/application/location`, `internal/config`, `internal/infrastructure/realtime`, `internal/infrastructure/redis`, and `internal/transport/http/handlers`.
 
 ## Invariants & Gotchas
-Route registration preserves the existing paths. This package composes handlers and does not own business rules or the HTTP listener.
+Route registration includes `/ws/driver` with a leading slash so the listener matches driver WebSocket upgrades.
+
+Route registration preserves the existing paths. Driver WebSockets require `Authorization: Bearer <driver JWT>` with an HS256 signature, driver UUID `sub`, `rideforge-driver-ws` audience, and unexpired `exp`. The server uses the authenticated subject as the only routing identity; a client-supplied `driver_id` is ignored. The socket origin follows gorilla/websocket's same-origin default for browser requests. This package composes handlers and does not own business rules or the HTTP listener.
+The location routes add `/driver/location/session` and require the same bearer identity for HTTP GPS writes. Both transports feed one versioned location service; the HTTP session endpoint changes only the location session, leaving WebSocket offer routing intact.
 
 ## Human-Approval Required
 NO. Transport wiring only.
@@ -19,4 +22,4 @@ NO. Transport wiring only.
 ADR-0014 (API and Service Communication).
 
 ## Known Issues / Tech Debt
-Authentication and rate limiting are not yet registered. No separate middleware package is needed until middleware is implemented.
+The WebSocket token issuer is external to this repository. Other HTTP routes still have no authentication or rate limiting.

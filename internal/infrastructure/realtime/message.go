@@ -3,8 +3,9 @@ package realtime
 type IncomingMessage struct {
 	Type string `json:"type"`
 
-	RideID   string `json:"ride_id,omitempty"`
-	DriverID string `json:"driver_id,omitempty"`
+	RideID             string `json:"ride_id,omitempty"`
+	DriverID           string `json:"driver_id,omitempty"`
+	MatchingGeneration int    `json:"matching_generation,omitempty"`
 
 	Lat      float64 `json:"lat,omitempty"`
 	Lng      float64 `json:"lng,omitempty"`

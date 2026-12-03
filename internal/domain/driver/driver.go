@@ -10,6 +10,7 @@ import (
 type Driver struct {
 	ID               uuid.UUID
 	Status           Status
+	StatusRevision   int64
 	Rating           float64
 	AcceptanceRate   float64
 	CancellationRate float64

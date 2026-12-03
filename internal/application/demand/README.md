@@ -10,11 +10,11 @@ Coordinates ride demand projection, recovery, reconciliation, and demand event p
 
 ## Dependencies
 
-`internal/domain`, `internal/application/events`, `internal/infrastructure/geo`, `internal/infrastructure/observability`, `internal/ports`, OpenTelemetry, Zap, and UUID.
+`internal/domain`, `internal/application/events`, `internal/ports`, Zap, and UUID. H3 cell calculation is supplied through a port.
 
 ## Invariants & Gotchas
 
-Projection failures are returned without recording the event as processed. Recovery derives active demand from PostgreSQL and repairs Redis state.
+Projection treats a Kafka event as a ride identifier and reads current PostgreSQL status, pickup, and version. Redis atomically fences each ride version with its H3 membership; a delayed event or older recovery page cannot overwrite a newer applied version. Recovery processes one bounded active-ride page and one bounded Redis active-member page per invocation, retrying failed work on the next pass. Terminal or missing rides are removed. Demand is membership-based, so duplicate workers cannot increment an independent counter. Redis loss can temporarily empty demand until PostgreSQL recovery repopulates it.
 
 ## Human-Approval Required
 
@@ -26,4 +26,4 @@ ADR-0019, ADR-0020, ADR-0021, ADR-0022.
 
 ## Known Issues / Tech Debt
 
-The reconciliation worker remains timer-based and may have a bounded startup recovery delay.
+Redis and PostgreSQL are not an atomic transaction; a committed transition may precede its projection. The worker runs at startup and on a timer. An active ride arriving behind the current UUID cursor is picked up on the next complete scan or through its event.

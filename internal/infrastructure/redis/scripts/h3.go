@@ -11,6 +11,19 @@ local newCell = ARGV[2]
 local ttl = tonumber(ARGV[3])
 local cellPrefix = ARGV[4]
 
+-- Recovery may repair only the same fresh, accepted location snapshot.
+if redis.call('HGET', KEYS[3], 'status') ~= 'ONLINE'
+    or redis.call('HGET', KEYS[3], 'status_revision') ~= ARGV[7]
+    or not redis.call('HGET', KEYS[3], 'location_session')
+    or not redis.call('HGET', KEYS[3], 'location_seq')
+    or tonumber(redis.call('HGET', KEYS[3], 'lat')) ~= tonumber(ARGV[5])
+    or tonumber(redis.call('HGET', KEYS[3], 'lng')) ~= tonumber(ARGV[6])
+    or not tonumber(redis.call('HGET', KEYS[3], 'location_updated_at'))
+    or tonumber(redis.call('HGET', KEYS[3], 'location_updated_at')) < tonumber(redis.call('TIME')[1]) - tonumber(ARGV[8])
+    or redis.call('EXISTS', KEYS[4]) == 0 then
+    return {3, ''}
+end
+
 local oldCell = redis.call("GET", mappingKey)
 
 -- New driver
@@ -18,21 +31,15 @@ if not oldCell then
     redis.call("SADD", newCellSetKey, driverID)
     redis.call("EXPIRE", newCellSetKey, ttl)
 
-    redis.call(
-        "SET",
-        mappingKey,
-        newCell,
-        "EX",
-        ttl
-    )
+    redis.call("SET", mappingKey, newCell)
 
     return {2, ""}
 end
 
 -- Same cell
 if oldCell == newCell then
+    redis.call("SADD", newCellSetKey, driverID)
     redis.call("EXPIRE", newCellSetKey, ttl)
-    redis.call("EXPIRE", mappingKey, ttl)
 
     return {0, oldCell}
 end
@@ -58,13 +65,7 @@ redis.call(
     ttl
 )
 
-redis.call(
-    "SET",
-    mappingKey,
-    newCell,
-    "EX",
-    ttl
-)
+redis.call("SET", mappingKey, newCell)
 
 return {1, oldCell}
 `)

@@ -4,13 +4,14 @@
 Implements candidate search strategies, primarily the H3 hexagonal spatial search strategy.
 
 ## Public Interface
-`SearchStrategy` interface, `H3Strategy`, `NewH3Strategy(...)`.
+`SearchStrategy` interface, `H3Strategy`, `NewH3Strategy(...)`, `GeoStrategy`, and `NewGeoStrategy(...)`.
 
 ## Dependencies
-`internal/infrastructure/geo`, `internal/ports`, `internal/application/dispatch/discovery/*`.
+`internal/ports`, `internal/application/dispatch/candidate`, and `internal/application/dispatch/discovery/*`.
 
 ## Invariants & Gotchas
 Checks density classification and evaluates search budget before expanding each concentric H3 ring.
+`search.Request.CandidateFilter` is an optional post-lookup callback supplied by matching orchestration. H3 and GEO strategies remain geographically generic; they do not own service-area or driver policy. GEO fallback filters its bounded return set and may miss an eligible driver beyond that set.
 
 ## Human-Approval Required
 Yes. Core candidate discovery algorithm.

@@ -3,9 +3,13 @@ package postgres
 import (
 	"context"
 	"database/sql"
+	"errors"
+	"fmt"
+	"time"
 
 	"github.com/ashadashraf/ride-hail-app/internal/domain/driver"
 	"github.com/ashadashraf/ride-hail-app/internal/domain/ride"
+	"github.com/ashadashraf/ride-hail-app/internal/ports"
 	"github.com/google/uuid"
 	"github.com/lib/pq"
 )
@@ -16,6 +20,28 @@ type DriverRepository struct {
 
 func NewDriverRepository(db *sql.DB) *DriverRepository {
 	return &DriverRepository{db: db}
+}
+
+// ListDriverStatusPage reads every business status so recovery can remove
+// ineligible supply even when the Redis online set was lost.
+func (r *DriverRepository) ListDriverStatusPage(ctx context.Context, after uuid.UUID, limit int) ([]*driver.Driver, error) {
+	if limit < 1 || limit > 1000 {
+		return nil, errors.New("invalid driver recovery page size")
+	}
+	rows, err := r.db.QueryContext(ctx, driverListStatusPage, after, limit)
+	if err != nil {
+		return nil, fmt.Errorf("list driver status page: %w", err)
+	}
+	defer rows.Close()
+	result := make([]*driver.Driver, 0, limit)
+	for rows.Next() {
+		var d driver.Driver
+		if err := rows.Scan(&d.ID, &d.Status, &d.StatusRevision); err != nil {
+			return nil, err
+		}
+		result = append(result, &d)
+	}
+	return result, rows.Err()
 }
 
 func (d *DriverRepository) GetAvailableDrivers(ctx context.Context) ([]*driver.Driver, error) {
@@ -34,7 +60,7 @@ func (d *DriverRepository) GetAvailableDrivers(ctx context.Context) ([]*driver.D
 		var dr driver.Driver
 		var status string
 
-		if err := rows.Scan(&dr.ID, &status, &dr.Lat, &dr.Lng); err != nil {
+		if err := rows.Scan(&dr.ID, &status, &dr.Lat, &dr.Lng, &dr.StatusRevision); err != nil {
 			return nil, err
 		}
 
@@ -42,7 +68,7 @@ func (d *DriverRepository) GetAvailableDrivers(ctx context.Context) ([]*driver.D
 		drivers = append(drivers, &dr)
 	}
 
-	return drivers, nil
+	return drivers, rows.Err()
 }
 
 func (r *DriverRepository) GetAvailableDriversExcludingTx(
@@ -69,7 +95,7 @@ func (r *DriverRepository) GetAvailableDriversExcludingTx(
 		drivers = append(drivers, &d)
 	}
 
-	return drivers, nil
+	return drivers, rows.Err()
 }
 
 func (r *DriverRepository) GetEligibleDriversTx(
@@ -115,7 +141,7 @@ func (r *DriverRepository) GetEligibleDriversTx(
 		drivers = append(drivers, &d)
 	}
 
-	return drivers, nil
+	return drivers, rows.Err()
 }
 
 func (d *DriverRepository) GetByID(ctx context.Context, id uuid.UUID) (*driver.Driver, error) {
@@ -127,7 +153,7 @@ func (d *DriverRepository) GetByID(ctx context.Context, id uuid.UUID) (*driver.D
 	var dr driver.Driver
 	var status string
 
-	if err := row.Scan(&dr.ID, &status); err != nil {
+	if err := row.Scan(&dr.ID, &status, &dr.StatusRevision); err != nil {
 		return nil, err
 	}
 
@@ -145,7 +171,7 @@ func (d *DriverRepository) GetByIDTx(ctx context.Context, tx *sql.Tx, id uuid.UU
 	var dr driver.Driver
 	var status string
 
-	if err := row.Scan(&dr.ID, &status); err != nil {
+	if err := row.Scan(&dr.ID, &status, &dr.StatusRevision); err != nil {
 		return nil, err
 	}
 
@@ -178,7 +204,7 @@ func (d *DriverRepository) GetByIDs(ctx context.Context, ids []uuid.UUID) ([]*dr
 		drivers = append(drivers, &dr)
 	}
 
-	return drivers, nil
+	return drivers, rows.Err()
 }
 
 func (d *DriverRepository) Save(ctx context.Context, dr *driver.Driver) error {
@@ -193,8 +219,21 @@ func (d *DriverRepository) SaveTx(ctx context.Context, tx *sql.Tx, dr *driver.Dr
 
 	query := driverSave
 
-	_, err := tx.ExecContext(ctx, query, dr.ID, string(dr.Status), dr.Lat, dr.Lng)
-	return err
+	if _, err := tx.ExecContext(ctx, query, dr.ID, string(dr.Status), dr.Lat, dr.Lng); err != nil {
+		return err
+	}
+	return tx.QueryRowContext(ctx, driverGetStatusRevision, dr.ID).Scan(&dr.StatusRevision)
+}
+
+// MarkOfflineIfOnlineTx serializes with concurrent reservation and assignment
+// updates at the driver row. A second recovery worker sees zero affected rows.
+func (d *DriverRepository) MarkOfflineIfOnlineTx(ctx context.Context, tx *sql.Tx, id uuid.UUID) (bool, error) {
+	result, err := tx.ExecContext(ctx, driverMarkOfflineIfOnlineTx, id)
+	if err != nil {
+		return false, fmt.Errorf("mark online driver offline: %w", err)
+	}
+	n, err := result.RowsAffected()
+	return n == 1, err
 }
 
 func (r *DriverRepository) InsertRideOfferTx(
@@ -203,11 +242,24 @@ func (r *DriverRepository) InsertRideOfferTx(
 	rideID uuid.UUID,
 	driverID uuid.UUID,
 	attempt int,
+	generation int,
+	offerTimeout time.Duration,
 ) error {
-
-	_, err := tx.ExecContext(ctx, driverInsertRideOfferTx, rideID, driverID, ride.OfferStatusOffered, attempt)
-
-	return err
+	if offerTimeout <= 0 || offerTimeout.Milliseconds() <= 0 {
+		return fmt.Errorf("offer timeout must be positive")
+	}
+	result, err := tx.ExecContext(ctx, driverInsertRideOfferTx, rideID, driverID, ride.OfferStatusOffered, attempt, generation, offerTimeout.Milliseconds())
+	if err != nil {
+		return err
+	}
+	rows, err := result.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if rows != 1 {
+		return ports.ErrMatchingAttemptUnavailable
+	}
+	return nil
 }
 
 func (r *DriverRepository) MarkDriverAcceptedTx(
@@ -217,9 +269,18 @@ func (r *DriverRepository) MarkDriverAcceptedTx(
 	driverID uuid.UUID,
 ) error {
 
-	_, err := tx.ExecContext(ctx, driverUpdatePendingOfferStatusTx, rideID, driverID, ride.OfferStatusAccepted, ride.OfferStatusOffered)
-
-	return err
+	result, err := tx.ExecContext(ctx, driverAcceptPendingOfferTx, rideID, driverID)
+	if err != nil {
+		return err
+	}
+	rows, err := result.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if rows != 1 {
+		return ports.ErrOfferUnavailable
+	}
+	return nil
 }
 
 func (r *DriverRepository) MarkDriverRejectedTx(
@@ -230,18 +291,6 @@ func (r *DriverRepository) MarkDriverRejectedTx(
 ) error {
 
 	_, err := tx.ExecContext(ctx, driverUpdatePendingOfferStatusTx, rideID, driverID, ride.OfferStatusRejected, ride.OfferStatusOffered)
-
-	return err
-}
-
-func (r *DriverRepository) MarkDriverTimeoutTx(
-	ctx context.Context,
-	tx *sql.Tx,
-	rideID uuid.UUID,
-	driverID uuid.UUID,
-) error {
-
-	_, err := tx.ExecContext(ctx, driverUpdatePendingOfferStatusTx, rideID, driverID, ride.OfferStatusTimeout, ride.OfferStatusOffered)
 
 	return err
 }
@@ -260,6 +309,39 @@ func (r *DriverRepository) CountRideAttemptsTx(
 	).Scan(&count)
 
 	return count, err
+}
+
+func (r *DriverRepository) ClaimMatchingAttemptTx(ctx context.Context, tx *sql.Tx, rideID uuid.UUID, expectedGeneration ...int) (int, error) {
+	var status string
+	var currentGeneration int
+	if err := tx.QueryRowContext(ctx, rideLockMatchingAttemptTx, rideID).Scan(&status, &currentGeneration); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return 0, ports.ErrMatchingAttemptUnavailable
+		}
+		return 0, err
+	}
+	if status != string(ride.StatusMatching) {
+		return 0, ports.ErrMatchingAttemptUnavailable
+	}
+	if len(expectedGeneration) != 0 && currentGeneration != expectedGeneration[0] {
+		return 0, ports.ErrMatchingAttemptUnavailable
+	}
+	var hasPendingOffers bool
+	if err := tx.QueryRowContext(ctx, rideHasPendingOffersTx, rideID).Scan(&hasPendingOffers); err != nil {
+		return 0, err
+	}
+	if hasPendingOffers {
+		return 0, ports.ErrMatchingAttemptUnavailable
+	}
+	var generation int
+	err := tx.QueryRowContext(ctx, rideIncrementMatchingAttemptTx, rideID).Scan(&generation)
+	if errors.Is(err, sql.ErrNoRows) {
+		return 0, ports.ErrMatchingAttemptUnavailable
+	}
+	if err != nil {
+		return 0, err
+	}
+	return generation, nil
 }
 
 func (r *DriverRepository) UpdateOfferStatusTx(
@@ -299,7 +381,7 @@ func (r *DriverRepository) GetActiveOfferDriversTx(
 		ids = append(ids, id)
 	}
 
-	return ids, nil
+	return ids, rows.Err()
 }
 
 func (r *DriverRepository) ExpireOtherOffersTx(
@@ -320,7 +402,16 @@ func (r *DriverRepository) MarkDriverBusyTx(
 	driverID uuid.UUID,
 ) error {
 
-	_, err := tx.ExecContext(ctx, driverMarkDriverBusyTx, driverID)
-
-	return err
+	result, err := tx.ExecContext(ctx, driverMarkDriverBusyTx, driverID)
+	if err != nil {
+		return err
+	}
+	rows, err := result.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if rows != 1 {
+		return ports.ErrDriverUnavailable
+	}
+	return nil
 }

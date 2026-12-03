@@ -7,6 +7,7 @@ package postgres
 
 import (
 	"context"
+	"database/sql"
 	"time"
 
 	"github.com/google/uuid"
@@ -64,7 +65,7 @@ func (q *Queries) RideGetActiveRides(ctx context.Context) ([]RideGetActiveRidesR
 }
 
 const rideGetByID = `-- name: RideGetByID :one
-SELECT id, rider_id, driver_id, pickup_latitude, pickup_longitude, status, created_at, updated_at
+SELECT id, rider_id, driver_id, pickup_latitude, pickup_longitude, status, version, created_at, updated_at
 	FROM rides WHERE id = $1
 `
 
@@ -75,6 +76,7 @@ type RideGetByIDRow struct {
 	PickupLatitude  float64
 	PickupLongitude float64
 	Status          string
+	Version         int32
 	CreatedAt       time.Time
 	UpdatedAt       time.Time
 }
@@ -89,6 +91,41 @@ func (q *Queries) RideGetByID(ctx context.Context, id uuid.UUID) (RideGetByIDRow
 		&i.PickupLatitude,
 		&i.PickupLongitude,
 		&i.Status,
+		&i.Version,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
+const rideGetByIDForUpdateTx = `-- name: RideGetByIDForUpdateTx :one
+SELECT id, rider_id, driver_id, pickup_latitude, pickup_longitude, status, version, created_at, updated_at
+	FROM rides WHERE id = $1 FOR UPDATE
+`
+
+type RideGetByIDForUpdateTxRow struct {
+	ID              uuid.UUID
+	RiderID         uuid.UUID
+	DriverID        uuid.NullUUID
+	PickupLatitude  float64
+	PickupLongitude float64
+	Status          string
+	Version         int32
+	CreatedAt       time.Time
+	UpdatedAt       time.Time
+}
+
+func (q *Queries) RideGetByIDForUpdateTx(ctx context.Context, id uuid.UUID) (RideGetByIDForUpdateTxRow, error) {
+	row := q.db.QueryRowContext(ctx, rideGetByIDForUpdateTx, id)
+	var i RideGetByIDForUpdateTxRow
+	err := row.Scan(
+		&i.ID,
+		&i.RiderID,
+		&i.DriverID,
+		&i.PickupLatitude,
+		&i.PickupLongitude,
+		&i.Status,
+		&i.Version,
 		&i.CreatedAt,
 		&i.UpdatedAt,
 	)
@@ -129,6 +166,35 @@ func (q *Queries) RideGetByIDTx(ctx context.Context, id uuid.UUID) (RideGetByIDT
 	return i, err
 }
 
+const rideHasPendingOffersTx = `-- name: RideHasPendingOffersTx :one
+SELECT EXISTS (
+	SELECT 1 FROM ride_driver_offers WHERE ride_id = $1 AND status = 'OFFERED'
+)
+`
+
+func (q *Queries) RideHasPendingOffersTx(ctx context.Context, rideID uuid.UUID) (bool, error) {
+	row := q.db.QueryRowContext(ctx, rideHasPendingOffersTx, rideID)
+	var exists bool
+	err := row.Scan(&exists)
+	return exists, err
+}
+
+const rideIncrementMatchingAttemptTx = `-- name: RideIncrementMatchingAttemptTx :one
+UPDATE rides
+	SET dispatch_attempt = dispatch_attempt + 1,
+		version = version + 1,
+		updated_at = NOW()
+	WHERE id = $1 AND status = 'MATCHING'
+RETURNING dispatch_attempt
+`
+
+func (q *Queries) RideIncrementMatchingAttemptTx(ctx context.Context, id uuid.UUID) (int32, error) {
+	row := q.db.QueryRowContext(ctx, rideIncrementMatchingAttemptTx, id)
+	var dispatch_attempt int32
+	err := row.Scan(&dispatch_attempt)
+	return dispatch_attempt, err
+}
+
 const rideInsertTx = `-- name: RideInsertTx :execrows
 INSERT INTO rides (id, rider_id, driver_id, pickup_latitude, pickup_longitude, status, version, created_at, updated_at)
 		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
@@ -164,36 +230,47 @@ func (q *Queries) RideInsertTx(ctx context.Context, arg RideInsertTxParams) (int
 	return result.RowsAffected()
 }
 
-const rideSave = `-- name: RideSave :execrows
-INSERT INTO rides (id, rider_id, driver_id, pickup_latitude, pickup_longitude, status, created_at, updated_at)
-	VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-	ON CONFLICT (id) DO UPDATE SET
-		driver_id = EXCLUDED.driver_id,
-		pickup_latitude = EXCLUDED.pickup_latitude,
-		pickup_longitude = EXCLUDED.pickup_longitude,
-		status = EXCLUDED.status,
-		updated_at = EXCLUDED.updated_at
+const rideInsertWithGeographyTx = `-- name: RideInsertWithGeographyTx :execrows
+INSERT INTO rides (id, rider_id, driver_id, pickup_latitude, pickup_longitude,
+    destination_latitude, destination_longitude, pickup_administrative_region_id,
+    destination_administrative_region_id, pickup_service_area_id, destination_service_area_id,
+    status, version, created_at, updated_at)
+VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)
 `
 
-type RideSaveParams struct {
-	ID              uuid.UUID
-	RiderID         uuid.UUID
-	DriverID        uuid.NullUUID
-	PickupLatitude  float64
-	PickupLongitude float64
-	Status          string
-	CreatedAt       time.Time
-	UpdatedAt       time.Time
+type RideInsertWithGeographyTxParams struct {
+	ID                                uuid.UUID
+	RiderID                           uuid.UUID
+	DriverID                          uuid.NullUUID
+	PickupLatitude                    float64
+	PickupLongitude                   float64
+	DestinationLatitude               sql.NullFloat64
+	DestinationLongitude              sql.NullFloat64
+	PickupAdministrativeRegionID      uuid.NullUUID
+	DestinationAdministrativeRegionID uuid.NullUUID
+	PickupServiceAreaID               uuid.NullUUID
+	DestinationServiceAreaID          uuid.NullUUID
+	Status                            string
+	Version                           int32
+	CreatedAt                         time.Time
+	UpdatedAt                         time.Time
 }
 
-func (q *Queries) RideSave(ctx context.Context, arg RideSaveParams) (int64, error) {
-	result, err := q.db.ExecContext(ctx, rideSave,
+func (q *Queries) RideInsertWithGeographyTx(ctx context.Context, arg RideInsertWithGeographyTxParams) (int64, error) {
+	result, err := q.db.ExecContext(ctx, rideInsertWithGeographyTx,
 		arg.ID,
 		arg.RiderID,
 		arg.DriverID,
 		arg.PickupLatitude,
 		arg.PickupLongitude,
+		arg.DestinationLatitude,
+		arg.DestinationLongitude,
+		arg.PickupAdministrativeRegionID,
+		arg.DestinationAdministrativeRegionID,
+		arg.PickupServiceAreaID,
+		arg.DestinationServiceAreaID,
 		arg.Status,
+		arg.Version,
 		arg.CreatedAt,
 		arg.UpdatedAt,
 	)
@@ -201,6 +278,77 @@ func (q *Queries) RideSave(ctx context.Context, arg RideSaveParams) (int64, erro
 		return 0, err
 	}
 	return result.RowsAffected()
+}
+
+const rideListActivePage = `-- name: RideListActivePage :many
+SELECT id, rider_id, driver_id, pickup_latitude, pickup_longitude, status, version, created_at, updated_at
+FROM rides WHERE status IN ('REQUESTED', 'MATCHING') AND id > $1 ORDER BY id LIMIT $2
+`
+
+type RideListActivePageParams struct {
+	ID    uuid.UUID
+	Limit int32
+}
+
+type RideListActivePageRow struct {
+	ID              uuid.UUID
+	RiderID         uuid.UUID
+	DriverID        uuid.NullUUID
+	PickupLatitude  float64
+	PickupLongitude float64
+	Status          string
+	Version         int32
+	CreatedAt       time.Time
+	UpdatedAt       time.Time
+}
+
+func (q *Queries) RideListActivePage(ctx context.Context, arg RideListActivePageParams) ([]RideListActivePageRow, error) {
+	rows, err := q.db.QueryContext(ctx, rideListActivePage, arg.ID, arg.Limit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []RideListActivePageRow
+	for rows.Next() {
+		var i RideListActivePageRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.RiderID,
+			&i.DriverID,
+			&i.PickupLatitude,
+			&i.PickupLongitude,
+			&i.Status,
+			&i.Version,
+			&i.CreatedAt,
+			&i.UpdatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const rideLockMatchingAttemptTx = `-- name: RideLockMatchingAttemptTx :one
+SELECT status, dispatch_attempt FROM rides WHERE id = $1 FOR UPDATE
+`
+
+type RideLockMatchingAttemptTxRow struct {
+	Status          string
+	DispatchAttempt int32
+}
+
+func (q *Queries) RideLockMatchingAttemptTx(ctx context.Context, id uuid.UUID) (RideLockMatchingAttemptTxRow, error) {
+	row := q.db.QueryRowContext(ctx, rideLockMatchingAttemptTx, id)
+	var i RideLockMatchingAttemptTxRow
+	err := row.Scan(&i.Status, &i.DispatchAttempt)
+	return i, err
 }
 
 const rideUpdateVersionedTx = `-- name: RideUpdateVersionedTx :execrows

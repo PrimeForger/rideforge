@@ -11,9 +11,9 @@ import (
 	applicationdriver "github.com/ashadashraf/ride-hail-app/internal/application/driver"
 	appevents "github.com/ashadashraf/ride-hail-app/internal/application/events"
 	"github.com/ashadashraf/ride-hail-app/internal/application/matching"
+	domaindriver "github.com/ashadashraf/ride-hail-app/internal/domain/driver"
 	"github.com/ashadashraf/ride-hail-app/internal/infrastructure/observability"
-	"github.com/ashadashraf/ride-hail-app/internal/infrastructure/postgres"
-	"github.com/ashadashraf/ride-hail-app/internal/infrastructure/redis"
+	"github.com/ashadashraf/ride-hail-app/internal/ports"
 	"github.com/google/uuid"
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
@@ -22,19 +22,17 @@ import (
 )
 
 type EventRouter struct {
-	txManager          *postgres.TxManager
-	processedEventRepo *postgres.ProcessedEventRepository
+	txManager          ports.TransactionManager
+	processedEventRepo processedEventRepository
 
 	rideService           *RideService
 	matchingEngine        *MatchingEngine
-	rideEventHandler      *matching.RideEventHandler
 	driverOfferHandler    *matching.DriverOfferHandler
 	driverResponseService *applicationdriver.DriverResponseService
 	driverMetricsService  *applicationdriver.DriverMetricsService
 
-	geoService    *redis.GeoService
-	driverCache   *redis.DriverCache
-	h3Index       *redis.H3DriverIndex
+	driverRepo    ports.DriverRepository
+	driverCache   driverStatusProjection
 	demandService *demand.DemandService
 	driverLocker  interface {
 		ForceRelease(ctx context.Context, driverID uuid.UUID) error
@@ -43,18 +41,27 @@ type EventRouter struct {
 	logger *zap.Logger
 }
 
+type processedEventRepository interface {
+	IsProcessed(context.Context, uuid.UUID, string) (bool, error)
+	InsertIfNotExists(context.Context, uuid.UUID, string) (bool, error)
+	InsertIfNotExistsTx(context.Context, *sql.Tx, uuid.UUID, string) (bool, error)
+}
+
+type driverStatusProjection interface {
+	ApplyStatus(context.Context, uuid.UUID, string, int64) (bool, error)
+	AddPushToken(context.Context, uuid.UUID, string) error
+}
+
 func NewEventRouter(
-	txManager *postgres.TxManager,
-	processedEventRepo *postgres.ProcessedEventRepository,
+	txManager ports.TransactionManager,
+	processedEventRepo processedEventRepository,
 	rideService *RideService,
 	matchingEngine *MatchingEngine,
-	rideEventHandler *matching.RideEventHandler,
 	driverOfferHandler *matching.DriverOfferHandler,
 	driverResponseService *applicationdriver.DriverResponseService,
 	driverMetricsService *applicationdriver.DriverMetricsService,
-	geoService *redis.GeoService,
-	driverCache *redis.DriverCache,
-	h3Index *redis.H3DriverIndex,
+	driverRepo ports.DriverRepository,
+	driverCache driverStatusProjection,
 	demandService *demand.DemandService,
 	driverLocker interface {
 		ForceRelease(ctx context.Context, driverID uuid.UUID) error
@@ -66,13 +73,11 @@ func NewEventRouter(
 		processedEventRepo:    processedEventRepo,
 		rideService:           rideService,
 		matchingEngine:        matchingEngine,
-		rideEventHandler:      rideEventHandler,
 		driverOfferHandler:    driverOfferHandler,
 		driverResponseService: driverResponseService,
 		driverMetricsService:  driverMetricsService,
-		geoService:            geoService,
+		driverRepo:            driverRepo,
 		driverCache:           driverCache,
-		h3Index:               h3Index,
 		demandService:         demandService,
 		driverLocker:          driverLocker,
 		logger:                logger,
@@ -99,11 +104,23 @@ func (r *EventRouter) Handle(ctx context.Context, envelope appevents.Envelope) e
 	}
 
 	if envelope.ID == "" {
-		return fail(errors.New("event id is required"), "missing_event_id")
+		return fail(appevents.Permanent(errors.New("event id is required")), "missing_event_id")
 	}
 
 	if envelope.Type == "" {
-		return fail(errors.New("event type is required"), "missing_event_type")
+		return fail(appevents.Permanent(errors.New("event type is required")), "missing_event_type")
+	}
+	if _, err := uuid.Parse(envelope.ID); err != nil {
+		return fail(appevents.Permanent(fmt.Errorf("invalid event id: %w", err)), "invalid_event_id")
+	}
+	switch envelope.Type {
+	case "ride.requested", "matching.started", "matching.retry",
+		"driver.accepted", "driver.rejected",
+		"ride.accepted", "driver.online", "driver.offline", "driver.offered",
+		"driver.offer.acked", "driver.rejected.processed", "driver.timeout.processed",
+		"driver.push_token.updated":
+	default:
+		return fail(appevents.Permanent(fmt.Errorf("unsupported event type %q", envelope.Type)), "unsupported_event_type")
 	}
 
 	if envelope.Type == "ride.accepted" {
@@ -116,7 +133,7 @@ func (r *EventRouter) Handle(ctx context.Context, envelope appevents.Envelope) e
 
 	switch envelope.Type {
 	case "ride.requested", "matching.started", "matching.retry",
-		"driver.accepted", "driver.rejected", "driver.timeout":
+		"driver.accepted", "driver.rejected":
 
 		span.SetAttributes(attribute.Bool("event.transactional", true))
 		err = r.handleTransactional(ctx, envelope)
@@ -155,11 +172,15 @@ func (r *EventRouter) markAcceptedDriverUnavailable(
 	if err != nil {
 		return err
 	}
-	if err := r.driverCache.MarkBusy(ctx, driverID); err != nil {
-		return fmt.Errorf("mark accepted driver busy in Redis: %w", err)
+	current, err := r.driverRepo.GetByID(ctx, driverID)
+	if err != nil {
+		return err
 	}
-	if _, err := r.h3Index.RemoveDriver(ctx, driverID); err != nil {
-		return fmt.Errorf("remove accepted driver from H3 supply: %w", err)
+	if current.Status != domaindriver.StatusBusy {
+		return nil
+	}
+	if _, err := r.driverCache.ApplyStatus(ctx, driverID, "BUSY", current.StatusRevision); err != nil {
+		return fmt.Errorf("mark accepted driver busy in Redis: %w", err)
 	}
 	return nil
 }
@@ -245,7 +266,8 @@ func (r *EventRouter) dispatchTransactional(
 
 	case "matching.started", "matching.retry":
 		var data struct {
-			RideID string `json:"ride_id"`
+			RideID             string `json:"ride_id"`
+			MatchingGeneration int    `json:"matching_generation"`
 		}
 		if err := decodeEventData(envelope, &data); err != nil {
 			return err
@@ -256,6 +278,12 @@ func (r *EventRouter) dispatchTransactional(
 			return err
 		}
 
+		if envelope.Type == "matching.retry" {
+			if data.MatchingGeneration <= 0 {
+				return appevents.Permanent(errors.New("matching retry generation must be positive"))
+			}
+			return r.matchingEngine.HandleMatchingStarted(ctx, tx, rideID, data.MatchingGeneration)
+		}
 		return r.matchingEngine.HandleMatchingStarted(ctx, tx, rideID)
 
 	case "driver.accepted":
@@ -290,36 +318,6 @@ func (r *EventRouter) dispatchTransactional(
 
 		return r.driverResponseService.HandleDriverRejected(ctx, tx, rideID, driverID)
 
-	case "driver.timeout":
-		var data driverRideEventData
-		if err := decodeEventData(envelope, &data); err != nil {
-			return err
-		}
-
-		rideID, driverID, err := parseRideDriverIDs(data)
-		if err != nil {
-			return err
-		}
-
-		acked, err := r.driverCache.IsOfferAcked(ctx, rideID, driverID)
-		if err != nil {
-			return err
-		}
-
-		deliveryStatus, err := r.driverCache.GetOfferDeliveryStatus(ctx, rideID, driverID)
-		if err != nil {
-			return err
-		}
-
-		return r.driverResponseService.HandleDriverTimeout(
-			ctx,
-			tx,
-			rideID,
-			driverID,
-			acked,
-			string(deliveryStatus),
-		)
-
 	default:
 		return nil
 	}
@@ -344,7 +342,7 @@ func (r *EventRouter) handleSideEffect(
 		return err
 	}
 
-	processed, err := r.processedEventRepo.InsertIfNotExists(
+	processed, err := r.processedEventRepo.IsProcessed(
 		ctx,
 		eventID,
 		"matching-service",
@@ -355,7 +353,7 @@ func (r *EventRouter) handleSideEffect(
 		return err
 	}
 
-	if !processed {
+	if processed {
 		span.SetAttributes(attribute.Bool("event.duplicate", true))
 		span.SetStatus(codes.Ok, "duplicate skipped")
 
@@ -375,6 +373,11 @@ func (r *EventRouter) handleSideEffect(
 		span.SetStatus(codes.Error, "side_effect_dispatch_failed")
 		return err
 	}
+	if _, err := r.processedEventRepo.InsertIfNotExists(ctx, eventID, "matching-service"); err != nil {
+		span.RecordError(err)
+		span.SetStatus(codes.Error, "idempotency_record_failed")
+		return err
+	}
 
 	span.SetStatus(codes.Ok, "side effect processed")
 	return nil
@@ -386,19 +389,7 @@ func (r *EventRouter) dispatchSideEffect(
 ) error {
 	switch envelope.Type {
 	case "ride.accepted":
-		var data struct {
-			RideID string `json:"ride_id"`
-		}
-		if err := decodeEventData(envelope, &data); err != nil {
-			return err
-		}
-
-		rideID, err := parseUUID(data.RideID, "ride_id")
-		if err != nil {
-			return err
-		}
-
-		return r.rideEventHandler.HandleRideAccepted(ctx, rideID)
+		return nil
 
 	case "driver.online":
 		var data struct {
@@ -415,11 +406,15 @@ func (r *EventRouter) dispatchSideEffect(
 			return err
 		}
 
-		if err := r.geoService.UpdateDriverLocation(ctx, driverID, data.Lat, data.Lng); err != nil {
+		current, err := r.driverRepo.GetByID(ctx, driverID)
+		if err != nil {
 			return err
 		}
-
-		return r.driverCache.MarkOnline(ctx, driverID, data.Lat, data.Lng)
+		if current.Status != domaindriver.StatusOnline {
+			return nil
+		}
+		_, err = r.driverCache.ApplyStatus(ctx, driverID, "ONLINE", current.StatusRevision)
+		return err
 
 	case "driver.offline":
 		var data struct {
@@ -435,15 +430,14 @@ func (r *EventRouter) dispatchSideEffect(
 			return err
 		}
 
-		if err := r.geoService.RemoveDriver(ctx, driverID); err != nil {
+		current, err := r.driverRepo.GetByID(ctx, driverID)
+		if err != nil {
 			return err
 		}
-
-		if _, err := r.h3Index.RemoveDriver(ctx, driverID); err != nil {
-			return err
+		if current.Status != domaindriver.StatusOffline {
+			return nil
 		}
-
-		if err := r.driverCache.MarkOffline(ctx, driverID); err != nil {
+		if _, err := r.driverCache.ApplyStatus(ctx, driverID, "OFFLINE", current.StatusRevision); err != nil {
 			return err
 		}
 
@@ -497,12 +491,8 @@ func (r *EventRouter) dispatchSideEffect(
 			return err
 		}
 
-		rideID, driverID, err := parseRideDriverIDs(data)
+		_, driverID, err := parseRideDriverIDs(data)
 		if err != nil {
-			return err
-		}
-
-		if err := r.rideEventHandler.HandleDriverRejected(ctx, rideID, driverID); err != nil {
 			return err
 		}
 
@@ -523,7 +513,7 @@ func (r *EventRouter) dispatchSideEffect(
 			return err
 		}
 
-		observability.DriverTimeoutsTotal.WithLabelValues("raw_timeout").Inc()
+		observability.DriverTimeoutsTotal.WithLabelValues("deadline_expired").Inc()
 
 		return r.driverMetricsService.HandleDriverTimeout(ctx, envelope, driverID)
 
@@ -544,10 +534,6 @@ func (r *EventRouter) dispatchSideEffect(
 		return r.driverCache.AddPushToken(ctx, driverID, data.Token)
 
 	default:
-		r.logger.Warn("unhandled event type",
-			zap.String("event_type", envelope.Type),
-			zap.String("event_id", envelope.ID),
-		)
-		return nil
+		return appevents.Permanent(fmt.Errorf("unsupported event type %q", envelope.Type))
 	}
 }

@@ -23,6 +23,56 @@ func TestLoadDatabaseSettings(t *testing.T) {
 	}
 }
 
+func TestRuntimeRoleAndPoolValidation(t *testing.T) {
+	t.Setenv("DATABASE_URL", "postgres://localhost/rideforge")
+	t.Setenv("DRIVER_WS_JWT_SECRET", "01234567890123456789012345678901")
+	t.Setenv("RIDEFORGE_ROLE", "api")
+	if err := Load().ValidateRuntime(); err != nil {
+		t.Fatalf("valid API config: %v", err)
+	}
+	t.Setenv("DRIVER_WS_JWT_SECRET", "")
+	if err := Load().ValidateRuntime(); err == nil {
+		t.Fatal("API started without JWT verifier")
+	}
+	t.Setenv("RIDEFORGE_ROLE", "worker")
+	if err := Load().ValidateRuntime(); err != nil {
+		t.Fatalf("worker should not require API JWT verifier: %v", err)
+	}
+	t.Setenv("RIDEFORGE_ROLE", "unknown")
+	if err := Load().ValidateRuntime(); err == nil {
+		t.Fatal("invalid role accepted")
+	}
+	t.Setenv("RIDEFORGE_ROLE", "worker")
+	t.Setenv("DATABASE_MAX_OPEN_CONNS", "bad")
+	if err := Load().ValidateRuntime(); err == nil {
+		t.Fatal("malformed database limit accepted")
+	}
+	t.Setenv("DATABASE_MAX_OPEN_CONNS", "2")
+	t.Setenv("DATABASE_MAX_IDLE_CONNS", "3")
+	if err := Load().ValidateRuntime(); err == nil {
+		t.Fatal("idle database connections exceeded open limit")
+	}
+}
+
+func TestRealtimeTTLExceedsSocketPingPeriod(t *testing.T) {
+	t.Setenv("DRIVER_CONNECTION_TTL_SECONDS", "5")
+	t.Setenv("OFFER_DELIVERY_TTL_SECONDS", "0")
+	cfg := Load()
+	if cfg.Realtime.ConnectionTTLSeconds != 60 || cfg.Realtime.OfferDeliveryTTLSeconds != 1800 {
+		t.Fatalf("invalid realtime TTL defaults: %+v", cfg.Realtime)
+	}
+}
+
+func TestLoadKafkaConsumerRetrySettings(t *testing.T) {
+	t.Setenv("KAFKA_CONSUMER_MAX_ATTEMPTS", "5")
+	t.Setenv("KAFKA_CONSUMER_INITIAL_BACKOFF", "75ms")
+	t.Setenv("KAFKA_CONSUMER_MAX_BACKOFF", "900ms")
+	cfg := Load()
+	if cfg.KafkaConsumer.MaxAttempts != 5 || cfg.KafkaConsumer.InitialBackoff != 75*time.Millisecond || cfg.KafkaConsumer.MaxBackoff != 900*time.Millisecond {
+		t.Fatalf("Kafka consumer retry settings = %+v", cfg.KafkaConsumer)
+	}
+}
+
 func TestConfig_ValidateH3_NonPositiveInterval(t *testing.T) {
 	cfg := &Config{
 		H3: H3Config{
@@ -67,6 +117,20 @@ func TestConfig_ValidateDemand_NonPositiveInterval(t *testing.T) {
 		if cfg.Demand.ReconciliationIntervalSeconds != 300 {
 			t.Errorf("interval %d normalized to %d, want 300", interval, cfg.Demand.ReconciliationIntervalSeconds)
 		}
+	}
+}
+
+func TestRecoveryBatchAndDeadlineConfiguration(t *testing.T) {
+	t.Setenv("H3_RECONCILIATION_BATCH_SIZE", "1200")
+	t.Setenv("DEMAND_RECONCILIATION_BATCH_SIZE", "25")
+	t.Setenv("H3_RECONCILIATION_DEADLINE_SECONDS", "0")
+	t.Setenv("DEMAND_RECONCILIATION_DEADLINE_SECONDS", "7")
+	cfg := Load()
+	if cfg.H3.ReconciliationBatchSize != 100 || cfg.H3.ReconciliationDeadlineSeconds != 20 {
+		t.Fatalf("H3 recovery bounds = %+v", cfg.H3)
+	}
+	if cfg.Demand.ReconciliationBatchSize != 25 || cfg.Demand.ReconciliationDeadlineSeconds != 7 {
+		t.Fatalf("demand recovery bounds = %+v", cfg.Demand)
 	}
 }
 

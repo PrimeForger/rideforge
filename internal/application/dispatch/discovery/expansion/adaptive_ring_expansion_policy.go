@@ -40,11 +40,9 @@ func (p *AdaptiveRingExpansionPolicy) Next(
 	if state.Budget.CellBudgetExhausted() {
 		return RingDecision{}, contract.SearchCellBudgetExhausted, nil
 	}
-
-	// Budget exhausted.
-	// if state.IsSatisfied() {
-	// 	return RingDecision{}, false, nil
-	// }
+	if state.CurrentRing > state.Budget.MaxRing {
+		return RingDecision{}, contract.SearchRingBudgetExhausted, nil
+	}
 
 	profile, err := p.selector.Select(
 		ctx,
@@ -59,10 +57,22 @@ func (p *AdaptiveRingExpansionPolicy) Next(
 	expansionPolicy.ConfigureBudget(
 		&state.Budget,
 	)
+	if state.Budget.RingBudgetExhausted() {
+		return RingDecision{}, contract.SearchRingBudgetExhausted, nil
+	}
+	if state.Budget.CellBudgetExhausted() {
+		return RingDecision{}, contract.SearchCellBudgetExhausted, nil
+	}
+	if state.CurrentRing > state.Budget.MaxRing {
+		return RingDecision{}, contract.SearchRingBudgetExhausted, nil
+	}
 
 	nextRing := expansionPolicy.NextRing(
 		state.CurrentRing,
 	)
+	if nextRing <= state.CurrentRing {
+		nextRing = state.Budget.MaxRing + 1
+	}
 
 	return RingDecision{
 		Ring:     state.CurrentRing,

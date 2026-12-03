@@ -5,22 +5,24 @@ import (
 	"database/sql"
 
 	appevents "github.com/ashadashraf/ride-hail-app/internal/application/events"
-	"github.com/ashadashraf/ride-hail-app/internal/infrastructure/postgres"
-	"github.com/ashadashraf/ride-hail-app/internal/infrastructure/redis"
 	"github.com/ashadashraf/ride-hail-app/internal/ports"
 	"github.com/google/uuid"
 )
 
 type DriverMetricsService struct {
-	txManager   *postgres.TxManager
+	txManager   ports.TransactionManager
 	metricsRepo ports.DriverMetricsRepository
-	driverCache *redis.DriverCache
+	driverCache driverMetricsProjection
+}
+
+type driverMetricsProjection interface {
+	UpdateDriverMetrics(context.Context, uuid.UUID, float64, float64, float64, int64) error
 }
 
 func NewDriverMetricsService(
-	txManager *postgres.TxManager,
+	txManager ports.TransactionManager,
 	metricsRepo ports.DriverMetricsRepository,
-	driverCache *redis.DriverCache,
+	driverCache driverMetricsProjection,
 ) *DriverMetricsService {
 	return &DriverMetricsService{
 		txManager:   txManager,

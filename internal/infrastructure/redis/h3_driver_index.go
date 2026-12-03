@@ -26,6 +26,7 @@ const (
 	DriverCellUnchanged = ports.DriverCellUnchanged
 	DriverCellMoved     = ports.DriverCellMoved
 	DriverCellAdded     = ports.DriverCellAdded
+	DriverCellSkipped   = ports.DriverCellSkipped
 )
 
 type DriverCellUpdateResult = ports.CellUpdateResult
@@ -39,6 +40,25 @@ type H3DriverIndex struct {
 	client  *Client
 	options H3DriverIndexOptions
 }
+
+var eligibleH3CellMembers = goredis.NewScript(`
+local eligible = {}
+for i = 6, #ARGV do
+  local id = ARGV[i]
+  local mapping = redis.call('GET', ARGV[2] .. id)
+  local hash = ARGV[3] .. id
+  local updated = tonumber(redis.call('HGET', hash, 'location_updated_at'))
+  if mapping == ARGV[1] and redis.call('HGET', hash, 'status') == 'ONLINE'
+    and redis.call('GET', 'driver:location_session:' .. id) == redis.call('HGET', hash, 'location_session')
+    and updated and updated >= tonumber(redis.call('TIME')[1]) - tonumber(ARGV[5])
+    and redis.call('EXISTS', ARGV[4] .. id) == 1 then
+    table.insert(eligible, id)
+  else
+    redis.call('SREM', KEYS[1], id)
+  end
+end
+return eligible
+`)
 
 func NewH3DriverIndex(
 	client *Client,
@@ -62,6 +82,8 @@ func (i *H3DriverIndex) UpdateDriverCell(
 	ctx context.Context,
 	driverID uuid.UUID,
 	newCell string,
+	lat, lng float64,
+	statusRevision int64,
 ) (DriverCellUpdateResult, error) {
 
 	ctx, span := h3Tracer.Start(ctx, "h3.cell.update")
@@ -81,11 +103,17 @@ func (i *H3DriverIndex) UpdateDriverCell(
 		[]string{
 			mappingKey,
 			newCellKey,
+			"driver:" + driverID.String(),
+			"driver:heartbeat:" + driverID.String(),
 		},
 		driverID.String(),
 		newCell,
 		int(i.options.DriverCellTTL.Seconds()),
 		h3CellDriversPrefix,
+		lat,
+		lng,
+		statusRevision,
+		int(i.options.DriverCellTTL.Seconds()),
 	).Result()
 
 	if err != nil {
@@ -126,6 +154,8 @@ func (i *H3DriverIndex) UpdateDriverCell(
 		updateResult.Status = DriverCellUnchanged
 		observability.H3CellUpdatesTotal.WithLabelValues("unchanged").Inc()
 		span.SetAttributes(attribute.String("h3.update_status", "unchanged"))
+	case scripts.DriverCellScriptSkipped:
+		updateResult.Status = DriverCellSkipped
 	default:
 		err := fmt.Errorf("unknown driver cell update status: %d", result.Status)
 		observability.H3CellUpdatesTotal.WithLabelValues("error").Inc()
@@ -273,33 +303,53 @@ func (i *H3DriverIndex) GetDriversInCells(
 	result := make([]uuid.UUID, 0, limit)
 
 	for _, cell := range cells {
-		ids, err := i.client.GetRaw().SMembers(ctx, h3CellDriversKey(cell)).Result()
-		if err != nil && err != goredis.Nil {
-			span.RecordError(err)
-			span.SetStatus(codes.Error, "lookup_failed")
-
-			return nil, err
-		}
-
-		for _, raw := range ids {
-			driverID, err := uuid.Parse(raw)
+		var cursor uint64
+		for {
+			members, next, err := i.client.GetRaw().SScan(ctx, h3CellDriversKey(cell), cursor, "", 128).Result()
+			if err != nil {
+				return nil, err
+			}
+			cursor = next
+			if len(members) == 0 {
+				if cursor == 0 {
+					break
+				}
+				continue
+			}
+			args := make([]any, 0, 5+len(members))
+			args = append(args, cell, driverH3CellPrefix, "driver:", "driver:heartbeat:", int(i.options.DriverCellTTL.Seconds()))
+			for _, member := range members {
+				args = append(args, member)
+			}
+			ids, err := eligibleH3CellMembers.Run(ctx, i.client.GetRaw(), []string{h3CellDriversKey(cell)}, args...).StringSlice()
 			if err != nil && err != goredis.Nil {
-				continue
+				span.RecordError(err)
+				span.SetStatus(codes.Error, "lookup_failed")
+				return nil, err
 			}
+			for _, raw := range ids {
+				driverID, err := uuid.Parse(raw)
+				if err != nil && err != goredis.Nil {
+					continue
+				}
 
-			if _, exists := seen[driverID]; exists {
-				continue
+				if _, exists := seen[driverID]; exists {
+					continue
+				}
+
+				seen[driverID] = struct{}{}
+				result = append(result, driverID)
+
+				if limit > 0 && len(result) >= limit {
+					span.SetAttributes(
+						attribute.Int("h3.driver_count", len(result)),
+					)
+
+					return result, nil
+				}
 			}
-
-			seen[driverID] = struct{}{}
-			result = append(result, driverID)
-
-			if limit > 0 && len(result) >= limit {
-				span.SetAttributes(
-					attribute.Int("h3.driver_count", len(result)),
-				)
-
-				return result, nil
+			if cursor == 0 {
+				break
 			}
 		}
 	}

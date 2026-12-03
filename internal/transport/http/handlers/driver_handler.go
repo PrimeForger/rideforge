@@ -1,10 +1,14 @@
 package handlers
 
 import (
+	"errors"
 	"net/http"
+	"strings"
 
 	applicationdriver "github.com/ashadashraf/ride-hail-app/internal/application/driver"
+	applicationlocation "github.com/ashadashraf/ride-hail-app/internal/application/location"
 	"github.com/ashadashraf/ride-hail-app/internal/domain/driver"
+	"github.com/ashadashraf/ride-hail-app/internal/infrastructure/redis"
 	"github.com/google/uuid"
 )
 
@@ -12,17 +16,26 @@ type DriverHandler struct {
 	driverService   *applicationdriver.DriverService
 	responseService *applicationdriver.DriverResponseCommandService
 	deviceService   *applicationdriver.DriverDeviceService
+	registry        *redis.DriverSessionRegistry
+	instanceID      uuid.UUID
+	jwtSecret       string
 }
 
 func NewDriverHandler(
 	driverService *applicationdriver.DriverService,
 	responseService *applicationdriver.DriverResponseCommandService,
 	deviceService *applicationdriver.DriverDeviceService,
+	registry *redis.DriverSessionRegistry,
+	instanceID uuid.UUID,
+	jwtSecret string,
 ) *DriverHandler {
 	return &DriverHandler{
 		driverService:   driverService,
 		responseService: responseService,
 		deviceService:   deviceService,
+		registry:        registry,
+		instanceID:      instanceID,
+		jwtSecret:       jwtSecret,
 	}
 }
 
@@ -99,9 +112,15 @@ func (h *DriverHandler) UpdateLocation(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var req struct {
-		DriverID string  `json:"driver_id"`
-		Lat      float64 `json:"lat"`
-		Lng      float64 `json:"lng"`
+		DriverID   string  `json:"driver_id"`
+		Lat        float64 `json:"lat"`
+		Lng        float64 `json:"lng"`
+		Accuracy   float64 `json:"accuracy"`
+		Speed      float64 `json:"speed"`
+		Bearing    float64 `json:"bearing"`
+		Seq        int64   `json:"seq"`
+		SessionID  string  `json:"session_id"`
+		InstanceID string  `json:"instance_id"`
 	}
 
 	if err := decodeJSON(r, &req); err != nil {
@@ -109,8 +128,12 @@ func (h *DriverHandler) UpdateLocation(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	driverID, ok := parseUUID(w, req.DriverID, "driver_id")
+	driverID, ok := h.authenticatedLocationDriver(w, r)
 	if !ok {
+		return
+	}
+	if req.DriverID != "" && req.DriverID != driverID.String() {
+		writeError(w, http.StatusForbidden, "driver identity mismatch")
 		return
 	}
 
@@ -119,7 +142,27 @@ func (h *DriverHandler) UpdateLocation(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := h.driverService.UpdateLocation(r.Context(), driverID, req.Lat, req.Lng); err != nil {
+	instanceID, instanceErr := uuid.Parse(req.InstanceID)
+	sessionID, sessionErr := uuid.Parse(req.SessionID)
+	if instanceErr != nil || sessionErr != nil || instanceID == uuid.Nil || sessionID == uuid.Nil || req.Seq <= 0 {
+		writeError(w, http.StatusBadRequest, "valid session and sequence required")
+		return
+	}
+	if err := h.driverService.UpdateLocation(r.Context(), driverID, redis.DriverSession{InstanceID: instanceID, SessionID: sessionID}, req.Lat, req.Lng, req.Accuracy, req.Speed, req.Bearing, req.Seq); err != nil {
+		switch {
+		case errors.Is(err, applicationlocation.ErrDuplicateSequence):
+			writeJSON(w, http.StatusOK, map[string]string{"status": "duplicate"})
+			return
+		case errors.Is(err, applicationlocation.ErrStaleSequence), errors.Is(err, applicationlocation.ErrObsoleteSession), errors.Is(err, applicationlocation.ErrIneligibleDriver):
+			writeError(w, http.StatusConflict, err.Error())
+			return
+		case errors.Is(err, applicationlocation.ErrInvalidCoordinates), errors.Is(err, applicationlocation.ErrBadAccuracy), errors.Is(err, applicationlocation.ErrInvalidSequence), errors.Is(err, applicationlocation.ErrInvalidMotion):
+			writeError(w, http.StatusBadRequest, err.Error())
+			return
+		case errors.Is(err, redis.ErrLocationStorageUnavailable):
+			writeError(w, http.StatusServiceUnavailable, "location storage unavailable")
+			return
+		}
 		writeError(w, http.StatusInternalServerError, err.Error())
 		return
 	}
@@ -128,6 +171,37 @@ func (h *DriverHandler) UpdateLocation(w http.ResponseWriter, r *http.Request) {
 		"status":    "location_updated",
 		"driver_id": driverID.String(),
 	})
+}
+
+func (h *DriverHandler) authenticatedLocationDriver(w http.ResponseWriter, r *http.Request) (uuid.UUID, bool) {
+	const prefix = "Bearer "
+	authorization := r.Header.Get("Authorization")
+	if !strings.HasPrefix(authorization, prefix) {
+		writeError(w, http.StatusUnauthorized, "driver authentication required")
+		return uuid.Nil, false
+	}
+	id, err := verifyDriverToken(strings.TrimPrefix(authorization, prefix), h.jwtSecret)
+	if err != nil {
+		writeError(w, http.StatusUnauthorized, "invalid driver authentication")
+		return uuid.Nil, false
+	}
+	return id, true
+}
+
+func (h *DriverHandler) CreateLocationSession(w http.ResponseWriter, r *http.Request) {
+	if !requireMethod(w, r, http.MethodPost) {
+		return
+	}
+	driverID, ok := h.authenticatedLocationDriver(w, r)
+	if !ok {
+		return
+	}
+	session := redis.DriverSession{InstanceID: h.instanceID, SessionID: uuid.New()}
+	if err := h.registry.RegisterLocation(r.Context(), driverID, session); err != nil {
+		writeError(w, http.StatusServiceUnavailable, "location session unavailable")
+		return
+	}
+	writeJSON(w, http.StatusCreated, map[string]string{"instance_id": session.InstanceID.String(), "session_id": session.SessionID.String()})
 }
 
 func (h *DriverHandler) AcceptRide(w http.ResponseWriter, r *http.Request) {
@@ -146,7 +220,7 @@ func (h *DriverHandler) AcceptRide(w http.ResponseWriter, r *http.Request) {
 	}
 
 	writeJSON(w, http.StatusAccepted, map[string]string{
-		"status":    "accepted",
+		"status":    "acceptance_requested",
 		"ride_id":   rideID.String(),
 		"driver_id": driverID.String(),
 	})

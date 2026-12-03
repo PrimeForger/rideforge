@@ -2,9 +2,10 @@ package realtime
 
 import (
 	"context"
-	"log"
 	"sync"
 
+	"github.com/ashadashraf/ride-hail-app/internal/infrastructure/observability"
+	"github.com/ashadashraf/ride-hail-app/internal/ports"
 	"github.com/google/uuid"
 )
 
@@ -28,7 +29,7 @@ func (h *Hub) Register(driverID uuid.UUID, c *Client) {
 	}
 
 	h.clients[driverID] = c
-	log.Println("driver websocket connected:", driverID)
+	observability.RealtimeWebSocketConnections.Set(float64(len(h.clients)))
 }
 
 func (h *Hub) Unregister(driverID uuid.UUID, c *Client) {
@@ -37,18 +38,38 @@ func (h *Hub) Unregister(driverID uuid.UUID, c *Client) {
 
 	if current, ok := h.clients[driverID]; ok && current == c {
 		delete(h.clients, driverID)
-		log.Println("driver websocket disconnected:", driverID)
+		observability.RealtimeWebSocketConnections.Set(float64(len(h.clients)))
 	}
 }
 
-func (h *Hub) SendToDriver(ctx context.Context, driverID uuid.UUID, msg OutgoingMessage) bool {
+func (h *Hub) SendOffer(ctx context.Context, driverID, sessionID uuid.UUID, offer ports.EligibleOffer) bool {
 	h.mu.RLock()
 	client, ok := h.clients[driverID]
 	h.mu.RUnlock()
 
-	if !ok {
+	if !ok || client.session.SessionID != sessionID {
 		return false
 	}
 
-	return client.Send(ctx, msg)
+	return client.SendOffer(ctx, offer)
+}
+
+func (h *Hub) ConnectionCount() int {
+	h.mu.RLock()
+	defer h.mu.RUnlock()
+	return len(h.clients)
+}
+
+// CloseAll interrupts blocking socket reads during API shutdown. Each client's
+// normal read-pump cleanup removes only its own Redis session.
+func (h *Hub) CloseAll() {
+	h.mu.RLock()
+	clients := make([]*Client, 0, len(h.clients))
+	for _, client := range h.clients {
+		clients = append(clients, client)
+	}
+	h.mu.RUnlock()
+	for _, client := range clients {
+		client.Close()
+	}
 }

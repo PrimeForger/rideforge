@@ -34,22 +34,27 @@ func (b *SearchBudget) ConfigureLimits(
 ) {
 
 	if maxRing > 0 {
+		visited := b.MaxRing + 1 - b.RemainingRings
+		if visited < 0 {
+			visited = 0
+		}
 		b.MaxRing = maxRing
-		b.RemainingRings = maxRing + 1
+		b.RemainingRings = max(0, maxRing+1-visited)
 	}
 
 	if maxCells > 0 {
+		visited := b.MaxCells - b.RemainingCells
+		if visited < 0 {
+			visited = 0
+		}
 		b.MaxCells = maxCells
-		b.RemainingCells = maxCells
+		b.RemainingCells = max(0, maxCells-visited)
 	}
 
 	if maxCandidates > 0 && maxCandidates < b.CandidateLimit {
-
+		consumed := b.CandidateLimit - b.RemainingCandidates
 		b.CandidateLimit = maxCandidates
-
-		if b.RemainingCandidates > maxCandidates {
-			b.RemainingCandidates = maxCandidates
-		}
+		b.RemainingCandidates = max(0, maxCandidates-consumed)
 	}
 }
 

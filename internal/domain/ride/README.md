@@ -4,7 +4,7 @@
 Encapsulates the ride lifecycle state machine, offer tracking, pricing models, and ride entity invariants. Pickup coordinates are part of persisted ride state so demand recovery can derive the correct cell.
 
 ## Public Interface
-`Ride` entity, `Status` enum (`RideRequested`, `RideMatching`, `RideOffered`, `RideAccepted`, `RideDriverArrived`, `RideInProgress`, `RideCompleted`, `RideCancelled`, `RideExpired`), `OfferStatus`, `OfferDeliveryStatus`.
+`Ride` entity, `Status` enum (`RideRequested`, `RideMatching`, `RideOffered`, `RideAccepted`, `RideDriverArrived`, `RideInProgress`, `RideCompleted`, `RideCancelled`, `RideExpired`), and `OfferStatus`.
 
 ## Dependencies
 `github.com/google/uuid`, `time`. Pure domain.

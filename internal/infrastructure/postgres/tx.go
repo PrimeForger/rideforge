@@ -3,7 +3,11 @@ package postgres
 import (
 	"context"
 	"database/sql"
+
+	"github.com/ashadashraf/ride-hail-app/internal/ports"
 )
+
+var _ ports.TransactionManager = (*TxManager)(nil)
 
 type TxManager struct {
 	db *sql.DB

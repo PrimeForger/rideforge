@@ -2,7 +2,8 @@ package bootstrap
 
 import (
 	"context"
-	"fmt"
+	"database/sql"
+	"errors"
 	"strings"
 	"time"
 
@@ -24,10 +25,13 @@ import (
 	"github.com/ashadashraf/ride-hail-app/internal/infrastructure/realtime"
 	"github.com/ashadashraf/ride-hail-app/internal/infrastructure/redis"
 	"github.com/ashadashraf/ride-hail-app/internal/ports"
+	"github.com/google/uuid"
 	"go.uber.org/zap"
 )
 
 type Container struct {
+	DB          *sql.DB
+	RedisClient *redis.Client
 	EventRouter *application.EventRouter
 
 	RideService                  *application.RideService
@@ -47,15 +51,19 @@ type Container struct {
 	DriverLocker       ports.DriverLocker
 	TxManager          *postgres.TxManager
 
-	TimeoutScheduler   *redis.TimeoutScheduler
-	RideEventHandler   *matching.RideEventHandler
-	DriverOfferHandler *matching.DriverOfferHandler
+	OfferExpirationWorker *matching.OfferExpirationWorker
+	DriverOfferHandler    *matching.DriverOfferHandler
 
 	RideProducer  *kafka.Producer
 	MatchProducer *kafka.Producer
 	DLQProducer   *kafka.Producer
 
 	RealtimeHub                *realtime.Hub
+	OfferRouteSubscriber       *realtime.OfferRouteSubscriber
+	DriverSessionRegistry      *redis.DriverSessionRegistry
+	OfferDeliveryReader        ports.OfferDeliveryReader
+	OfferDeliveryTelemetry     ports.OfferDeliveryTelemetry
+	InstanceID                 uuid.UUID
 	HeartbeatRecoveryWorker    *realtime.HeartbeatRecoveryWorker
 	H3ReconciliationWorker     *applicationlocation.H3ReconciliationWorker
 	DemandReconciliationWorker *applicationdemand.DemandReconciliationWorker
@@ -77,6 +85,9 @@ type Container struct {
 
 func NewContainer() (*Container, error) {
 	cfg := config.Load()
+	if err := cfg.ValidateRuntime(); err != nil {
+		return nil, err
+	}
 
 	// -- Logger --
 	log, err := applogger.New()
@@ -85,19 +96,26 @@ func NewContainer() (*Container, error) {
 	}
 
 	// --- Database ---
-	if strings.TrimSpace(cfg.DatabaseURL) == "" {
-		return nil, fmt.Errorf("DATABASE_URL is required")
-	}
 	dbCtx, cancelDB := context.WithTimeout(context.Background(), cfg.DatabaseConnectTimeout)
 	defer cancelDB()
-	db, err := postgres.NewDB(dbCtx, cfg.DatabaseURL)
+	db, err := postgres.NewDB(dbCtx, cfg.DatabaseURL, postgres.PoolOptions{
+		MaxOpenConns:    cfg.DatabaseMaxOpenConns,
+		MaxIdleConns:    cfg.DatabaseMaxIdleConns,
+		ConnMaxLifetime: cfg.DatabaseConnMaxLifetime,
+		ConnMaxIdleTime: cfg.DatabaseConnMaxIdleTime,
+	})
 	if err != nil {
 		return nil, err
 	}
 
 	// -- Repos --
 	rideRepo := postgres.NewRideRepository(db)
+	geographyResolver := postgres.NewPostGISResolver(db)
+	serviceAreaPolicy := postgres.NewServiceAreaPolicyRepository(geographyResolver)
+	driverAuthorization := postgres.NewDriverAuthorizationRepository(db)
 	driverRepo := postgres.NewDriverRepository(db)
+	offerExpirationRepo := postgres.NewOfferExpirationRepository(db)
+	offerDeliveryRepo := postgres.NewOfferDeliveryRepository(db)
 	outboxRepo := postgres.NewOutboxRepository(db)
 	processedEventRepo := postgres.NewProcessedEventRepository(db)
 	driverPushTokenRepo := postgres.NewDriverPushTokenRepository(db)
@@ -112,26 +130,28 @@ func NewContainer() (*Container, error) {
 	surgePolicyRepo := postgres.NewSurgePolicyRepository(db)
 
 	// --- Redis ---
-	redisClient, err := redis.NewClient("localhost:6379")
+	redisClient, err := redis.NewClient(cfg.RedisAddr)
 	if err != nil {
+		_ = db.Close()
 		return nil, err
 	}
 
-	timeoutScheduler := redis.NewTimeoutScheduler(redisClient.GetRaw(), txManager, outboxRepo)
-	geoService := redis.NewGeoService(redisClient)
+	geoService := redis.NewGeoService(redisClient, time.Duration(cfg.H3.DriverCellTTLSeconds)*time.Second)
 	driverCache := redis.NewDriverCache(redisClient, redis.DriverCacheOptions{
-		LocationSeqTTLSeconds: cfg.Realtime.LocationSeqTTLSeconds,
-		HeartbeatTTL:          time.Duration(cfg.Realtime.HeartbeatTTLSeconds) * time.Second,
-		ConnectionTTL:         time.Duration(cfg.Realtime.ConnectionTTLSeconds) * time.Second,
-		DisconnectTTL:         time.Duration(cfg.Realtime.DisconnectTTLSeconds) * time.Second,
-		OfferDeliveryTTL:      time.Duration(cfg.Realtime.OfferDeliveryTTLSeconds) * time.Second,
+		HeartbeatTTL: time.Duration(cfg.Realtime.HeartbeatTTLSeconds) * time.Second,
+		SessionTTL:   time.Duration(cfg.Realtime.ConnectionTTLSeconds) * time.Second,
 	})
+	registry := redis.NewDriverSessionRegistry(redisClient, time.Duration(cfg.Realtime.ConnectionTTLSeconds)*time.Second)
+	telemetry := redis.NewOfferDeliveryTelemetry(redisClient, time.Duration(cfg.Realtime.OfferDeliveryTTLSeconds)*time.Second)
+	bus := realtime.NewOfferRouteBus(redisClient)
+	instanceID := uuid.New()
 	driverLocker := redis.NewRedisDriverLocker(
 		redisClient,
 		redis.DriverLockerOptions{
 			LockTTL: time.Duration(cfg.Locking.DriverLockTTLSeconds) * time.Second,
 		},
 	)
+	offerExpirationWorker := matching.NewOfferExpirationWorker(offerExpirationRepo, txManager, outboxRepo, driverLocker, cfg.OfferExpiration.PollInterval, cfg.OfferExpiration.BatchSize, log)
 	h3Index := redis.NewH3DriverIndex(
 		redisClient,
 		redis.H3DriverIndexOptions{
@@ -156,25 +176,29 @@ func NewContainer() (*Container, error) {
 	)
 
 	// -- Kafka Produers ---
-	rideProducer := kafka.NewProducer([]string{"localhost:9092"}, "ride.events")
-	matchProducer := kafka.NewProducer([]string{"localhost:9092"}, "match.events")
-	dlqProducer := kafka.NewProducer([]string{"localhost:9092"}, "ride.events.dlq")
+	brokers := strings.Split(cfg.KafkaBrokers, ",")
+	rideProducer := kafka.NewProducer(brokers, "ride.events")
+	matchProducer := kafka.NewProducer(brokers, "match.events")
+	dlqProducer := kafka.NewProducer(brokers, "ride.events.dlq")
 
 	// -- Real-Time Services ---
 	realtimeHub := realtime.NewHub()
-	pushNotifier := realtime.NewNoopPushNotifier(driverCache)
+	pushNotifier := realtime.NewUnavailablePushNotifier()
 
 	driverOfferGateway := realtime.NewDriverOfferGateway(
-		realtimeHub,
-		driverCache,
+		registry,
+		bus,
+		offerDeliveryRepo,
+		telemetry,
 		pushNotifier,
 	)
+	offerRouteSubscriber := realtime.NewOfferRouteSubscriber(instanceID, bus, registry, realtimeHub, offerDeliveryRepo, telemetry, pushNotifier)
 
 	// --- Application Utilities (Ranking Engine) ---
 	retryPolicy := matching.NewRetryPolicy(cfg.MatchingRetry)
 
 	// --- Application Services ---
-	rideService := application.NewRideService(rideRepo, txManager, outboxRepo)
+	rideService := application.NewRideService(rideRepo, txManager, outboxRepo, geographyResolver, serviceAreaPolicy)
 
 	// -----------------------------------------------------------------------------
 	// Candidate Discovery
@@ -197,6 +221,8 @@ func NewContainer() (*Container, error) {
 
 	ranker, err := builders.BuildRanker(cfg)
 	if err != nil {
+		_ = redisClient.GetRaw().Close()
+		_ = db.Close()
 		return nil, err
 	}
 
@@ -210,18 +236,20 @@ func NewContainer() (*Container, error) {
 		ranker,
 	)
 
-	matchingEngine := application.NewMatchingEngine(driverRepo, driverLocker, outboxRepo, candidateSearcher, candidatePipeline, cfg, retryPolicy, log)
+	matchingEngine := application.NewMatchingEngine(driverRepo, driverLocker, outboxRepo, geographyResolver, serviceAreaPolicy, driverAuthorization, candidateSearcher, candidatePipeline, cfg, retryPolicy, log)
 
-	driverLocationService := applicationlocation.NewDriverLocationService(geoService, driverCache, h3Service, h3Index, cfg)
+	driverLocationService := applicationlocation.NewDriverLocationService(driverCache, h3Service, cfg)
 	driverService := applicationdriver.NewDriverService(driverRepo, txManager, outboxRepo, driverLocationService)
-	driverResponseService := applicationdriver.NewDriverResponseService(rideRepo, driverRepo, driverLocker, outboxRepo, log)
+	driverResponseService := applicationdriver.NewDriverResponseService(rideRepo, driverRepo, driverLocker, outboxRepo, geographyResolver, serviceAreaPolicy, driverAuthorization, log)
 	driverResponseCommandService := applicationdriver.NewDriverResponseCommandService(txManager, outboxRepo)
 	driverDeviceService := applicationdriver.NewDriverDeviceService(txManager, driverPushTokenRepo, outboxRepo)
 	driverMetricsService := applicationdriver.NewDriverMetricsService(txManager, metricsRepo, driverCache)
-	h3RecoveryService := applicationlocation.NewH3RecoveryService(driverRepo, h3Service, h3Index, geoService, driverCache, log)
+	h3RecoveryService := applicationlocation.NewH3RecoveryService(driverRepo, h3Service, driverCache, log)
+	h3RecoveryService.SetBatchSize(cfg.H3.ReconciliationBatchSize)
 
-	demandService := applicationdemand.NewDemandService(demandStore, h3Service, log)
+	demandService := applicationdemand.NewDemandService(demandStore, h3Service, rideRepo, log)
 	demandRecoveryService := applicationdemand.NewDemandRecoveryService(rideRepo, h3Service, demandStore, log)
+	demandRecoveryService.SetBatchSize(cfg.Demand.ReconciliationBatchSize)
 
 	occupancyService := applicationoccupancy.NewOccupancyService(occupancyStore, h3Service, log)
 	localityService := applicationlocality.NewLocalityService(localityRepo, localityRepo)
@@ -239,8 +267,7 @@ func NewContainer() (*Container, error) {
 	surgeService := applicationsurge.NewSurgeService(h3Service, localityRepo, surgePolicyCache, occupancyService, surgeMetrics, log)
 
 	// -- Handlers --
-	rideEventHandler := matching.NewRideEventHandler(timeoutScheduler)
-	driverOfferHandler := matching.NewDriverOfferHandler(driverCache, timeoutScheduler, driverOfferGateway, cfg, log)
+	driverOfferHandler := matching.NewDriverOfferHandler(driverCache, driverOfferGateway, cfg, log)
 
 	heartbeatRecoveryWorker := realtime.NewHeartbeatRecoveryWorker(
 		driverCache, driverService, time.Duration(cfg.Realtime.HeartbeatRecoveryIntervalSeconds)*time.Second, log,
@@ -250,6 +277,7 @@ func NewContainer() (*Container, error) {
 		cfg.H3.ReconciliationEnabled,
 		time.Duration(cfg.H3.ReconciliationIntervalSeconds)*time.Second,
 		log,
+		time.Duration(cfg.H3.ReconciliationDeadlineSeconds)*time.Second,
 	)
 	demandReconciliationWorker := applicationdemand.NewDemandReconciliationWorker(
 		demandRecoveryService,
@@ -257,6 +285,7 @@ func NewContainer() (*Container, error) {
 		cfg.Demand.ReconciliationEnabled,
 		time.Duration(cfg.Demand.ReconciliationIntervalSeconds)*time.Second,
 		log,
+		time.Duration(cfg.Demand.ReconciliationDeadlineSeconds)*time.Second,
 	)
 
 	eventRouter := application.NewEventRouter(
@@ -264,19 +293,19 @@ func NewContainer() (*Container, error) {
 		processedEventRepo,
 		rideService,
 		matchingEngine,
-		rideEventHandler,
 		driverOfferHandler,
 		driverResponseService,
 		driverMetricsService,
-		geoService,
+		driverRepo,
 		driverCache,
-		h3Index,
 		demandService,
 		driverLocker,
 		log,
 	)
 
 	return &Container{
+		DB:                           db,
+		RedisClient:                  redisClient,
 		EventRouter:                  eventRouter,
 		RideService:                  rideService,
 		MatchingEngine:               matchingEngine,
@@ -293,13 +322,17 @@ func NewContainer() (*Container, error) {
 		ProcessedEventRepo:           processedEventRepo,
 		DriverLocker:                 driverLocker,
 		TxManager:                    txManager,
-		TimeoutScheduler:             timeoutScheduler,
-		RideEventHandler:             rideEventHandler,
+		OfferExpirationWorker:        offerExpirationWorker,
 		DriverOfferHandler:           driverOfferHandler,
 		RideProducer:                 rideProducer,
 		MatchProducer:                matchProducer,
 		DLQProducer:                  dlqProducer,
 		RealtimeHub:                  realtimeHub,
+		OfferRouteSubscriber:         offerRouteSubscriber,
+		DriverSessionRegistry:        registry,
+		OfferDeliveryReader:          offerDeliveryRepo,
+		OfferDeliveryTelemetry:       telemetry,
+		InstanceID:                   instanceID,
 		HeartbeatRecoveryWorker:      heartbeatRecoveryWorker,
 		H3ReconciliationWorker:       h3ReconciliationWorker,
 		DemandReconciliationWorker:   demandReconciliationWorker,
@@ -317,4 +350,11 @@ func NewContainer() (*Container, error) {
 		Config:                       cfg,
 		Logger:                       log,
 	}, nil
+}
+
+func (c *Container) Close() error {
+	return errors.Join(
+		c.RideProducer.Close(), c.MatchProducer.Close(), c.DLQProducer.Close(),
+		c.RedisClient.GetRaw().Close(), c.DB.Close(),
+	)
 }

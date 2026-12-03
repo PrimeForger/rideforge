@@ -18,6 +18,7 @@ type AdministrativeRegion struct {
 	Code      string
 	Name      string
 	CreatedAt time.Time
+	Boundary  interface{}
 }
 
 type Country struct {
@@ -40,6 +41,7 @@ type Driver struct {
 	LastAssignedAt   sql.NullTime
 	Lat              sql.NullFloat64
 	Lng              sql.NullFloat64
+	StatusRevision   int64
 }
 
 type DriverMetric struct {
@@ -78,6 +80,12 @@ type DriverPushToken struct {
 	UpdatedAt time.Time
 }
 
+type DriverRegionAuthorization struct {
+	DriverID               uuid.UUID
+	AdministrativeRegionID uuid.UUID
+	Active                 bool
+}
+
 type Locality struct {
 	ID                     uuid.UUID
 	AdministrativeRegionID uuid.UUID
@@ -97,13 +105,18 @@ type LocalityH3Cell struct {
 }
 
 type OutboxEvent struct {
-	ID          uuid.UUID
-	AggregateID uuid.UUID
-	EventType   string
-	Payload     json.RawMessage
-	CreatedAt   time.Time
-	Published   sql.NullBool
-	ProcessedAt sql.NullTime
+	ID               uuid.UUID
+	AggregateID      uuid.UUID
+	EventType        string
+	Payload          json.RawMessage
+	CreatedAt        time.Time
+	Published        bool
+	ProcessedAt      sql.NullTime
+	PublicationOrder sql.NullInt64
+	ClaimToken       uuid.NullUUID
+	ClaimedUntil     sql.NullTime
+	AttemptCount     int32
+	NextAttemptAt    time.Time
 }
 
 type ProcessedEvent struct {
@@ -113,15 +126,22 @@ type ProcessedEvent struct {
 }
 
 type Ride struct {
-	ID              uuid.UUID
-	RiderID         uuid.UUID
-	DriverID        uuid.NullUUID
-	Status          string
-	Version         int32
-	CreatedAt       time.Time
-	UpdatedAt       time.Time
-	PickupLatitude  float64
-	PickupLongitude float64
+	ID                                uuid.UUID
+	RiderID                           uuid.UUID
+	DriverID                          uuid.NullUUID
+	Status                            string
+	Version                           int32
+	CreatedAt                         time.Time
+	UpdatedAt                         time.Time
+	PickupLatitude                    float64
+	PickupLongitude                   float64
+	DispatchAttempt                   int32
+	DestinationLatitude               sql.NullFloat64
+	DestinationLongitude              sql.NullFloat64
+	PickupAdministrativeRegionID      uuid.NullUUID
+	DestinationAdministrativeRegionID uuid.NullUUID
+	PickupServiceAreaID               uuid.NullUUID
+	DestinationServiceAreaID          uuid.NullUUID
 }
 
 type RideDriverOffer struct {
@@ -130,6 +150,24 @@ type RideDriverOffer struct {
 	Status    string
 	Attempt   int32
 	CreatedAt sql.NullTime
+	ExpiresAt time.Time
+}
+
+type ServiceArea struct {
+	ID        uuid.UUID
+	Name      string
+	Boundary  interface{}
+	Status    string
+	CreatedAt time.Time
+	UpdatedAt time.Time
+}
+
+type ServiceAreaRoute struct {
+	ID                  uuid.UUID
+	OriginAreaID        uuid.UUID
+	DestinationAreaID   uuid.NullUUID
+	DestinationRegionID uuid.NullUUID
+	Active              bool
 }
 
 type SurgePolicy struct {

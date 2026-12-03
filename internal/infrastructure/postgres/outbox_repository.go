@@ -3,8 +3,12 @@ package postgres
 import (
 	"context"
 	"database/sql"
+	"errors"
+	"fmt"
+	"time"
 
 	"github.com/ashadashraf/ride-hail-app/internal/domain/outbox"
+	"github.com/ashadashraf/ride-hail-app/internal/ports"
 	"github.com/google/uuid"
 )
 
@@ -17,57 +21,70 @@ func NewOutboxRepository(db *sql.DB) *OutboxRepository {
 }
 
 func (o *OutboxRepository) Insert(ctx context.Context, tx *sql.Tx, e *outbox.Event) error {
-	query := outboxInsert
-
-	_, err := tx.ExecContext(ctx, query,
-		e.ID,
-		e.AggregateID,
-		e.EventType,
-		e.Payload,
-		e.CreatedAt,
-		e.Published,
-		e.ProcessedAt,
-	)
-
-	return err
+	if e == nil || e.AggregateID == uuid.Nil {
+		return errors.New("outbox event requires an aggregate ID")
+	}
+	// Serialize insert and commit order for one aggregate before PostgreSQL
+	// allocates publication_order. Hash collisions only reduce concurrency.
+	if _, err := tx.ExecContext(ctx, outboxLockAggregate, e.AggregateID); err != nil {
+		return fmt.Errorf("lock outbox aggregate: %w", err)
+	}
+	if _, err := tx.ExecContext(ctx, outboxInsert,
+		e.ID, e.AggregateID, e.EventType, e.Payload, e.CreatedAt, e.Published, e.ProcessedAt,
+	); err != nil {
+		return fmt.Errorf("insert outbox event: %w", err)
+	}
+	return nil
 }
 
-func (o *OutboxRepository) GetUnpublishedTx(ctx context.Context, tx *sql.Tx) ([]*outbox.Event, error) {
-	query := outboxGetUnpublishedTx
-
-	rows, err := tx.QueryContext(ctx, query)
+func (o *OutboxRepository) ClaimNext(ctx context.Context) (*ports.OutboxClaim, error) {
+	token := uuid.New()
+	claim := &ports.OutboxClaim{Event: &outbox.Event{Published: false}}
+	err := o.db.QueryRowContext(ctx, outboxClaimNext, token).Scan(
+		&claim.Event.ID, &claim.Event.AggregateID, &claim.Event.EventType,
+		&claim.Event.Payload, &claim.Event.CreatedAt, &claim.PublicationOrder,
+		&claim.Token, &claim.ClaimedUntil, &claim.Attempts, &claim.Recovered,
+	)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, nil
+	}
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("claim next outbox event: %w", err)
 	}
-	defer rows.Close()
-
-	var events []*outbox.Event
-
-	for rows.Next() {
-		var e outbox.Event
-
-		if err := rows.Scan(
-			&e.ID,
-			&e.AggregateID,
-			&e.EventType,
-			&e.Payload,
-			&e.CreatedAt,
-			&e.Published,
-			&e.ProcessedAt,
-		); err != nil {
-			return nil, err
-		}
-
-		events = append(events, &e)
-	}
-
-	return events, nil
+	return claim, nil
 }
 
-func (o *OutboxRepository) MarkPublishedTx(ctx context.Context, tx *sql.Tx, id uuid.UUID) error {
-	_, err := tx.ExecContext(ctx,
-		outboxMarkPublishedTx,
-		id,
-	)
-	return err
+func (o *OutboxRepository) MarkPublished(ctx context.Context, id, token uuid.UUID) (bool, error) {
+	result, err := o.db.ExecContext(ctx, outboxMarkPublished, id, token)
+	if err != nil {
+		return false, fmt.Errorf("finalize outbox event: %w", err)
+	}
+	count, err := result.RowsAffected()
+	if err != nil {
+		return false, fmt.Errorf("count finalized outbox rows: %w", err)
+	}
+	return count == 1, nil
+}
+
+func (o *OutboxRepository) ReleaseFailed(ctx context.Context, id, token uuid.UUID, backoff time.Duration) (bool, error) {
+	if backoff < 0 || backoff > time.Minute {
+		return false, errors.New("outbox retry backoff must be between zero and one minute")
+	}
+	result, err := o.db.ExecContext(ctx, outboxReleaseFailed, id, token, backoff.Milliseconds())
+	if err != nil {
+		return false, fmt.Errorf("release failed outbox claim: %w", err)
+	}
+	count, err := result.RowsAffected()
+	if err != nil {
+		return false, fmt.Errorf("count released outbox rows: %w", err)
+	}
+	return count == 1, nil
+}
+
+func (o *OutboxRepository) Backlog(ctx context.Context) (ports.OutboxBacklog, error) {
+	var stats ports.OutboxBacklog
+	if err := o.db.QueryRowContext(ctx, outboxBacklogStats).Scan(&stats.Pending, &stats.OldestAgeSeconds); err != nil {
+		return stats, fmt.Errorf("read outbox backlog: %w", err)
+	}
+	return stats, nil
 }
