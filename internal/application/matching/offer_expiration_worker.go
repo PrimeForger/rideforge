@@ -67,6 +67,9 @@ func (w *OfferExpirationWorker) Start(ctx context.Context) {
 }
 
 func (w *OfferExpirationWorker) RunOnce(ctx context.Context) error {
+	if err := w.expireMatchingDeadlines(ctx); err != nil {
+		return err
+	}
 	scanCtx, cancelScan := context.WithTimeout(ctx, 5*time.Second)
 	defer cancelScan()
 	backlog, err := w.repo.CountDue(scanCtx)
@@ -90,11 +93,11 @@ func (w *OfferExpirationWorker) RunOnce(ctx context.Context) error {
 				return err
 			}
 			processed := events.DriverTimeoutProcessedEvent{RideID: offer.RideID, DriverID: offer.DriverID, TimeoutReason: "DEADLINE_EXPIRED"}
-			if err := w.insertEvent(processCtx, tx, offer.RideID, processed); err != nil {
+			if err := w.insertEvent(processCtx, tx, offer.RideID, processed, 0); err != nil {
 				return err
 			}
 			if result.EmitRetry {
-				return w.insertEvent(processCtx, tx, offer.RideID, events.MatchingRetryEvent{RideID: offer.RideID, MatchingGeneration: result.Generation})
+				return w.insertEvent(processCtx, tx, offer.RideID, events.MatchingRetryEvent{RideID: offer.RideID, MatchingGeneration: result.Generation}, result.RetryDelay)
 			}
 			return nil
 		})
@@ -115,20 +118,46 @@ func (w *OfferExpirationWorker) RunOnce(ctx context.Context) error {
 		observability.OfferExpirationDelaySeconds.Observe(delay.Seconds())
 		// Redis is a disposable reservation/delivery projection. Failure here cannot
 		// roll back the durable transition or its outbox events.
-		if _, err := w.locker.Release(ctx, offer.DriverID, offer.RideID); err != nil {
+		if _, err := w.locker.Release(ctx, offer.DriverID, result.ReservationOwner); err != nil {
 			w.logger.Warn("release expired offer reservation failed", zap.Error(err))
 		}
 	}
 	return nil
 }
 
-func (w *OfferExpirationWorker) insertEvent(ctx context.Context, tx *sql.Tx, rideID uuid.UUID, event events.Event) error {
+func (w *OfferExpirationWorker) expireMatchingDeadlines(ctx context.Context) error {
+	scanCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+	ids, err := w.repo.FindMatchingDeadlines(scanCtx, w.batchSize)
+	if err != nil {
+		return err
+	}
+	for _, id := range ids {
+		processCtx, done := context.WithTimeout(ctx, 5*time.Second)
+		err := w.tx.WithinTx(processCtx, func(tx *sql.Tx) error {
+			changed, err := w.repo.ExpireMatchingDeadlineTx(processCtx, tx, id)
+			if err != nil || !changed {
+				return err
+			}
+			return w.insertEvent(processCtx, tx, id, events.RideMatchingFailedEvent{RideID: id, Reason: "matching_deadline"}, 0)
+		})
+		done()
+		if err != nil {
+			return fmt.Errorf("expire matching deadline: %w", err)
+		}
+	}
+	return nil
+}
+
+func (w *OfferExpirationWorker) insertEvent(ctx context.Context, tx *sql.Tx, rideID uuid.UUID, event events.Event, delay time.Duration) error {
 	envelope := appevents.Envelope{ID: uuid.NewString(), Type: event.Name(), Aggregate: rideID.String(), Data: event, Occurred: time.Now()}
 	payload, err := json.Marshal(envelope)
 	if err != nil {
 		return fmt.Errorf("marshal %s: %w", event.Name(), err)
 	}
-	if err := w.outbox.Insert(ctx, tx, outbox.NewEvent(rideID, envelope.Type, payload)); err != nil {
+	eventRow := outbox.NewEvent(rideID, envelope.Type, payload)
+	eventRow.Delay = delay
+	if err := w.outbox.Insert(ctx, tx, eventRow); err != nil {
 		return fmt.Errorf("insert %s outbox: %w", event.Name(), err)
 	}
 	return nil

@@ -1,0 +1,18 @@
+﻿{
+    "mode":  "moderate",
+    "seed":  4401,
+    "guard":  null,
+    "drivers":  100,
+    "rides":  100,
+    "sampler_completion":  {
+                               "status":  "completed",
+                               "samples":  124,
+                               "ended_utc":  "2026-12-07T17:05:38.423709+00:00"
+                           },
+    "fresh_volumes":  true,
+    "warmup":  "10s",
+    "resources":  ".tmp\\readiness-memory-recheck-3\\stage_8_5b_3_readiness_moderate_resources.jsonl",
+    "result":  ".tmp\\readiness-memory-recheck-3\\stage_8_5b_3_readiness_moderate_raw.json",
+    "exit_code":  0,
+    "duration":  "600s"
+}

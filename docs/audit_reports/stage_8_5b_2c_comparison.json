@@ -1,0 +1,892 @@
+[
+  {
+    "file": "stage_8_5b_2c_after_dense_clean_raw.json",
+    "scenario": "dense",
+    "rides": 5,
+    "offers": 5,
+    "assignments": 5,
+    "gps": [
+      562,
+      563
+    ],
+    "offer_ms": {
+      "p50": 247.589,
+      "p95": 281.871
+    },
+    "assignment_p95_ms": 392.01,
+    "unauthorized_offers": 0,
+    "discovery": {
+      "n": 5,
+      "p50_upper_ms": 5.0,
+      "p95_upper_ms": 10.0
+    },
+    "matching": {
+      "n": 5,
+      "p50_upper_ms": 25.0,
+      "p95_upper_ms": 50.0
+    },
+    "event_tx": {
+      "n": 15,
+      "p50_upper_ms": 16.0,
+      "p95_upper_ms": 64.0
+    },
+    "pool_waits": 0,
+    "counter_resets": [],
+    "work_deltas": {
+      "discovery_outcomes_total{backend=\"h3_geo\",reason=\"geo_prefix_exhausted\"}": 5,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"authorization_batches\"}": 5,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"cells\"}": 70,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"density_batches\"}": 10,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"density_cells\"}": 35,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"duplicates\"}": 121,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"eligible\"}": 121,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"geo_rounds\"}": 5,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"inspected\"}": 121,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"redis_calls\"}": 45,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"transferred\"}": 242,
+      "dispatch_reservation_duration_seconds_count{result=\"success\"}": 15
+    },
+    "matching_transaction_handler": {
+      "n": 5,
+      "p50_upper_ms": 16.0,
+      "p95_upper_ms": 64.0
+    },
+    "measurement_note": "Isolated repeat with one unattributed unsuccessful GPS request; retained, not pooled with the all-success repeat."
+  },
+  {
+    "file": "stage_8_5b_2c_after_dense_final_raw.json",
+    "scenario": "dense",
+    "rides": 5,
+    "offers": 5,
+    "assignments": 5,
+    "gps": [
+      563,
+      563
+    ],
+    "offer_ms": {
+      "p50": 255.734,
+      "p95": 399.701
+    },
+    "assignment_p95_ms": 660.061,
+    "unauthorized_offers": 0,
+    "discovery": {
+      "n": 5,
+      "p50_upper_ms": 5.0,
+      "p95_upper_ms": 10.0
+    },
+    "matching": {
+      "n": 5,
+      "p50_upper_ms": 25.0,
+      "p95_upper_ms": 100.0
+    },
+    "event_tx": {
+      "n": 15,
+      "p50_upper_ms": 32.0,
+      "p95_upper_ms": 128.0
+    },
+    "pool_waits": 0,
+    "counter_resets": [],
+    "work_deltas": {
+      "discovery_outcomes_total{backend=\"h3_geo\",reason=\"geo_prefix_exhausted\"}": 5,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"authorization_batches\"}": 5,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"cells\"}": 70,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"density_batches\"}": 10,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"density_cells\"}": 35,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"duplicates\"}": 121,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"eligible\"}": 121,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"geo_rounds\"}": 5,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"inspected\"}": 121,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"redis_calls\"}": 45,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"transferred\"}": 242,
+      "dispatch_reservation_duration_seconds_count{result=\"success\"}": 15
+    },
+    "matching_transaction_handler": {
+      "n": 5,
+      "p50_upper_ms": 32.0,
+      "p95_upper_ms": 128.0
+    },
+    "measurement_note": "Diagnostic: concurrent test/build activity; not the clean latency comparator."
+  },
+  {
+    "file": "stage_8_5b_2c_after_dense_raw.json",
+    "scenario": "dense",
+    "rides": 5,
+    "offers": 5,
+    "assignments": 5,
+    "gps": [
+      566,
+      566
+    ],
+    "offer_ms": {
+      "p50": 303.436,
+      "p95": 324.728
+    },
+    "assignment_p95_ms": 448.795,
+    "unauthorized_offers": 0,
+    "discovery": {
+      "n": 5,
+      "p50_upper_ms": 5.0,
+      "p95_upper_ms": 10.0
+    },
+    "matching": {
+      "n": 5,
+      "p50_upper_ms": 25.0,
+      "p95_upper_ms": 50.0
+    },
+    "event_tx": {
+      "n": 15,
+      "p50_upper_ms": 32.0,
+      "p95_upper_ms": 128.0
+    },
+    "pool_waits": 0,
+    "counter_resets": [],
+    "work_deltas": {
+      "discovery_outcomes_total{backend=\"h3_geo\",reason=\"geo_prefix_exhausted\"}": 5,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"authorization_batches\"}": 5,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"cells\"}": 35,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"duplicates\"}": 121,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"eligible\"}": 121,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"geo_rounds\"}": 5,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"inspected\"}": 121,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"redis_calls\"}": 45,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"transferred\"}": 242,
+      "dispatch_reservation_duration_seconds_count{result=\"success\"}": 15
+    },
+    "matching_transaction_handler": {
+      "n": 5,
+      "p50_upper_ms": 32.0,
+      "p95_upper_ms": 128.0
+    }
+  },
+  {
+    "file": "stage_8_5b_2c_after_dense_repeat_raw.json",
+    "scenario": "dense",
+    "rides": 5,
+    "offers": 5,
+    "assignments": 5,
+    "gps": [
+      563,
+      563
+    ],
+    "offer_ms": {
+      "p50": 257.897,
+      "p95": 288.191
+    },
+    "assignment_p95_ms": 397.689,
+    "unauthorized_offers": 0,
+    "discovery": {
+      "n": 5,
+      "p50_upper_ms": 5.0,
+      "p95_upper_ms": 5.0
+    },
+    "matching": {
+      "n": 5,
+      "p50_upper_ms": 25.0,
+      "p95_upper_ms": 50.0
+    },
+    "event_tx": {
+      "n": 15,
+      "p50_upper_ms": 32.0,
+      "p95_upper_ms": 64.0
+    },
+    "pool_waits": 0,
+    "counter_resets": [],
+    "work_deltas": {
+      "discovery_outcomes_total{backend=\"h3_geo\",reason=\"geo_prefix_exhausted\"}": 5,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"authorization_batches\"}": 5,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"cells\"}": 70,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"density_batches\"}": 10,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"density_cells\"}": 35,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"duplicates\"}": 121,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"eligible\"}": 121,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"geo_rounds\"}": 5,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"inspected\"}": 121,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"redis_calls\"}": 45,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"transferred\"}": 242,
+      "dispatch_reservation_duration_seconds_count{result=\"success\"}": 15
+    },
+    "matching_transaction_handler": {
+      "n": 5,
+      "p50_upper_ms": 32.0,
+      "p95_upper_ms": 64.0
+    }
+  },
+  {
+    "file": "stage_8_5b_2c_after_mixed_final_raw.json",
+    "scenario": "mixed_far",
+    "rides": 2,
+    "offers": 2,
+    "assignments": 2,
+    "gps": [
+      20,
+      20
+    ],
+    "offer_ms": {
+      "p50": 212.046,
+      "p95": 229.103
+    },
+    "assignment_p95_ms": 348.5,
+    "unauthorized_offers": 0,
+    "discovery": {
+      "n": 2,
+      "p50_upper_ms": 5.0,
+      "p95_upper_ms": 5.0
+    },
+    "matching": {
+      "n": 2,
+      "p50_upper_ms": 25.0,
+      "p95_upper_ms": 25.0
+    },
+    "event_tx": {
+      "n": 6,
+      "p50_upper_ms": 16.0,
+      "p95_upper_ms": 64.0
+    },
+    "pool_waits": 0,
+    "counter_resets": [],
+    "work_deltas": {
+      "discovery_outcomes_total{backend=\"h3_geo\",reason=\"geo_prefix_exhausted\"}": 2,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"authorization_batches\"}": 4,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"cells\"}": 28,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"density_batches\"}": 4,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"density_cells\"}": 14,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"duplicates\"}": 8,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"eligible\"}": 8,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"geo_rounds\"}": 2,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"inspected\"}": 12,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"redis_calls\"}": 20,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"transferred\"}": 20,
+      "dispatch_reservation_duration_seconds_count{result=\"success\"}": 6
+    },
+    "matching_transaction_handler": {
+      "n": 2,
+      "p50_upper_ms": 32.0,
+      "p95_upper_ms": 64.0
+    }
+  },
+  {
+    "file": "stage_8_5b_2c_after_mixed_raw.json",
+    "scenario": "mixed_far",
+    "rides": 2,
+    "offers": 2,
+    "assignments": 2,
+    "gps": [
+      20,
+      20
+    ],
+    "offer_ms": {
+      "p50": 260.01,
+      "p95": 262.541
+    },
+    "assignment_p95_ms": 374.822,
+    "unauthorized_offers": 0,
+    "discovery": {
+      "n": 2,
+      "p50_upper_ms": 5.0,
+      "p95_upper_ms": 5.0
+    },
+    "matching": {
+      "n": 2,
+      "p50_upper_ms": 25.0,
+      "p95_upper_ms": 50.0
+    },
+    "event_tx": {
+      "n": 6,
+      "p50_upper_ms": 16.0,
+      "p95_upper_ms": 64.0
+    },
+    "pool_waits": 0,
+    "counter_resets": [],
+    "work_deltas": {
+      "discovery_outcomes_total{backend=\"h3_geo\",reason=\"geo_prefix_exhausted\"}": 2,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"authorization_batches\"}": 4,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"cells\"}": 14,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"duplicates\"}": 4,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"eligible\"}": 8,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"geo_rounds\"}": 2,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"inspected\"}": 12,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"redis_calls\"}": 20,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"transferred\"}": 16,
+      "dispatch_reservation_duration_seconds_count{result=\"success\"}": 6
+    },
+    "matching_transaction_handler": {
+      "n": 2,
+      "p50_upper_ms": 32.0,
+      "p95_upper_ms": 64.0
+    }
+  },
+  {
+    "file": "stage_8_5b_2c_after_no_supply_final_raw.json",
+    "scenario": "no_supply",
+    "rides": 1,
+    "offers": 0,
+    "assignments": 0,
+    "gps": [
+      144,
+      144
+    ],
+    "offer_ms": {
+      "p50": null,
+      "p95": null
+    },
+    "assignment_p95_ms": null,
+    "unauthorized_offers": 0,
+    "discovery": {
+      "n": 5,
+      "p50_upper_ms": 5.0,
+      "p95_upper_ms": 5.0
+    },
+    "matching": {
+      "n": 5,
+      "p50_upper_ms": 10.0,
+      "p95_upper_ms": 25.0
+    },
+    "event_tx": {
+      "n": 6,
+      "p50_upper_ms": 16.0,
+      "p95_upper_ms": 16.0
+    },
+    "pool_waits": 0,
+    "counter_resets": [],
+    "work_deltas": {
+      "discovery_outcomes_total{backend=\"h3_geo\",reason=\"geo_prefix_exhausted\"}": 5,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"authorization_batches\"}": 5,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"cells\"}": 70,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"density_batches\"}": 10,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"density_cells\"}": 35,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"duplicates\"}": 60,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"eligible\"}": 0,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"geo_rounds\"}": 5,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"inspected\"}": 60,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"redis_calls\"}": 45,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"transferred\"}": 120,
+      "dispatch_reservation_duration_seconds_count{result=\"success\"}": 0
+    },
+    "matching_transaction_handler": {
+      "n": 1,
+      "p50_upper_ms": 16.0,
+      "p95_upper_ms": 16.0
+    }
+  },
+  {
+    "file": "stage_8_5b_2c_after_no_supply_raw.json",
+    "scenario": "no_supply",
+    "rides": 1,
+    "offers": 0,
+    "assignments": 0,
+    "gps": [
+      144,
+      144
+    ],
+    "offer_ms": {
+      "p50": null,
+      "p95": null
+    },
+    "assignment_p95_ms": null,
+    "unauthorized_offers": 0,
+    "discovery": {
+      "n": 5,
+      "p50_upper_ms": 5.0,
+      "p95_upper_ms": 5.0
+    },
+    "matching": {
+      "n": 5,
+      "p50_upper_ms": 25.0,
+      "p95_upper_ms": 25.0
+    },
+    "event_tx": {
+      "n": 6,
+      "p50_upper_ms": 16.0,
+      "p95_upper_ms": 32.0
+    },
+    "pool_waits": 0,
+    "counter_resets": [],
+    "work_deltas": {
+      "discovery_outcomes_total{backend=\"h3_geo\",reason=\"geo_prefix_exhausted\"}": 5,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"authorization_batches\"}": 5,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"cells\"}": 35,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"duplicates\"}": 60,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"eligible\"}": 0,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"geo_rounds\"}": 5,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"inspected\"}": 60,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"redis_calls\"}": 45,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"transferred\"}": 120,
+      "dispatch_reservation_duration_seconds_count{result=\"success\"}": 0
+    },
+    "matching_transaction_handler": {
+      "n": 1,
+      "p50_upper_ms": 32.0,
+      "p95_upper_ms": 32.0
+    }
+  },
+  {
+    "file": "stage_8_5b_2c_after_overlap_final_raw.json",
+    "scenario": "dense",
+    "rides": 2,
+    "offers": 2,
+    "assignments": 2,
+    "gps": [
+      20,
+      20
+    ],
+    "offer_ms": {
+      "p50": 171.678,
+      "p95": 174.968
+    },
+    "assignment_p95_ms": 313.115,
+    "unauthorized_offers": 0,
+    "discovery": {
+      "n": 2,
+      "p50_upper_ms": 5.0,
+      "p95_upper_ms": 5.0
+    },
+    "matching": {
+      "n": 2,
+      "p50_upper_ms": 25.0,
+      "p95_upper_ms": 25.0
+    },
+    "event_tx": {
+      "n": 6,
+      "p50_upper_ms": 16.0,
+      "p95_upper_ms": 32.0
+    },
+    "pool_waits": 0,
+    "counter_resets": [],
+    "work_deltas": {
+      "discovery_outcomes_total{backend=\"h3_geo\",reason=\"geo_prefix_exhausted\"}": 2,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"authorization_batches\"}": 2,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"cells\"}": 28,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"density_batches\"}": 4,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"density_cells\"}": 14,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"duplicates\"}": 24,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"eligible\"}": 24,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"geo_rounds\"}": 2,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"inspected\"}": 24,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"redis_calls\"}": 18,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"transferred\"}": 48,
+      "dispatch_reservation_duration_seconds_count{result=\"success\"}": 6,
+      "dispatch_reservation_duration_seconds_count{result=\"skipped\"}": 3
+    },
+    "matching_transaction_handler": {
+      "n": 2,
+      "p50_upper_ms": 32.0,
+      "p95_upper_ms": 32.0
+    }
+  },
+  {
+    "file": "stage_8_5b_2c_after_overlap_raw.json",
+    "scenario": "dense",
+    "rides": 2,
+    "offers": 2,
+    "assignments": 2,
+    "gps": [
+      20,
+      20
+    ],
+    "offer_ms": {
+      "p50": 299.32,
+      "p95": 303.135
+    },
+    "assignment_p95_ms": 412.011,
+    "unauthorized_offers": 0,
+    "discovery": {
+      "n": 2,
+      "p50_upper_ms": 5.0,
+      "p95_upper_ms": 5.0
+    },
+    "matching": {
+      "n": 2,
+      "p50_upper_ms": 25.0,
+      "p95_upper_ms": 25.0
+    },
+    "event_tx": {
+      "n": 6,
+      "p50_upper_ms": 16.0,
+      "p95_upper_ms": 32.0
+    },
+    "pool_waits": 0,
+    "counter_resets": [],
+    "work_deltas": {
+      "discovery_outcomes_total{backend=\"h3_geo\",reason=\"geo_prefix_exhausted\"}": 2,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"authorization_batches\"}": 2,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"cells\"}": 14,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"duplicates\"}": 24,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"eligible\"}": 24,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"geo_rounds\"}": 2,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"inspected\"}": 24,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"redis_calls\"}": 18,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"transferred\"}": 48,
+      "dispatch_reservation_duration_seconds_count{result=\"success\"}": 6,
+      "dispatch_reservation_duration_seconds_count{result=\"skipped\"}": 3
+    },
+    "matching_transaction_handler": {
+      "n": 2,
+      "p50_upper_ms": 16.0,
+      "p95_upper_ms": 32.0
+    }
+  },
+  {
+    "file": "stage_8_5b_2c_after_rank51_final_raw.json",
+    "scenario": "rank51",
+    "rides": 1,
+    "offers": 1,
+    "assignments": 1,
+    "gps": [
+      100,
+      100
+    ],
+    "offer_ms": {
+      "p50": 310.931,
+      "p95": 310.931
+    },
+    "assignment_p95_ms": 520.885,
+    "unauthorized_offers": 0,
+    "discovery": {
+      "n": 1,
+      "p50_upper_ms": 5.0,
+      "p95_upper_ms": 5.0
+    },
+    "matching": {
+      "n": 1,
+      "p50_upper_ms": 25.0,
+      "p95_upper_ms": 25.0
+    },
+    "event_tx": {
+      "n": 3,
+      "p50_upper_ms": 32.0,
+      "p95_upper_ms": 32.0
+    },
+    "pool_waits": 0,
+    "counter_resets": [],
+    "work_deltas": {
+      "discovery_outcomes_total{backend=\"geo\",reason=\"geo_prefix_exhausted\"}": 1,
+      "discovery_work_total{backend=\"geo\",kind=\"authorization_batches\"}": 2,
+      "discovery_work_total{backend=\"geo\",kind=\"cells\"}": 0,
+      "discovery_work_total{backend=\"geo\",kind=\"density_batches\"}": 0,
+      "discovery_work_total{backend=\"geo\",kind=\"density_cells\"}": 0,
+      "discovery_work_total{backend=\"geo\",kind=\"duplicates\"}": 50,
+      "discovery_work_total{backend=\"geo\",kind=\"eligible\"}": 1,
+      "discovery_work_total{backend=\"geo\",kind=\"geo_rounds\"}": 2,
+      "discovery_work_total{backend=\"geo\",kind=\"inspected\"}": 51,
+      "discovery_work_total{backend=\"geo\",kind=\"redis_calls\"}": 4,
+      "discovery_work_total{backend=\"geo\",kind=\"transferred\"}": 101,
+      "dispatch_reservation_duration_seconds_count{result=\"success\"}": 1
+    },
+    "matching_transaction_handler": {
+      "n": 1,
+      "p50_upper_ms": 32.0,
+      "p95_upper_ms": 32.0
+    }
+  },
+  {
+    "file": "stage_8_5b_2c_after_rank51_raw.json",
+    "scenario": "rank51",
+    "rides": 1,
+    "offers": 1,
+    "assignments": 1,
+    "gps": [
+      100,
+      100
+    ],
+    "offer_ms": {
+      "p50": 332.757,
+      "p95": 332.757
+    },
+    "assignment_p95_ms": 543.291,
+    "unauthorized_offers": 0,
+    "discovery": {
+      "n": 1,
+      "p50_upper_ms": 5.0,
+      "p95_upper_ms": 5.0
+    },
+    "matching": {
+      "n": 1,
+      "p50_upper_ms": 25.0,
+      "p95_upper_ms": 25.0
+    },
+    "event_tx": {
+      "n": 3,
+      "p50_upper_ms": 32.0,
+      "p95_upper_ms": 32.0
+    },
+    "pool_waits": 0,
+    "counter_resets": [],
+    "work_deltas": {
+      "discovery_outcomes_total{backend=\"geo\",reason=\"geo_prefix_exhausted\"}": 1,
+      "discovery_work_total{backend=\"geo\",kind=\"authorization_batches\"}": 2,
+      "discovery_work_total{backend=\"geo\",kind=\"cells\"}": 0,
+      "discovery_work_total{backend=\"geo\",kind=\"duplicates\"}": 50,
+      "discovery_work_total{backend=\"geo\",kind=\"eligible\"}": 1,
+      "discovery_work_total{backend=\"geo\",kind=\"geo_rounds\"}": 2,
+      "discovery_work_total{backend=\"geo\",kind=\"inspected\"}": 51,
+      "discovery_work_total{backend=\"geo\",kind=\"redis_calls\"}": 4,
+      "discovery_work_total{backend=\"geo\",kind=\"transferred\"}": 101,
+      "dispatch_reservation_duration_seconds_count{result=\"success\"}": 1
+    },
+    "matching_transaction_handler": {
+      "n": 1,
+      "p50_upper_ms": 32.0,
+      "p95_upper_ms": 32.0
+    }
+  },
+  {
+    "file": "stage_8_5b_2c_after_sparse_final_raw.json",
+    "scenario": "sparse",
+    "rides": 2,
+    "offers": 2,
+    "assignments": 2,
+    "gps": [
+      20,
+      20
+    ],
+    "offer_ms": {
+      "p50": 234.971,
+      "p95": 267.285
+    },
+    "assignment_p95_ms": 391.218,
+    "unauthorized_offers": 0,
+    "discovery": {
+      "n": 2,
+      "p50_upper_ms": 5.0,
+      "p95_upper_ms": 5.0
+    },
+    "matching": {
+      "n": 2,
+      "p50_upper_ms": 25.0,
+      "p95_upper_ms": 25.0
+    },
+    "event_tx": {
+      "n": 6,
+      "p50_upper_ms": 16.0,
+      "p95_upper_ms": 32.0
+    },
+    "pool_waits": 0,
+    "counter_resets": [],
+    "work_deltas": {
+      "discovery_outcomes_total{backend=\"h3_geo\",reason=\"geo_prefix_exhausted\"}": 2,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"authorization_batches\"}": 5,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"cells\"}": 28,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"density_batches\"}": 4,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"density_cells\"}": 14,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"duplicates\"}": 8,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"eligible\"}": 12,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"geo_rounds\"}": 2,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"inspected\"}": 12,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"redis_calls\"}": 21,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"transferred\"}": 20,
+      "dispatch_reservation_duration_seconds_count{result=\"success\"}": 6
+    },
+    "matching_transaction_handler": {
+      "n": 2,
+      "p50_upper_ms": 32.0,
+      "p95_upper_ms": 32.0
+    }
+  },
+  {
+    "file": "stage_8_5b_2c_after_sparse_raw.json",
+    "scenario": "sparse",
+    "rides": 2,
+    "offers": 2,
+    "assignments": 2,
+    "gps": [
+      21,
+      21
+    ],
+    "offer_ms": {
+      "p50": 264.672,
+      "p95": 267.641
+    },
+    "assignment_p95_ms": 378.427,
+    "unauthorized_offers": 0,
+    "discovery": {
+      "n": 2,
+      "p50_upper_ms": 5.0,
+      "p95_upper_ms": 5.0
+    },
+    "matching": {
+      "n": 2,
+      "p50_upper_ms": 25.0,
+      "p95_upper_ms": 25.0
+    },
+    "event_tx": {
+      "n": 6,
+      "p50_upper_ms": 16.0,
+      "p95_upper_ms": 32.0
+    },
+    "pool_waits": 0,
+    "counter_resets": [],
+    "work_deltas": {
+      "discovery_outcomes_total{backend=\"h3_geo\",reason=\"geo_prefix_exhausted\"}": 2,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"authorization_batches\"}": 5,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"cells\"}": 14,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"duplicates\"}": 8,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"eligible\"}": 12,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"geo_rounds\"}": 2,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"inspected\"}": 12,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"redis_calls\"}": 21,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"transferred\"}": 20,
+      "dispatch_reservation_duration_seconds_count{result=\"success\"}": 6
+    },
+    "matching_transaction_handler": {
+      "n": 2,
+      "p50_upper_ms": 32.0,
+      "p95_upper_ms": 32.0
+    }
+  },
+  {
+    "file": "stage_8_5b_2c_before_dense_raw.json",
+    "scenario": "dense",
+    "rides": 5,
+    "offers": 5,
+    "assignments": 5,
+    "gps": [
+      563,
+      563
+    ],
+    "offer_ms": {
+      "p50": 217.794,
+      "p95": 299.872
+    },
+    "assignment_p95_ms": 438.007,
+    "unauthorized_offers": 0,
+    "discovery": {
+      "n": 5,
+      "p50_upper_ms": 5.0,
+      "p95_upper_ms": 10.0
+    },
+    "matching": {
+      "n": 5,
+      "p50_upper_ms": 25.0,
+      "p95_upper_ms": 50.0
+    },
+    "event_tx": {
+      "n": 15,
+      "p50_upper_ms": 16.0,
+      "p95_upper_ms": 64.0
+    },
+    "pool_waits": 0,
+    "counter_resets": [],
+    "work_deltas": {
+      "dispatch_reservation_duration_seconds_count{result=\"success\"}": 15
+    },
+    "matching_transaction_handler": {
+      "n": 5,
+      "p50_upper_ms": 32.0,
+      "p95_upper_ms": 64.0
+    }
+  },
+  {
+    "file": "stage_8_5b_2c_cross_worker_raw.json",
+    "scenario": "dense",
+    "rides": 4,
+    "offers": 4,
+    "assignments": 4,
+    "gps": [
+      120,
+      120
+    ],
+    "offer_ms": {
+      "p50": 26370.399,
+      "p95": 26492.188
+    },
+    "assignment_p95_ms": 26822.084,
+    "unauthorized_offers": 0,
+    "discovery": {
+      "n": null,
+      "p50_upper_ms": null,
+      "p95_upper_ms": null,
+      "invalid_reason": "process_counters_reset_or_missing"
+    },
+    "matching": {
+      "n": null,
+      "p50_upper_ms": null,
+      "p95_upper_ms": null,
+      "invalid_reason": "process_counters_reset_or_missing"
+    },
+    "event_tx": {
+      "n": null,
+      "p50_upper_ms": null,
+      "p95_upper_ms": null,
+      "invalid_reason": "process_counters_reset_or_missing"
+    },
+    "pool_waits": 0,
+    "counter_resets": [
+      "worker1",
+      "worker2"
+    ],
+    "work_deltas": {
+      "discovery_outcomes_total{backend=\"h3_geo\",reason=\"geo_prefix_exhausted\"}": -1,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"authorization_batches\"}": -1,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"cells\"}": -14,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"density_batches\"}": -2,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"density_cells\"}": -7,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"duplicates\"}": -25,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"eligible\"}": -25,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"geo_rounds\"}": -1,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"inspected\"}": -25,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"redis_calls\"}": -9,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"transferred\"}": -50,
+      "dispatch_reservation_duration_seconds_count{result=\"skipped\"}": 20,
+      "dispatch_reservation_duration_seconds_count{result=\"success\"}": -3
+    },
+    "matching_transaction_handler": {
+      "n": null,
+      "p50_upper_ms": null,
+      "p95_upper_ms": null,
+      "invalid_reason": "process_counters_reset_or_missing"
+    }
+  },
+  {
+    "file": "stage_8_5b_2c_tight_cells_raw.json",
+    "scenario": "dense",
+    "rides": 1,
+    "offers": 1,
+    "assignments": 1,
+    "gps": [
+      22,
+      22
+    ],
+    "offer_ms": {
+      "p50": 335.188,
+      "p95": 335.188
+    },
+    "assignment_p95_ms": 457.333,
+    "unauthorized_offers": 0,
+    "discovery": {
+      "n": 1,
+      "p50_upper_ms": 5.0,
+      "p95_upper_ms": 5.0
+    },
+    "matching": {
+      "n": 1,
+      "p50_upper_ms": 25.0,
+      "p95_upper_ms": 25.0
+    },
+    "event_tx": {
+      "n": 3,
+      "p50_upper_ms": 32.0,
+      "p95_upper_ms": 64.0
+    },
+    "pool_waits": 0,
+    "counter_resets": [],
+    "work_deltas": {
+      "discovery_outcomes_total{backend=\"h3_geo\",reason=\"geo_prefix_exhausted\"}": 1,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"authorization_batches\"}": 1,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"cells\"}": 1,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"density_batches\"}": 1,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"density_cells\"}": 1,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"duplicates\"}": 0,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"eligible\"}": 12,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"geo_rounds\"}": 1,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"inspected\"}": 12,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"redis_calls\"}": 2,
+      "discovery_work_total{backend=\"h3_geo\",kind=\"transferred\"}": 12,
+      "dispatch_reservation_duration_seconds_count{result=\"success\"}": 3
+    },
+    "matching_transaction_handler": {
+      "n": 1,
+      "p50_upper_ms": 32.0,
+      "p95_upper_ms": 32.0
+    }
+  }
+]

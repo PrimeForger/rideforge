@@ -119,12 +119,12 @@ func TestOfferDeadlineRejectsLateAcceptance(t *testing.T) {
 	}); err != nil {
 		t.Fatal(err)
 	}
-	var deadline, dbNow time.Time
-	if err := db.QueryRowContext(ctx, "SELECT expires_at, clock_timestamp() FROM ride_driver_offers WHERE ride_id = $1 AND driver_id = $2", rideID, driverID).Scan(&deadline, &dbNow); err != nil {
+	var deadline, overall time.Time
+	if err := db.QueryRowContext(ctx, "SELECT o.expires_at,r.matching_deadline_at FROM ride_driver_offers o JOIN rides r ON r.id=o.ride_id WHERE o.ride_id = $1 AND o.driver_id = $2", rideID, driverID).Scan(&deadline, &overall); err != nil {
 		t.Fatal(err)
 	}
-	if !deadline.After(dbNow.Add(59*time.Minute)) || deadline.After(dbNow.Add(61*time.Minute)) {
-		t.Fatalf("database deadline %s differs from database clock %s", deadline, dbNow)
+	if !deadline.Equal(overall) {
+		t.Fatalf("offer deadline %s differs from overall cap %s", deadline, overall)
 	}
 	if _, err := db.ExecContext(ctx, "UPDATE ride_driver_offers SET expires_at = clock_timestamp() - interval '1 second' WHERE ride_id = $1 AND driver_id = $2", rideID, driverID); err != nil {
 		t.Fatal(err)
@@ -401,11 +401,11 @@ func TestAcceptanceCommitWinsOverConcurrentExpiration(t *testing.T) {
 	if err := newDispatchResponseService(db, rides, drivers).HandleDriverAccepted(context.Background(), acceptTx, rideID, driverID); err != nil {
 		t.Fatal(err)
 	}
-	var deadline, dbNow time.Time
-	if err := db.QueryRow(`SELECT expires_at, clock_timestamp() FROM ride_driver_offers WHERE ride_id = $1`, rideID).Scan(&deadline, &dbNow); err != nil {
+	var deadline, overall time.Time
+	if err := db.QueryRow(`SELECT expires_at, clock_timestamp() FROM ride_driver_offers WHERE ride_id = $1`, rideID).Scan(&deadline, &overall); err != nil {
 		t.Fatal(err)
 	}
-	if wait := deadline.Sub(dbNow) + 100*time.Millisecond; wait > 0 {
+	if wait := deadline.Sub(overall) + 100*time.Millisecond; wait > 0 {
 		time.Sleep(wait)
 	}
 	repo := notifyingOfferRepository{OfferExpirationRepository: postgres.NewOfferExpirationRepository(db), rideID: rideID, found: make(chan struct{}, 1)}

@@ -31,7 +31,7 @@ func TestRideCreationRequestedEventAndMatchingTransitionAgainstPostgres(t *testi
 	rideRepo := postgres.NewRideRepository(db)
 	txManager := postgres.NewTxManager(db)
 	geography := postgres.NewPostGISResolver(db)
-	service := NewRideService(rideRepo, txManager, postgres.NewOutboxRepository(db), geography, postgres.NewServiceAreaPolicyRepository(geography))
+	service := NewRideService(rideRepo, txManager, postgres.NewOutboxRepository(db), geography, postgres.NewServiceAreaPolicyRepository(geography), postgres.NewDriverRepository(db))
 	latitude, longitude := 12.5, 75.1
 	setupSyntheticRideArea(t, db, latitude, longitude)
 	rideID, err := service.CreateRide(ctx, CreateRideRequest{

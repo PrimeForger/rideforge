@@ -1,0 +1,28 @@
+{
+  "rides_by_status": {
+    "COMPLETED": 14
+  },
+  "completed_by_driver": [
+    {
+      "driver_id": "0cef96b3-d6b4-5fdd-ac53-85bb5137a7ad",
+      "completed": 7
+    },
+    {
+      "driver_id": "07d9d0f7-b865-50c9-8cfc-e874ecfcf8b5",
+      "completed": 7
+    }
+  ],
+  "conflicts": 0,
+  "outbox": {
+    "ride.requested": 14,
+    "driver.offline": 49,
+    "matching.started": 14,
+    "driver.offered": 42,
+    "ride.started": 14,
+    "ride.accepted": 14,
+    "ride.arrived": 14,
+    "driver.accepted": 14,
+    "ride.completed": 14,
+    "driver.online": 64
+  }
+}

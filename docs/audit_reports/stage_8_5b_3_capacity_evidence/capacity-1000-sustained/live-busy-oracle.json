@@ -1,0 +1,16 @@
+﻿{
+    "scope":  "bounded read-only live BUSY exclusion oracle",
+    "ride_id":  "1e45e846-03b1-4214-ac6a-62aed9df9ad7",
+    "redis_snapshot":  {
+                           "value":  [
+                                         "BUSY",
+                                         "",
+                                         0,
+                                         ""
+                                     ],
+                           "Count":  4
+                       },
+    "after":  "STARTED",
+    "before":  "STARTED",
+    "driver_id":  "1dbd426d-97d4-5786-9f3f-1a10b64e6865"
+}

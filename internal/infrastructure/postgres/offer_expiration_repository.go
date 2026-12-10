@@ -5,12 +5,52 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"time"
 
 	"github.com/ashadashraf/ride-hail-app/internal/ports"
 	"github.com/google/uuid"
 )
 
 type OfferExpirationRepository struct{ db *sql.DB }
+
+func (r *OfferExpirationRepository) FindMatchingDeadlines(ctx context.Context, limit int) ([]uuid.UUID, error) {
+	rows, err := r.db.QueryContext(ctx, offerFindMatchingDeadlines, limit)
+	if err != nil {
+		return nil, fmt.Errorf("find matching deadlines: %w", err)
+	}
+	defer rows.Close()
+	var ids []uuid.UUID
+	for rows.Next() {
+		var id uuid.UUID
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		ids = append(ids, id)
+	}
+	return ids, rows.Err()
+}
+func (r *OfferExpirationRepository) ExpireMatchingDeadlineTx(ctx context.Context, tx *sql.Tx, id uuid.UUID) (bool, error) {
+	var status string
+	var generation int
+	if err := tx.QueryRowContext(ctx, offerLockRide, id).Scan(&status, &generation); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return false, nil
+		}
+		return false, err
+	}
+	res, err := tx.ExecContext(ctx, offerExpireMatchingDeadline, id)
+	if err != nil {
+		return false, err
+	}
+	n, err := res.RowsAffected()
+	if err != nil || n == 0 {
+		return false, err
+	}
+	if _, err := tx.ExecContext(ctx, offerExpireDeadlineOffers, id); err != nil {
+		return false, err
+	}
+	return true, nil
+}
 
 func NewOfferExpirationRepository(db *sql.DB) *OfferExpirationRepository {
 	return &OfferExpirationRepository{db: db}
@@ -56,7 +96,9 @@ func (r *OfferExpirationRepository) ExpireDueTx(ctx context.Context, tx *sql.Tx,
 		return result, fmt.Errorf("lock offer ride: %w", err)
 	}
 
-	err = tx.QueryRowContext(ctx, offerExpireDue, rideID, driverID).Scan(&result.Generation, &result.Deadline)
+	var retryMS int64
+	err = tx.QueryRowContext(ctx, offerExpireDue, rideID, driverID).Scan(&result.Generation, &result.Deadline, &result.ReservationOwner, &retryMS)
+	result.RetryDelay = time.Duration(retryMS) * time.Millisecond
 	if errors.Is(err, sql.ErrNoRows) {
 		return result, nil
 	}

@@ -24,13 +24,16 @@ func (o *OutboxRepository) Insert(ctx context.Context, tx *sql.Tx, e *outbox.Eve
 	if e == nil || e.AggregateID == uuid.Nil {
 		return errors.New("outbox event requires an aggregate ID")
 	}
+	if e.Delay < 0 || e.Delay > time.Minute {
+		return errors.New("outbox initial delay must be between zero and one minute")
+	}
 	// Serialize insert and commit order for one aggregate before PostgreSQL
 	// allocates publication_order. Hash collisions only reduce concurrency.
 	if _, err := tx.ExecContext(ctx, outboxLockAggregate, e.AggregateID); err != nil {
 		return fmt.Errorf("lock outbox aggregate: %w", err)
 	}
 	if _, err := tx.ExecContext(ctx, outboxInsert,
-		e.ID, e.AggregateID, e.EventType, e.Payload, e.CreatedAt, e.Published, e.ProcessedAt,
+		e.ID, e.AggregateID, e.EventType, e.Payload, e.CreatedAt, e.Published, e.ProcessedAt, e.Delay.Milliseconds(),
 	); err != nil {
 		return fmt.Errorf("insert outbox event: %w", err)
 	}
@@ -43,7 +46,7 @@ func (o *OutboxRepository) ClaimNext(ctx context.Context) (*ports.OutboxClaim, e
 	err := o.db.QueryRowContext(ctx, outboxClaimNext, token).Scan(
 		&claim.Event.ID, &claim.Event.AggregateID, &claim.Event.EventType,
 		&claim.Event.Payload, &claim.Event.CreatedAt, &claim.PublicationOrder,
-		&claim.Token, &claim.ClaimedUntil, &claim.Attempts, &claim.Recovered,
+		&claim.Token, &claim.ClaimedUntil, &claim.Attempts, &claim.Recovered, &claim.DueAgeSeconds,
 	)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
@@ -83,7 +86,7 @@ func (o *OutboxRepository) ReleaseFailed(ctx context.Context, id, token uuid.UUI
 
 func (o *OutboxRepository) Backlog(ctx context.Context) (ports.OutboxBacklog, error) {
 	var stats ports.OutboxBacklog
-	if err := o.db.QueryRowContext(ctx, outboxBacklogStats).Scan(&stats.Pending, &stats.OldestAgeSeconds); err != nil {
+	if err := o.db.QueryRowContext(ctx, outboxBacklogStats).Scan(&stats.Pending, &stats.OldestAgeSeconds, &stats.EligiblePending, &stats.OldestEligibleAgeSeconds); err != nil {
 		return stats, fmt.Errorf("read outbox backlog: %w", err)
 	}
 	return stats, nil

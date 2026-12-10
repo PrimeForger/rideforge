@@ -284,79 +284,56 @@ func (i *H3DriverIndex) RemoveDriver(
 // 	return err
 // }
 
-func (i *H3DriverIndex) GetDriversInCells(
-	ctx context.Context,
-	cells []string,
-	limit int,
-) ([]uuid.UUID, error) {
+// CellMembers samples at most limit distinct raw members. Unlike SSCAN COUNT,
+// positive SRANDMEMBER COUNT bounds the number of returned set members.
+// It does not guarantee nearest or exhaustive membership selection.
+func (i *H3DriverIndex) CellMembers(ctx context.Context, cell string, limit int) ([]string, error) {
+	if limit < 1 || limit > 2000 {
+		return nil, fmt.Errorf("H3 raw limit must be 1..2000")
+	}
+	return i.client.GetRaw().SRandMemberN(ctx, h3CellDriversKey(cell), int64(limit)).Result()
+}
 
-	ctx, span := h3Tracer.Start(ctx, "h3.lookup")
-	defer span.End()
-
-	span.SetAttributes(
-		attribute.String("search.backend", "h3"),
-		attribute.Int("h3.cell_count", len(cells)),
-		attribute.Int("h3.lookup_limit", limit),
-	)
-
-	seen := make(map[uuid.UUID]struct{})
+// GetDriversInCells is also used by location/occupancy callers. Its total raw
+// transfer is bounded even if every sampled member is stale.
+func (i *H3DriverIndex) GetDriversInCells(ctx context.Context, cells []string, limit int) ([]uuid.UUID, error) {
+	if limit == 0 {
+		limit = 200
+	}
+	if limit < 1 || limit > 2000 {
+		return nil, fmt.Errorf("H3 lookup limit must be 1..2000")
+	}
+	remaining := limit
 	result := make([]uuid.UUID, 0, limit)
-
-	for _, cell := range cells {
-		var cursor uint64
-		for {
-			members, next, err := i.client.GetRaw().SScan(ctx, h3CellDriversKey(cell), cursor, "", 128).Result()
-			if err != nil {
-				return nil, err
-			}
-			cursor = next
-			if len(members) == 0 {
-				if cursor == 0 {
-					break
+	seen := map[uuid.UUID]struct{}{}
+	for _, cell := range cells[:min(len(cells), 150)] {
+		if remaining == 0 {
+			break
+		}
+		members, err := i.CellMembers(ctx, cell, remaining)
+		if err != nil {
+			return nil, err
+		}
+		remaining -= len(members)
+		if len(members) == 0 {
+			continue
+		}
+		args := []any{cell, driverH3CellPrefix, "driver:", "driver:heartbeat:", int(i.options.DriverCellTTL.Seconds())}
+		for _, member := range members {
+			args = append(args, member)
+		}
+		valid, err := eligibleH3CellMembers.Run(ctx, i.client.GetRaw(), []string{h3CellDriversKey(cell)}, args...).StringSlice()
+		if err != nil {
+			return nil, err
+		}
+		for _, raw := range valid {
+			if id, err := uuid.Parse(raw); err == nil && id != uuid.Nil {
+				if _, ok := seen[id]; !ok {
+					seen[id] = struct{}{}
+					result = append(result, id)
 				}
-				continue
-			}
-			args := make([]any, 0, 5+len(members))
-			args = append(args, cell, driverH3CellPrefix, "driver:", "driver:heartbeat:", int(i.options.DriverCellTTL.Seconds()))
-			for _, member := range members {
-				args = append(args, member)
-			}
-			ids, err := eligibleH3CellMembers.Run(ctx, i.client.GetRaw(), []string{h3CellDriversKey(cell)}, args...).StringSlice()
-			if err != nil && err != goredis.Nil {
-				span.RecordError(err)
-				span.SetStatus(codes.Error, "lookup_failed")
-				return nil, err
-			}
-			for _, raw := range ids {
-				driverID, err := uuid.Parse(raw)
-				if err != nil && err != goredis.Nil {
-					continue
-				}
-
-				if _, exists := seen[driverID]; exists {
-					continue
-				}
-
-				seen[driverID] = struct{}{}
-				result = append(result, driverID)
-
-				if limit > 0 && len(result) >= limit {
-					span.SetAttributes(
-						attribute.Int("h3.driver_count", len(result)),
-					)
-
-					return result, nil
-				}
-			}
-			if cursor == 0 {
-				break
 			}
 		}
 	}
-
-	span.SetAttributes(
-		attribute.Int("h3.driver_count", len(result)),
-	)
-
 	return result, nil
 }

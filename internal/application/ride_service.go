@@ -11,6 +11,7 @@ import (
 	"github.com/ashadashraf/ride-hail-app/internal/domain/events"
 	"github.com/ashadashraf/ride-hail-app/internal/domain/outbox"
 	"github.com/ashadashraf/ride-hail-app/internal/domain/ride"
+	"github.com/ashadashraf/ride-hail-app/internal/infrastructure/observability"
 	"github.com/ashadashraf/ride-hail-app/internal/ports"
 	"github.com/google/uuid"
 )
@@ -21,6 +22,7 @@ type RideService struct {
 	outboxRepo ports.OutboxRepository
 	resolver   ports.GeographicResolver
 	policy     ports.ServiceAreaPolicy
+	driverRepo ports.DriverRepository
 }
 
 func NewRideService(
@@ -29,6 +31,7 @@ func NewRideService(
 	outboxRepo ports.OutboxRepository,
 	resolver ports.GeographicResolver,
 	policy ports.ServiceAreaPolicy,
+	driverRepo ports.DriverRepository,
 ) *RideService {
 	return &RideService{
 		rideRepo:   rideRepo,
@@ -36,6 +39,7 @@ func NewRideService(
 		outboxRepo: outboxRepo,
 		resolver:   resolver,
 		policy:     policy,
+		driverRepo: driverRepo,
 	}
 }
 
@@ -43,6 +47,11 @@ func (s *RideService) CreateRide(
 	ctx context.Context,
 	req CreateRideRequest,
 ) (uuid.UUID, error) {
+	started := time.Now()
+	outcome := "error"
+	defer func() {
+		observability.RideCreationDurationSeconds.WithLabelValues(outcome).Observe(time.Since(started).Seconds())
+	}()
 	if err := req.ValidateCoordinates(); err != nil {
 		return uuid.Nil, err
 	}
@@ -54,14 +63,18 @@ func (s *RideService) CreateRide(
 	r := ride.NewRide(req.RiderID, *req.PickupLatitude, *req.PickupLongitude)
 
 	err := s.txManager.WithinTx(ctx, func(tx *sql.Tx) error {
+		resolveStarted := time.Now()
 		pickup, err := s.resolver.ResolveTx(ctx, tx, *req.PickupLatitude, *req.PickupLongitude)
+		observability.GeographyResolutionDurationSeconds.WithLabelValues("pickup").Observe(time.Since(resolveStarted).Seconds())
 		if err != nil {
 			return err
 		}
 		if pickup.AreaID == uuid.Nil {
 			return ports.ErrAreaUnsupported
 		}
+		resolveStarted = time.Now()
 		destination, err := s.resolver.ResolveTx(ctx, tx, *req.DestinationLatitude, *req.DestinationLongitude)
+		observability.GeographyResolutionDurationSeconds.WithLabelValues("destination").Observe(time.Since(resolveStarted).Seconds())
 		if err != nil {
 			return err
 		}
@@ -104,6 +117,7 @@ func (s *RideService) CreateRide(
 		return uuid.Nil, err
 	}
 
+	outcome = "success"
 	return r.ID, nil
 }
 
@@ -116,6 +130,11 @@ func (s *RideService) StartMatchingTx(
 	r, err := s.rideRepo.GetByIDTx(ctx, tx, rideID)
 	if err != nil {
 		return err
+	}
+	// A delayed original request must not restart an accepted or terminal ride,
+	// including a REQUESTED ride independently expired by the deadline worker.
+	if r.Status != ride.StatusRequested {
+		return nil
 	}
 
 	if err := r.StartMatching(); err != nil {

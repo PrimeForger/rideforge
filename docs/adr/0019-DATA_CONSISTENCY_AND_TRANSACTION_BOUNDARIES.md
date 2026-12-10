@@ -12,6 +12,37 @@
 
 # 1. Context
 
+## Stage 8.5B.2D clarification (2026-12-07)
+
+The current matching path is an explicit, measured exception to the general
+preference to avoid external calls inside critical transactions. It holds the
+ride row, service-area/route share locks and a database connection through bounded
+discovery, ranking and advisory Redis reservations. Keep the single transaction
+for the current serial-per-consumer, two-worker topology; do not introduce durable
+multi-step execution claims without measured need and a separately reviewed
+fencing/recovery protocol. See the Stage 8.5B.2D audit and verification reports.
+
+Cancellation, expiration and policy revocation can wait behind these locks.
+Database-clock offer and acceptance checks remain mandatory after network work.
+Discovery's context bounds socket I/O because the Redis client enables its
+existing context-timeout option. This does not make discovery's two-second
+budget an overall transaction timeout. Ten simultaneous component transactions
+can saturate a ten-connection pool through nested pooled eligibility reads;
+consumer concurrency must not increase without revisiting that limit.
+
+A commit error is not rollback evidence. The transaction port marks failed
+commit acknowledgement as `ErrTransactionOutcomeUnknown`, preserving its cause.
+The router returns that error for idempotent event retry but retains advisory
+reservations for TTL or durable offer recovery. Known callback rollback still
+cleans acquisition-specific owners. No cross-store atomic commit is implied.
+
+Moving speculative discovery before the lock could reduce occupancy but would
+require final state/policy/generation validation and carefully defined attempt
+accounting. A new durable execution state machine adds crash and deployment
+protocols without demonstrated need in the current topology. Neither alternative
+is selected in this stage. No schema change or new deployment protocol is needed;
+drain workers for rollback and use a migration-000008-compatible binary.
+
 RideForge is an event-driven, microservice-compatible ride-hailing platform.
 
 The platform contains operations such as:
@@ -3266,7 +3297,7 @@ Assignment Consistency:
 Strong
 
 External Calls Inside Critical DB Transactions:
-Avoided
+Avoided by default; current matching exception documented above (Stage 8.5B.2D)
 
 Default Isolation:
 READ COMMITTED
@@ -3289,3 +3320,17 @@ Used for Committed Distributed Workflows
 Primary Goal:
 Preserve Critical Business Invariants Without Introducing Distributed Transaction Complexity
 ```
+
+## Stage 8.5B.3 readiness implementation clarification (2026-12-07)
+
+Assigned arrival/start/completion are synchronous RideService commands using the
+existing ride?driver?outbox lock order and versioned saves. Completion atomically
+terminates the ride, releases its partial-unique active-assignment condition, and
+conditionally changes BUSY?ONLINE intent with a new status revision and outbox
+event. OFFLINE is preserved. Exact-state replay never rewrites a newer assignment.
+No Redis/Kafka call is required to commit this command, no new transaction protocol
+or table is introduced, and the matching transaction exception above is unchanged.
+Unknown commit acknowledgement is resolved through authoritative state/replay,
+without destructive compensation. Driver-only completion was removed. Availability
+commands lock the driver and never subsequently lock a ride; GoOnline checks for
+active assignments. See docs/runbooks/ride_lifecycle.md for rollout and rollback.

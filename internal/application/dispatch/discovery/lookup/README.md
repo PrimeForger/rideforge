@@ -1,16 +1,18 @@
 # Spatial Candidate Lookup (`internal/application/dispatch/discovery/lookup`)
 
 ## Purpose
-Executes batch candidate ID lookups across sets of H3 spatial cells in Redis.
+Defines the bounded raw cell-membership lookup contract used by ring expansion.
 
 ## Public Interface
-`CandidateLookup` interface, `RedisH3Lookup`.
+`CellDriverLookup.CellMembers(ctx, cell, limit)`.
 
 ## Dependencies
-`context`, `internal/ports`.
+`context` only; no infrastructure imports.
 
 ## Invariants & Gotchas
-All cell lookups must use pipelined multi-key commands to ensure O(1) network round-trip overhead regardless of ring size.
+The caller budgets each cell lookup separately. The Redis adapter performs one positive-count sample per cell; network work therefore depends on the bounded number of visited cells.
+
+`CellDriverLookup.CellMembers(ctx, cell, limit)` returns a bounded raw sample including stale and malformed members. Eligibility is applied later by the shared bounded refinement callback. Positive-count sampling is not nearest or exhaustive H3 membership retrieval.
 
 ## Human-Approval Required
 No.

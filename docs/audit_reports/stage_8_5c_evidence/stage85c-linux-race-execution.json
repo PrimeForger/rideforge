@@ -1,0 +1,6 @@
+﻿{
+    "finished_utc":  "2026-12-08T20:19:35.0330031Z",
+    "database":  "stage85c_tests",
+    "redis_endpoint":  "host.docker.internal:26382",
+    "exit_code":  0
+}

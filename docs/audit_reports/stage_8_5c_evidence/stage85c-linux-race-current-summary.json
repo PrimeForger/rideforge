@@ -1,0 +1,143 @@
+{
+  "passed_test_subtests": 397,
+  "failed_events": 0,
+  "skips": [
+    {
+      "package": "github.com/ashadashraf/ride-hail-app/cmd/api",
+      "test": "TestStage84RealAPIWorkerOfferFlow"
+    },
+    {
+      "package": "github.com/ashadashraf/ride-hail-app/cmd/api",
+      "test": "TestStage853LifecycleProbe"
+    },
+    {
+      "package": "github.com/ashadashraf/ride-hail-app/cmd/api",
+      "test": "TestStage85TwoMarkets"
+    },
+    {
+      "package": "github.com/ashadashraf/ride-hail-app/cmd/api",
+      "test": "TestStage85BBaseline"
+    },
+    {
+      "package": "github.com/ashadashraf/ride-hail-app/cmd/api",
+      "test": "TestStage85BPolicyRuntime"
+    },
+    {
+      "package": "github.com/ashadashraf/ride-hail-app/cmd/api",
+      "test": "TestStage85CFleetFailover"
+    },
+    {
+      "package": "github.com/ashadashraf/ride-hail-app/internal/application/dispatch/candidate",
+      "test": null
+    },
+    {
+      "package": "github.com/ashadashraf/ride-hail-app/internal/application/dispatch/candidate/heap",
+      "test": null
+    },
+    {
+      "package": "github.com/ashadashraf/ride-hail-app/internal/application/dispatch/candidate/pipeline",
+      "test": null
+    },
+    {
+      "package": "github.com/ashadashraf/ride-hail-app/internal/application/dispatch/candidate/stage",
+      "test": null
+    },
+    {
+      "package": "github.com/ashadashraf/ride-hail-app/internal/application/dispatch/discovery/contract",
+      "test": null
+    },
+    {
+      "package": "github.com/ashadashraf/ride-hail-app/internal/application/dispatch/discovery/density",
+      "test": null
+    },
+    {
+      "package": "github.com/ashadashraf/ride-hail-app/internal/application/dispatch/discovery/lookup",
+      "test": null
+    },
+    {
+      "package": "github.com/ashadashraf/ride-hail-app/internal/application/dispatch/discovery/pipeline",
+      "test": null
+    },
+    {
+      "package": "github.com/ashadashraf/ride-hail-app/internal/application/dispatch/discovery/policy",
+      "test": null
+    },
+    {
+      "package": "github.com/ashadashraf/ride-hail-app/internal/application/dispatch/discovery/refinement",
+      "test": null
+    },
+    {
+      "package": "github.com/ashadashraf/ride-hail-app/internal/application/dispatch/discovery/selector",
+      "test": null
+    },
+    {
+      "package": "github.com/ashadashraf/ride-hail-app/internal/application/driver",
+      "test": null
+    },
+    {
+      "package": "github.com/ashadashraf/ride-hail-app/internal/application/events",
+      "test": null
+    },
+    {
+      "package": "github.com/ashadashraf/ride-hail-app/internal/application/matching",
+      "test": null
+    },
+    {
+      "package": "github.com/ashadashraf/ride-hail-app/internal/bootstrap",
+      "test": null
+    },
+    {
+      "package": "github.com/ashadashraf/ride-hail-app/internal/domain/driver",
+      "test": null
+    },
+    {
+      "package": "github.com/ashadashraf/ride-hail-app/internal/domain/errors",
+      "test": null
+    },
+    {
+      "package": "github.com/ashadashraf/ride-hail-app/internal/domain/outbox",
+      "test": null
+    },
+    {
+      "package": "github.com/ashadashraf/ride-hail-app/internal/infrastructure/logger",
+      "test": null
+    },
+    {
+      "package": "github.com/ashadashraf/ride-hail-app/internal/infrastructure/memory",
+      "test": null
+    },
+    {
+      "package": "github.com/ashadashraf/ride-hail-app/internal/infrastructure/outbox",
+      "test": "TestRelayProcessHelper"
+    },
+    {
+      "package": "github.com/ashadashraf/ride-hail-app/internal/infrastructure/postgres",
+      "test": "TestMatchingCrashProcessHelper"
+    },
+    {
+      "package": "github.com/ashadashraf/ride-hail-app/internal/infrastructure/postgres",
+      "test": "TestStage83CRedisRestartPhased"
+    },
+    {
+      "package": "github.com/ashadashraf/ride-hail-app/internal/infrastructure/postgres",
+      "test": "TestStage83CWorkerChild"
+    },
+    {
+      "package": "github.com/ashadashraf/ride-hail-app/internal/infrastructure/redis",
+      "test": "TestLocationAfterActualRedisRestart"
+    },
+    {
+      "package": "github.com/ashadashraf/ride-hail-app/internal/infrastructure/redis/scripts",
+      "test": null
+    },
+    {
+      "package": "github.com/ashadashraf/ride-hail-app/internal/ports",
+      "test": null
+    },
+    {
+      "package": "github.com/ashadashraf/ride-hail-app/internal/shared/geo",
+      "test": null
+    }
+  ],
+  "skipped_tests": 11
+}

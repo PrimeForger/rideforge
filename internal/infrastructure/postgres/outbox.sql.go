@@ -15,25 +15,37 @@ import (
 )
 
 const outboxBacklogStats = `-- name: OutboxBacklogStats :one
-SELECT COUNT(*), COALESCE(EXTRACT(EPOCH FROM clock_timestamp() - MIN(created_at)), 0)::double precision
-FROM outbox_events WHERE published = false
+SELECT COUNT(*), COALESCE(EXTRACT(EPOCH FROM clock_timestamp() - MIN(created_at)), 0)::double precision,
+ COUNT(*) FILTER (WHERE next_attempt_at<=clock_timestamp() AND (claim_token IS NULL OR claimed_until<=clock_timestamp())
+ AND NOT EXISTS (SELECT 1 FROM outbox_events prior WHERE prior.aggregate_id=e.aggregate_id AND prior.publication_order<e.publication_order AND NOT prior.published)),
+ COALESCE(EXTRACT(EPOCH FROM clock_timestamp()-MIN(next_attempt_at) FILTER (WHERE next_attempt_at<=clock_timestamp() AND (claim_token IS NULL OR claimed_until<=clock_timestamp())
+ AND NOT EXISTS (SELECT 1 FROM outbox_events prior WHERE prior.aggregate_id=e.aggregate_id AND prior.publication_order<e.publication_order AND NOT prior.published))),0)::double precision
+FROM outbox_events e WHERE published = false
 `
 
 type OutboxBacklogStatsRow struct {
 	Count   int64
 	Column2 float64
+	Count_2 int64
+	Column4 float64
 }
 
 func (q *Queries) OutboxBacklogStats(ctx context.Context) (OutboxBacklogStatsRow, error) {
 	row := q.db.QueryRowContext(ctx, outboxBacklogStats)
 	var i OutboxBacklogStatsRow
-	err := row.Scan(&i.Count, &i.Column2)
+	err := row.Scan(
+		&i.Count,
+		&i.Column2,
+		&i.Count_2,
+		&i.Column4,
+	)
 	return i, err
 }
 
 const outboxClaimNext = `-- name: OutboxClaimNext :one
 WITH candidate AS (
-    SELECT e.id, e.claim_token IS NOT NULL AS recovered
+    SELECT e.id, e.claim_token IS NOT NULL AS recovered,
+           GREATEST(0, EXTRACT(EPOCH FROM clock_timestamp()-e.next_attempt_at))::double precision AS due_age
     FROM outbox_events e
     WHERE e.published = false
       AND e.next_attempt_at <= clock_timestamp()
@@ -56,7 +68,7 @@ FROM candidate
 WHERE e.id = candidate.id
 RETURNING e.id, e.aggregate_id, e.event_type, e.payload, e.created_at,
           e.publication_order, e.claim_token, e.claimed_until, e.attempt_count,
-          candidate.recovered
+          candidate.recovered, candidate.due_age
 `
 
 type OutboxClaimNextRow struct {
@@ -70,6 +82,7 @@ type OutboxClaimNextRow struct {
 	ClaimedUntil     sql.NullTime
 	AttemptCount     int32
 	Recovered        interface{}
+	DueAge           float64
 }
 
 func (q *Queries) OutboxClaimNext(ctx context.Context, claimToken uuid.NullUUID) (OutboxClaimNextRow, error) {
@@ -86,13 +99,14 @@ func (q *Queries) OutboxClaimNext(ctx context.Context, claimToken uuid.NullUUID)
 		&i.ClaimedUntil,
 		&i.AttemptCount,
 		&i.Recovered,
+		&i.DueAge,
 	)
 	return i, err
 }
 
 const outboxInsert = `-- name: OutboxInsert :execrows
-INSERT INTO outbox_events (id, aggregate_id, event_type, payload, created_at, published, processed_at)
-	VALUES ($1, $2, $3, $4, $5, $6, $7)
+INSERT INTO outbox_events (id, aggregate_id, event_type, payload, created_at, published, processed_at, next_attempt_at)
+	VALUES ($1, $2, $3, $4, $5, $6, $7, clock_timestamp() + ($8::bigint * interval '1 millisecond'))
 `
 
 type OutboxInsertParams struct {
@@ -103,6 +117,7 @@ type OutboxInsertParams struct {
 	CreatedAt   time.Time
 	Published   bool
 	ProcessedAt sql.NullTime
+	Column8     int64
 }
 
 func (q *Queries) OutboxInsert(ctx context.Context, arg OutboxInsertParams) (int64, error) {
@@ -114,6 +129,7 @@ func (q *Queries) OutboxInsert(ctx context.Context, arg OutboxInsertParams) (int
 		arg.CreatedAt,
 		arg.Published,
 		arg.ProcessedAt,
+		arg.Column8,
 	)
 	if err != nil {
 		return 0, err

@@ -1,0 +1,10 @@
+﻿{
+    "requests_released_utc":  "2026-12-06T01:45:28.2056320Z",
+    "observed_utc":  "2026-12-06T01:45:43.2600005Z",
+    "pending":  2,
+    "attempted_pending":  2,
+    "worker_readiness":  {
+                             "28086":  503,
+                             "28085":  503
+                         }
+}

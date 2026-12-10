@@ -1,0 +1,90 @@
+[
+  {
+    "utc": "2026-12-09T05:29:41.961905+00:00",
+    "phase": "healthy_before",
+    "ready": {
+      "28082": 200,
+      "28084": 200,
+      "28085": 200,
+      "28086": 200
+    },
+    "states": "/rideforge-readiness-api-1-1 running 0 0\n/rideforge-readiness-api-2-1 running 0 0\n/rideforge-readiness-worker-1-1 running 0 0\n/rideforge-readiness-worker-2-1 running 0 0"
+  },
+  {
+    "utc": "2026-12-09T05:29:46.682876+00:00",
+    "phase": "apps_stopped",
+    "ready": {
+      "28082": "unready",
+      "28084": "unready",
+      "28085": "unready",
+      "28086": "unready"
+    },
+    "states": "/rideforge-readiness-api-1-1 exited 0 0\n/rideforge-readiness-api-2-1 exited 0 0\n/rideforge-readiness-worker-1-1 exited 0 0\n/rideforge-readiness-worker-2-1 exited 0 0"
+  },
+  {
+    "utc": "2026-12-09T05:29:59.743794+00:00",
+    "phase": "apps_started_without_dependencies",
+    "ready": {
+      "28082": "unready",
+      "28084": "unready",
+      "28085": "unready",
+      "28086": "unready"
+    },
+    "states": "/rideforge-readiness-api-1-1 running 0 1\n/rideforge-readiness-api-2-1 running 0 1\n/rideforge-readiness-worker-1-1 running 0 1\n/rideforge-readiness-worker-2-1 running 0 2"
+  },
+  {
+    "utc": "2026-12-09T05:30:09.982195+00:00",
+    "phase": "postgres_only",
+    "ready": {
+      "28082": "unready",
+      "28084": "unready",
+      "28085": "unready",
+      "28086": "unready"
+    },
+    "states": "/rideforge-readiness-api-1-1 running 0 3\n/rideforge-readiness-api-2-1 running 0 3\n/rideforge-readiness-worker-1-1 running 0 3\n/rideforge-readiness-worker-2-1 running 0 4"
+  },
+  {
+    "utc": "2026-12-09T05:30:13.564264+00:00",
+    "phase": "postgres_and_redis",
+    "ready": {
+      "28082": "unready",
+      "28084": "unready",
+      "28085": "unready",
+      "28086": "unready"
+    },
+    "states": "/rideforge-readiness-api-1-1 running 0 3\n/rideforge-readiness-api-2-1 running 0 3\n/rideforge-readiness-worker-1-1 running 0 3\n/rideforge-readiness-worker-2-1 running 0 4"
+  },
+  {
+    "utc": "2026-12-09T05:30:15.806221+00:00",
+    "phase": "postgres_and_redis",
+    "ready": {
+      "28082": 200,
+      "28084": 200,
+      "28085": "unready",
+      "28086": "unready"
+    },
+    "states": "/rideforge-readiness-api-1-1 running 0 3\n/rideforge-readiness-api-2-1 running 0 3\n/rideforge-readiness-worker-1-1 running 0 3\n/rideforge-readiness-worker-2-1 running 0 4"
+  },
+  {
+    "utc": "2026-12-09T05:30:17.167828+00:00",
+    "phase": "all_dependencies",
+    "ready": {
+      "28082": 200,
+      "28084": 200,
+      "28085": "unready",
+      "28086": "unready"
+    },
+    "states": "/rideforge-readiness-api-1-1 running 0 3\n/rideforge-readiness-api-2-1 running 0 3\n/rideforge-readiness-worker-1-1 running 0 3\n/rideforge-readiness-worker-2-1 running 0 4"
+  },
+  {
+    "utc": "2026-12-09T05:30:20.362038+00:00",
+    "phase": "all_dependencies",
+    "ready": {
+      "28082": 200,
+      "28084": 200,
+      "28085": 200,
+      "28086": 200
+    },
+    "states": "/rideforge-readiness-api-1-1 running 0 3\n/rideforge-readiness-api-2-1 running 0 3\n/rideforge-readiness-worker-1-1 running 0 3\n/rideforge-readiness-worker-2-1 running 0 4"
+  }
+]

@@ -1,0 +1,21 @@
+﻿{
+    "exit_code":  0,
+    "guard_error":  null,
+    "guard":  null,
+    "result":  ".tmp\\capacity-gps32-validation\\stage_8_5b_3_readiness_capacity_raw.json",
+    "duration":  "60s",
+    "resources":  ".tmp\\capacity-gps32-validation\\stage_8_5b_3_readiness_capacity_resources.jsonl",
+    "profiling":  true,
+    "drivers":  500,
+    "rides":  50,
+    "fresh_volumes":  true,
+    "mode":  "capacity",
+    "minimum_available_memory_bytes":  1073741824,
+    "seed":  4501,
+    "sampler_completion":  {
+                               "status":  "completed",
+                               "samples":  17,
+                               "ended_utc":  "2026-12-07T18:53:02.707168+00:00"
+                           },
+    "warmup":  "10s"
+}

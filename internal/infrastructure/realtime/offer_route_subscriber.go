@@ -29,6 +29,11 @@ type OfferRouteSubscriber struct {
 	stopped    bool
 }
 
+type offerRouteWork struct {
+	raw      []byte
+	recovery bool
+}
+
 func NewOfferRouteSubscriber(
 	instanceID uuid.UUID,
 	bus *OfferRouteBus,
@@ -64,21 +69,26 @@ func (s *OfferRouteSubscriber) Start(ctx context.Context) error {
 }
 
 func (s *OfferRouteSubscriber) Run(ctx context.Context) {
-	work := make(chan []byte, 256)
+	ctx, cancel := context.WithCancel(ctx)
+	work := make(chan offerRouteWork, 256)
 	var workers sync.WaitGroup
 	for i := 0; i < 16; i++ {
 		workers.Add(1)
 		go func() {
 			defer workers.Done()
-			for raw := range work {
-				s.handle(ctx, raw)
+			for item := range work {
+				s.handle(ctx, item.raw, item.recovery)
 			}
 		}()
 	}
+	producerDone := make(chan struct{})
+	go func() { defer close(producerDone); s.recoverConnected(ctx, work) }()
 	defer func() {
+		cancel()
 		s.ready.Store(false)
 		observability.OfferRouteSubscriberHealthy.Set(0)
 		s.Stop()
+		<-producerDone
 		close(work)
 		workers.Wait()
 	}()
@@ -90,7 +100,7 @@ func (s *OfferRouteSubscriber) Run(ctx context.Context) {
 		message, err := pubsub.ReceiveMessage(ctx)
 		if err == nil {
 			select {
-			case work <- []byte(message.Payload):
+			case work <- offerRouteWork{raw: []byte(message.Payload)}:
 			default:
 				observability.OfferRouteEventsTotal.WithLabelValues("route_queue_full").Inc()
 			}
@@ -155,7 +165,7 @@ func (s *OfferRouteSubscriber) Stop() {
 	}
 }
 
-func (s *OfferRouteSubscriber) handle(ctx context.Context, raw []byte) {
+func (s *OfferRouteSubscriber) handle(ctx context.Context, raw []byte, recovery bool) {
 	var instruction OfferRouteInstruction
 	if len(raw) > 512 || json.Unmarshal(raw, &instruction) != nil || !instruction.valid() {
 		observability.DriverOffersTotal.WithLabelValues("invalid_route").Inc()
@@ -184,15 +194,31 @@ func (s *OfferRouteSubscriber) handle(ctx context.Context, raw []byte) {
 		observability.OfferRouteEventsTotal.WithLabelValues("stale_suppressed").Inc()
 		return
 	}
-	if s.hub.SendOffer(ctx, instruction.DriverID, instruction.SessionID, *offer) {
+	sent := false
+	if recovery {
+		var attempted bool
+		attempted, sent = s.hub.recoverOffer(ctx, instruction.DriverID, instruction.SessionID, *offer)
+		if !attempted {
+			return
+		}
+	} else {
+		sent = s.hub.SendOffer(ctx, instruction.DriverID, instruction.SessionID, *offer)
+	}
+	if sent {
 		_ = s.telemetry.RecordWebSocketWrite(ctx, instruction.RideID, instruction.DriverID, instruction.Generation)
 		observability.DriverOffersTotal.WithLabelValues("ws_sent").Inc()
 		observability.OfferRouteEventsTotal.WithLabelValues("ws_sent").Inc()
+		if recovery {
+			observability.OfferRouteEventsTotal.WithLabelValues("connected_recovered").Inc()
+		}
 		return
 	}
 	_ = s.telemetry.RecordFailure(ctx, instruction.RideID, instruction.DriverID, instruction.Generation, "ws_failed")
 	observability.DriverOffersTotal.WithLabelValues("ws_failed").Inc()
 	observability.OfferRouteEventsTotal.WithLabelValues("ws_failed").Inc()
+	if recovery {
+		return // bounded connected recovery never amplifies mobile-push attempts
+	}
 	// The socket can disappear between Redis lookup and local write. Only a
 	// still eligible offer may be passed to the fallback provider.
 	current, err := s.offers.GetEligible(ctx, instruction.RideID, instruction.DriverID)

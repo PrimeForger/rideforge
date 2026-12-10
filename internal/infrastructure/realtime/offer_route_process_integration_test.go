@@ -28,6 +28,7 @@ import (
 	"github.com/ashadashraf/ride-hail-app/internal/transport/http/handlers"
 	"github.com/google/uuid"
 	"github.com/gorilla/websocket"
+	goredis "github.com/redis/go-redis/v9"
 )
 
 const processTestSecret = "rideforge-stage-8-3a-test-key-32-bytes-minimum"
@@ -367,11 +368,14 @@ func TestLocationOrderingAcrossIndependentAPIProcesses(t *testing.T) {
 	if _, err := cache.ApplyStatus(ctx, id, "BUSY", 2); err != nil {
 		t.Fatal(err)
 	}
-	if got := post(apiA, newSession, 6, 14, 78); got != http.StatusConflict {
+	if got := post(apiA, newSession, 6, 14, 78); got != http.StatusAccepted {
 		t.Fatalf("BUSY status=%d", got)
 	}
-	if got := rc.GetRaw().HGet(ctx, "driver:"+id.String(), "location_seq").Val(); got != "5" {
-		t.Fatalf("busy changed seq=%s", got)
+	if got := rc.GetRaw().HGet(ctx, "driver:"+id.String(), "location_seq").Val(); got != "6" {
+		t.Fatalf("busy tracking did not advance seq=%s", got)
+	}
+	if rc.GetRaw().ZScore(ctx, "drivers:geo", id.String()).Err() != goredis.Nil || rc.GetRaw().Exists(ctx, "driver:h3_cell:"+id.String()).Val() != 0 || rc.GetRaw().SIsMember(ctx, "drivers:online", id.String()).Val() {
+		t.Fatal("BUSY tracking restored matching supply")
 	}
 }
 

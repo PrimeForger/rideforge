@@ -1,0 +1,13 @@
+[
+  {
+    "utc": "2026-12-09T05:27:24.248643+00:00",
+    "phase": "healthy_before",
+    "ready": {
+      "28082": 200,
+      "28084": 200,
+      "28085": 200,
+      "28086": 200
+    },
+    "states": "/rideforge-readiness-api-1-1 running 0 0\n/rideforge-readiness-api-2-1 running 0 0\n/rideforge-readiness-worker-1-1 running 0 0\n/rideforge-readiness-worker-2-1 running 0 0"
+  }
+]

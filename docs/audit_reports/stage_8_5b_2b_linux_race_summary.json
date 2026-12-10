@@ -1,0 +1,13 @@
+{
+  "scope": "Linux full Go race suite with PostgreSQL Redis and Kafka required; unchanged passing packages may be cached from initial run",
+  "test_pass_events": 298,
+  "package_pass_events": 28,
+  "failed": [],
+  "skipped_tests": [
+    [
+      "github.com/ashadashraf/ride-hail-app/internal/infrastructure/outbox",
+      "TestRelayProcessHelper"
+    ]
+  ],
+  "no_test_packages": 25
+}

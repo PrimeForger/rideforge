@@ -1,0 +1,26 @@
+[
+  {
+    "event_type": "driver.offline",
+    "error": "sql: no rows in result set",
+    "attempts": 3,
+    "driver_id": "4e1a8936-d149-4530-87df-5b2fba15c9ed",
+    "belongs_to_six_benchmark_driver_sets": false,
+    "failed_at": "2026-12-06T13:59:28.527673511Z"
+  },
+  {
+    "event_type": "driver.offline",
+    "error": "sql: no rows in result set",
+    "attempts": 3,
+    "driver_id": "745f783c-9a09-47cd-b361-581371ee709d",
+    "belongs_to_six_benchmark_driver_sets": false,
+    "failed_at": "2026-12-06T13:59:28.837779775Z"
+  },
+  {
+    "event_type": "driver.offline",
+    "error": "sql: no rows in result set",
+    "attempts": 3,
+    "driver_id": "8f7f5aa0-59e2-4cbd-ad28-8eebbbc14e70",
+    "belongs_to_six_benchmark_driver_sets": false,
+    "failed_at": "2026-12-06T13:59:29.143825457Z"
+  }
+]

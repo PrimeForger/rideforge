@@ -3124,3 +3124,16 @@ Controlled Break-Glass
 Primary Goal:
 Protect RideForge Identities, Secrets, Data, Services, and Infrastructure While Minimizing the Blast Radius of Compromise
 ```
+
+## Stage 8.5B.3 readiness implementation clarification (2026-12-07)
+
+Driver lifecycle commands use the existing HS256 verification architecture with
+an explicit rideforge-driver-lifecycle audience and assignment ownership checked
+inside the ride transaction. WS/location credentials retain rideforge-driver-ws;
+their scope is not silently broadened. Production issuance remains external; test
+signers are disposable helpers only. Existing accept/reject now use command scope.
+The new lifecycle body is bounded/strict and datastore errors stay behind port
+semantics. Optional standard Go profiling is disabled by default on a separate
+literal-loopback listener, never the public API/probe mux, with bounded duration
+and sampling. See docs/runbooks/stage_8_5b_profiling.md for private artifact handling.
+General availability-route authorization and trusted issuance remain launch work.

@@ -15,12 +15,12 @@ type ringLookup struct {
 	second uuid.UUID
 }
 
-func (l *ringLookup) GetDriversInCells(_ context.Context, _ []string, _ int) ([]uuid.UUID, error) {
+func (l *ringLookup) CellMembers(_ context.Context, _ string, _ int) ([]string, error) {
 	l.calls++
 	if l.calls == 1 {
-		return []uuid.UUID{l.first}, nil
+		return []string{l.first.String()}, nil
 	}
-	return []uuid.UUID{l.second}, nil
+	return []string{l.second.String()}, nil
 }
 
 func TestRingExpansionReachesEligibleDriverAfterIneligibleNearDriver(t *testing.T) {
@@ -42,7 +42,7 @@ func TestRingExpansionReachesEligibleDriverAfterIneligibleNearDriver(t *testing.
 	if err := expander.Search(ctx, state, filter); err != nil {
 		t.Fatal(err)
 	}
-	if lookup.calls != 2 || len(state.DriverIDs) != 1 || state.DriverIDs[0] != lookup.second {
+	if lookup.calls != 7 || len(state.DriverIDs) != 1 || state.DriverIDs[0] != lookup.second {
 		t.Fatalf("eligible farther driver not reached: calls=%d ids=%v", lookup.calls, state.DriverIDs)
 	}
 }

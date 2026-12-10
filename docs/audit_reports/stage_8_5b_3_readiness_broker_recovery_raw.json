@@ -1,0 +1,12 @@
+{
+  "busy_excluded_from_supply": true,
+  "busy_gps_accepted": true,
+  "completion_event_count": 1,
+  "driver_id": "22718ecb-8b1b-5663-ab6a-32969df00c53",
+  "duplicate_arrival_preserved_version": true,
+  "fresh_replacement_session_restored_supply": true,
+  "old_completion_preserved_revision": true,
+  "ride_id": "f77f782f-6923-45f2-a215-1d0fa9dc86b8",
+  "same_driver_total_completed": 5,
+  "terminal": "COMPLETED"
+}

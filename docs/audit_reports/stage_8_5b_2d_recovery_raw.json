@@ -1,0 +1,131 @@
+﻿{
+    "kafka_before_fault":  {
+                               "28086":  {
+                                             "kafka_events_processed_total{event_type=\"matching.retry\",result=\"success\"}":  1
+                                         },
+                               "28085":  {
+
+                                         }
+                           },
+    "pause_ms":  4000,
+    "before_kill":  {
+                        "id":  "4c2ea854-19d6-47e4-b893-2b8667599c46",
+                        "status":  "MATCHING",
+                        "dispatch_attempt":  1,
+                        "matching_deadline_at":  "2026-12-07T07:40:37.775228+00:00",
+                        "matching_max_attempts":  5,
+                        "matching_retry_interval_ms":  10000,
+                        "due":  "2026-12-07T07:38:48.021425+00:00",
+                        "remaining":  9.907933
+                    },
+    "note":  "Actual SIGKILL of both workers after committed retry scheduling; finite response pause aligned to a later retry due time. Metrics deltas only valid between the two post-restart fault snapshots.",
+    "postgres_samples":  [
+                             {
+                                 "postgres":  {
+                                                  "idle_in_transaction":  0,
+                                                  "blocked_backends":  0,
+                                                  "max_transaction_age_ms":  0
+                                              },
+                                 "utc":  "2026-12-07T07:39:39.2131365Z"
+                             },
+                             {
+                                 "postgres":  {
+                                                  "idle_in_transaction":  0,
+                                                  "blocked_backends":  0,
+                                                  "max_transaction_age_ms":  0
+                                              },
+                                 "utc":  "2026-12-07T07:39:39.8209031Z"
+                             },
+                             {
+                                 "postgres":  {
+                                                  "idle_in_transaction":  0,
+                                                  "blocked_backends":  0,
+                                                  "max_transaction_age_ms":  0
+                                              },
+                                 "utc":  "2026-12-07T07:39:40.6828563Z"
+                             },
+                             {
+                                 "postgres":  {
+                                                  "idle_in_transaction":  0,
+                                                  "blocked_backends":  0,
+                                                  "max_transaction_age_ms":  0
+                                              },
+                                 "utc":  "2026-12-07T07:39:41.2987560Z"
+                             },
+                             {
+                                 "postgres":  {
+                                                  "idle_in_transaction":  0,
+                                                  "blocked_backends":  0,
+                                                  "max_transaction_age_ms":  0
+                                              },
+                                 "utc":  "2026-12-07T07:39:41.9260253Z"
+                             },
+                             {
+                                 "postgres":  {
+                                                  "idle_in_transaction":  0,
+                                                  "blocked_backends":  0,
+                                                  "max_transaction_age_ms":  0
+                                              },
+                                 "utc":  "2026-12-07T07:39:42.8256123Z"
+                             },
+                             {
+                                 "postgres":  {
+                                                  "idle_in_transaction":  0,
+                                                  "blocked_backends":  0,
+                                                  "max_transaction_age_ms":  0
+                                              },
+                                 "utc":  "2026-12-07T07:39:43.4348323Z"
+                             },
+                             {
+                                 "postgres":  {
+                                                  "idle_in_transaction":  0,
+                                                  "blocked_backends":  0,
+                                                  "max_transaction_age_ms":  0
+                                              },
+                                 "utc":  "2026-12-07T07:39:44.0235095Z"
+                             },
+                             {
+                                 "postgres":  {
+                                                  "idle_in_transaction":  0,
+                                                  "blocked_backends":  0,
+                                                  "max_transaction_age_ms":  0
+                                              },
+                                 "utc":  "2026-12-07T07:39:44.6374842Z"
+                             },
+                             {
+                                 "postgres":  {
+                                                  "idle_in_transaction":  0,
+                                                  "blocked_backends":  0,
+                                                  "max_transaction_age_ms":  0
+                                              },
+                                 "utc":  "2026-12-07T07:39:45.3028713Z"
+                             },
+                             {
+                                 "postgres":  {
+                                                  "idle_in_transaction":  0,
+                                                  "blocked_backends":  0,
+                                                  "max_transaction_age_ms":  0
+                                              },
+                                 "utc":  "2026-12-07T07:39:45.9512251Z"
+                             }
+                         ],
+    "retry_after_restart":  {
+                                "id":  "4c2ea854-19d6-47e4-b893-2b8667599c46",
+                                "status":  "MATCHING",
+                                "dispatch_attempt":  4,
+                                "matching_deadline_at":  "2026-12-07T07:40:37.775228+00:00",
+                                "matching_max_attempts":  5,
+                                "matching_retry_interval_ms":  10000,
+                                "due":  "2026-12-07T07:39:38.070313+00:00",
+                                "remaining":  0.138377
+                            },
+    "kafka_after_fault":  {
+                              "28086":  {
+                                            "kafka_events_processed_total{event_type=\"matching.retry\",result=\"success\"}":  4,
+                                            "kafka_events_processed_total{event_type=\"ride.matching_failed\",result=\"success\"}":  1
+                                        },
+                              "28085":  {
+
+                                        }
+                          }
+}

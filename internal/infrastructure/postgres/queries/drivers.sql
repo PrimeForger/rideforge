@@ -40,6 +40,12 @@ SELECT d.id, d.status,
 -- name: DriverGetByID :one
 SELECT id, status, status_revision FROM drivers WHERE id=$1;
 
+-- name: DriverGetByIDForUpdateTx :one
+SELECT id, status, status_revision FROM drivers WHERE id=$1 FOR UPDATE;
+
+-- name: DriverHasActiveAssignmentTx :one
+SELECT EXISTS(SELECT 1 FROM rides WHERE driver_id=$1 AND status IN ('ACCEPTED','ARRIVED','STARTED'));
+
 -- name: DriverGetByIDs :many
 SELECT id, status FROM drivers WHERE id = ANY($1);
 
@@ -54,8 +60,8 @@ INSERT INTO drivers (id, status, lat, lng, status_revision)
 
 -- name: DriverInsertRideOfferTx :execrows
 INSERT INTO ride_driver_offers (ride_id, driver_id, status, attempt, expires_at)
-	SELECT $1, $2, $3, $4, clock_timestamp() + ($6::bigint * interval '1 millisecond') FROM rides
-	WHERE id = $1 AND status = 'MATCHING' AND dispatch_attempt = $5
+	SELECT $1, $2, $3, $4, LEAST(matching_deadline_at, clock_timestamp() + ($6::bigint * interval '1 millisecond')) FROM rides
+	WHERE id = $1 AND status = 'MATCHING' AND dispatch_attempt = $5 AND matching_deadline_at > clock_timestamp()
 	FOR UPDATE;
 
 -- name: DriverAcceptPendingOfferTx :execrows
@@ -64,7 +70,7 @@ UPDATE ride_driver_offers AS offer
     WHERE offer.ride_id = $1 AND offer.driver_id = $2
       AND offer.status = 'OFFERED'
       AND offer.expires_at > clock_timestamp()
-      AND offer.attempt = (SELECT dispatch_attempt FROM rides WHERE id = $1);
+      AND offer.attempt = (SELECT dispatch_attempt FROM rides WHERE id = $1 AND matching_deadline_at > clock_timestamp());
 
 -- name: DriverUpdatePendingOfferStatusTx :execrows
 UPDATE ride_driver_offers
@@ -128,3 +134,8 @@ UPDATE drivers
 			reserved_at = NULL
 		WHERE id = $1
 		AND status = 'RESERVED';
+-- name: DriverSaveOfferReservationTx :execrows
+UPDATE ride_driver_offers SET reservation_owner = $3 WHERE ride_id = $1 AND driver_id = $2 AND status = 'OFFERED';
+
+-- name: DriverGetOfferReservationTx :one
+SELECT COALESCE(reservation_owner, '00000000-0000-0000-0000-000000000000'::uuid) FROM ride_driver_offers WHERE ride_id = $1 AND driver_id = $2;

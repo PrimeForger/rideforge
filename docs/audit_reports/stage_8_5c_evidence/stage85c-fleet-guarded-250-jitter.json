@@ -1,0 +1,11 @@
+{
+  "cohort_ms": 2125.7545,
+  "drivers": 250,
+  "failure": false,
+  "mode": "jitter",
+  "old_session_rejected_and_new_sequence_accepted": true,
+  "recorded_utc": "2026-12-09T04:33:20.2016072Z",
+  "welcome_max_ms": 2116.262,
+  "welcome_p95_ms": 2088.1859,
+  "workers": 16
+}

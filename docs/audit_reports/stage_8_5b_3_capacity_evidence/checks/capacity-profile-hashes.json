@@ -1,0 +1,72 @@
+{
+  "api-1-allocs.pb": {
+    "bytes": 16360,
+    "sha256": "11f87350bab953455ab79f7187a308b99e14076f6aec610c5c35c5bf66d6ccc0",
+    "retention": "Private ignored diagnostic; not exported as raw memory/profile bytes"
+  },
+  "api-1-block.pb": {
+    "bytes": 7630,
+    "sha256": "4b206a6448a8fad4443d3b6c088c5d60dbac09b462909ea3ff9d1a9e4ffb83ec",
+    "retention": "Private ignored diagnostic; not exported as raw memory/profile bytes"
+  },
+  "api-1-cpu.pb": {
+    "bytes": 11771,
+    "sha256": "55a23c96379a96b6d3fc61664e55db4f66f1999cc5348662b26311ed03c66835",
+    "retention": "Private ignored diagnostic; not exported as raw memory/profile bytes"
+  },
+  "api-1-goroutine.pb": {
+    "bytes": 3122,
+    "sha256": "fdc3c2ae601ad8b7721d45e69fcebd2ed6c621244399d94379a0bef2a48bc251",
+    "retention": "Private ignored diagnostic; not exported as raw memory/profile bytes"
+  },
+  "api-1-heap.pb": {
+    "bytes": 15722,
+    "sha256": "ca99dff2021d2722522e9d28d0e4bd4405b7eb742dccc14445e65686c6f7208e",
+    "retention": "Private ignored diagnostic; not exported as raw memory/profile bytes"
+  },
+  "api-1-mutex.pb": {
+    "bytes": 10646,
+    "sha256": "76f42d993f3557088d8b6258b27b8f7d70455d5edad5d39627a7a5b2b90e3b86",
+    "retention": "Private ignored diagnostic; not exported as raw memory/profile bytes"
+  },
+  "api-cpu-top.txt": {
+    "bytes": 43558,
+    "sha256": "bb3d2d214e4635c976cd02b6ac204dfbc9539652e8bbf1019436691dfe99130d",
+    "retention": "Private ignored diagnostic; not exported as raw memory/profile bytes"
+  },
+  "worker-1-allocs.pb": {
+    "bytes": 17490,
+    "sha256": "0668f8d8f9bd35e42cd3e9c6f6be9da8c094fd843c0edeeece45208ad5dd8d31",
+    "retention": "Private ignored diagnostic; not exported as raw memory/profile bytes"
+  },
+  "worker-1-block.pb": {
+    "bytes": 7664,
+    "sha256": "df40a3143cb6d322390d0eff3e36e7217d966bc7aff9702ec42fb7944902a20b",
+    "retention": "Private ignored diagnostic; not exported as raw memory/profile bytes"
+  },
+  "worker-1-cpu.pb": {
+    "bytes": 13556,
+    "sha256": "128983083bd0027165622164a9cc160d2f786321d93e5fe04662d1c3eb343a3a",
+    "retention": "Private ignored diagnostic; not exported as raw memory/profile bytes"
+  },
+  "worker-1-goroutine.pb": {
+    "bytes": 3861,
+    "sha256": "cb9c05b498755da6a642b57d9998a28c374374691258bcc9635d9288fc450626",
+    "retention": "Private ignored diagnostic; not exported as raw memory/profile bytes"
+  },
+  "worker-1-heap.pb": {
+    "bytes": 17190,
+    "sha256": "ff0f72e94965de09da295f4f97f96bd218b820c2c0389b63af6dfb54a0ef3825",
+    "retention": "Private ignored diagnostic; not exported as raw memory/profile bytes"
+  },
+  "worker-1-mutex.pb": {
+    "bytes": 6376,
+    "sha256": "3815afc881e617daa1c1dc7641beafb0704adf8f4884f225298cc4d70b8ce6ab",
+    "retention": "Private ignored diagnostic; not exported as raw memory/profile bytes"
+  },
+  "worker-cpu-top.txt": {
+    "bytes": 52576,
+    "sha256": "3d8f817576229f6297c835079b0176653aaefdf75ce38e56a8f1edee7470502f",
+    "retention": "Private ignored diagnostic; not exported as raw memory/profile bytes"
+  }
+}

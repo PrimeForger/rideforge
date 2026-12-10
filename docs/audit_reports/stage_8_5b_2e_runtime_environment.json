@@ -1,0 +1,71 @@
+﻿{
+    "postgres":  {
+                     "postgres":  "PostgreSQL 15.13 (Debian 15.13-1.pgdg110+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 10.2.1-6) 10.2.1 20210110, 64-bit",
+                     "postgis":  "POSTGIS=\"3.5.2 dea6d0a\" [EXTENSION] PGSQL=\"150\" GEOS=\"3.9.0-CAPI-1.16.2\" PROJ=\"7.2.1 NETWORK_ENABLED=OFF URL_ENDPOINT=https://cdn.proj.org USER_WRITABLE_DIRECTORY=/var/lib/postgresql/.local/share/proj DATABASE_PATH=/usr/share/proj/proj.db\" (compiled against PROJ 7.2.1) LIBXML=\"2.9.10\" LIBJSON=\"0.15\" LIBPROTOBUF=\"1.3.3\" WAGYU=\"0.5.0 (Internal)\" TOPOLOGY",
+                     "migration":  8,
+                     "migration_dirty":  false,
+                     "pg_stat_statements":  false,
+                     "max_connections":  "100"
+                 },
+    "source_revision":  "4e2e0e857086454917d6964bc659fd4a8fd4a199",
+    "container_name_image_memorylimit_nanocpus":  [
+                                                      "\"/rideforge-acceptance-api-1-1\"|\"sha256:b5c873fa8b79c9f74f82669b8d2b308fcec3d24a21dee6e6a79ca5e2e1b43887\"|0|0",
+                                                      "\"/rideforge-acceptance-api-2-1\"|\"sha256:b3c1c8fe96f2a01faeb1834f12fd92e2590b017d228d99d64e2f535280ebe12a\"|0|0",
+                                                      "\"/rideforge-acceptance-worker-1-1\"|\"sha256:80cf2506514253004a17623df9a3a26cf5265270b9e17498be6a2d4f75d579f6\"|0|0",
+                                                      "\"/rideforge-acceptance-worker-2-1\"|\"sha256:a2a71fbf7687088447c41ba12b6395e4f12e50703fb16caa6275b6341b475264\"|0|0",
+                                                      "\"/rideforge-acceptance-postgres-1\"|\"sha256:2a60827705ad26af212f31ca6ed4884f9fa95fffbe7eed5be516fece1bca25f8\"|0|0",
+                                                      "\"/rideforge-acceptance-redis-1\"|\"sha256:7b5ee51c14cf5febd4adde3a4b6cced72efdf154df7e9a0383163b13e16e9091\"|0|0",
+                                                      "\"/rideforge-acceptance-redpanda-1\"|\"sha256:4d97c5ee32eb1a6ffd809ab1b111cc673c816b9407cfbc35f26dddad106e68c6\"|0|0"
+                                                  ],
+    "worker_env_values":  [
+                              "worker",
+                              "100ms",
+                              "10",
+                              "5",
+                              "false",
+                              ":8082"
+                          ],
+    "dirty_worktree":  true,
+    "reservation_ttl_seconds":  20,
+    "co_resident_workloads":  true,
+    "date":  "2026-12-07",
+    "dependency_images":  [
+                              "postgis/postgis:15-3.5",
+                              "redis:7.4.4",
+                              "redpandadata/redpanda:v24.3.10"
+                          ],
+    "docker_host":  "8|10299133952|Docker Desktop|28.4.0",
+    "worker_env_names":  [
+                             "RIDEFORGE_ROLE",
+                             "OUTBOX_POLL_INTERVAL",
+                             "DATABASE_MAX_OPEN_CONNS",
+                             "DATABASE_MAX_IDLE_CONNS",
+                             "TRACING_ENABLED",
+                             "PROBE_ADDR"
+                         ],
+    "background":  {
+                       "h3_reconciliation_seconds":  300,
+                       "offer_expiration_seconds":  1,
+                       "surge_refresh_seconds":  30,
+                       "heartbeat_recovery_seconds":  10,
+                       "demand_reconciliation_seconds":  300
+                   },
+    "application_binary_sha256":  [
+                                      "260908afac9e9989585163dfb1e5c3a82b29f3fd67210838a6528ad400d741f8  /usr/local/bin/rideforge"
+                                  ],
+    "discovery":  {
+                      "geo_rounds":  4,
+                      "transferred":  800,
+                      "resolution":  8,
+                      "cell_operations":  150,
+                      "raw":  200,
+                      "timeout_seconds":  2
+                  },
+    "builder_go":  "1.25.3",
+    "normal_nonrace_binary":  true,
+    "persisted_policy":  {
+                             "attempts":  5,
+                             "deadline_seconds":  120,
+                             "retry_seconds":  10
+                         }
+}

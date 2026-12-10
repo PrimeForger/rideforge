@@ -7,6 +7,8 @@ import (
 )
 
 type SearchState struct {
+	Work       *Work
+	RawLimit   int
 	CenterCell string
 
 	Budget SearchBudget

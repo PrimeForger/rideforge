@@ -1,0 +1,39 @@
+﻿{
+    "worker_after":  [
+                         "/rideforge-acceptance-worker-1-1|0|running|2026-12-07T09:30:27.258429879Z",
+                         "/rideforge-acceptance-worker-2-1|0|running|2026-12-07T09:30:27.264552349Z"
+                     ],
+    "worker_before":  [
+                          "/rideforge-acceptance-worker-1-1|0|running|2026-12-07T09:25:06.565858289Z",
+                          "/rideforge-acceptance-worker-2-1|0|running|2026-12-07T09:25:06.568983128Z"
+                      ],
+    "counter_delta_valid":  false,
+    "method":  "Actual SIGKILL of both worker processes after durable retry commit",
+    "before":  {
+                   "id":  "349bafb3-5a3c-4549-9742-3a4168becea4",
+                   "status":  "MATCHING",
+                   "dispatch_attempt":  1,
+                   "matching_deadline_at":  "2026-12-07T09:32:23.25684+00:00",
+                   "matching_max_attempts":  5,
+                   "matching_retry_interval_ms":  10000,
+                   "version":  2,
+                   "offers":  0,
+                   "retries":  1,
+                   "due":  "2026-12-07T09:30:33.400739+00:00",
+                   "terminal_events":  0
+               },
+    "after":  {
+                  "id":  "349bafb3-5a3c-4549-9742-3a4168becea4",
+                  "status":  "MATCHING_FAILED",
+                  "dispatch_attempt":  5,
+                  "matching_deadline_at":  "2026-12-07T09:32:23.25684+00:00",
+                  "matching_max_attempts":  5,
+                  "matching_retry_interval_ms":  10000,
+                  "version":  7,
+                  "offers":  0,
+                  "retries":  4,
+                  "due":  null,
+                  "terminal_events":  1
+              },
+    "result":  "docs/audit_reports/stage_8_5b_2e_worker_recovery_raw.json"
+}

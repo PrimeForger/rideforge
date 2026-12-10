@@ -4,12 +4,10 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
-	"errors"
 	"time"
 
 	appevents "github.com/ashadashraf/ride-hail-app/internal/application/events"
 	"github.com/ashadashraf/ride-hail-app/internal/application/location"
-	"github.com/ashadashraf/ride-hail-app/internal/domain/driver"
 	"github.com/ashadashraf/ride-hail-app/internal/domain/events"
 	"github.com/ashadashraf/ride-hail-app/internal/domain/outbox"
 	"github.com/ashadashraf/ride-hail-app/internal/infrastructure/redis"
@@ -51,6 +49,13 @@ func (s *DriverService) GoOnline(
 			return err
 		}
 
+		active, err := s.driverRepo.HasActiveAssignmentTx(ctx, tx, driverID)
+		if err != nil {
+			return err
+		}
+		if active {
+			return ports.ErrDriverUnavailable
+		}
 		driver.GoOnline()
 
 		if err := s.driverRepo.SaveTx(ctx, tx, driver); err != nil {
@@ -60,8 +65,8 @@ func (s *DriverService) GoOnline(
 		// Emit event
 		event := events.DriverOnlineEvent{
 			DriverID: driverID,
-			Lat:      lat,
-			Lng:      lng,
+			Lat:      &lat,
+			Lng:      &lng,
 		}
 
 		return s.emitEvent(ctx, tx, driverID, event)
@@ -120,34 +125,6 @@ func (s *DriverService) UpdateLocation(
 ) error {
 
 	return s.driverLocationService.ProcessLocation(ctx, "http", driverID, session, lat, lng, accuracy, speed, bearing, seq)
-}
-
-func (s *DriverService) CompleteRide(
-	ctx context.Context,
-	driverID uuid.UUID,
-) error {
-	var completedDriver *driver.Driver
-	err := s.txManager.WithinTx(ctx, func(tx *sql.Tx) error {
-		driver, err := s.driverRepo.GetByIDTx(ctx, tx, driverID)
-		if err != nil {
-			return err
-		}
-
-		driver.CompleteRide()
-
-		if err := s.driverRepo.SaveTx(ctx, tx, driver); err != nil {
-			return err
-		}
-		completedDriver = driver
-		return nil
-	})
-	if err != nil {
-		return err
-	}
-	if completedDriver == nil {
-		return errors.New("completed driver was not loaded")
-	}
-	return s.driverLocationService.MarkAvailable(ctx, driverID, completedDriver.StatusRevision)
 }
 
 func (s *DriverService) emitEvent(

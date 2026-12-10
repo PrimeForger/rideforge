@@ -1,0 +1,9 @@
+﻿"/rideforge-readiness-worker-1-1" "sha256:82e60d72089bc0b0f0f8cc71604a44bbea1dae8bcfc1a86091c666e4b04cbf94" "rideforge-readiness-worker-1" 0 "2026-12-08T08:22:56.596499469Z" false
+"/rideforge-readiness-worker-2-1" "sha256:82e60d72089bc0b0f0f8cc71604a44bbea1dae8bcfc1a86091c666e4b04cbf94" "rideforge-readiness-worker-2" 0 "2026-12-08T08:22:56.572157483Z" false
+"/rideforge-readiness-api-1-1" "sha256:82e60d72089bc0b0f0f8cc71604a44bbea1dae8bcfc1a86091c666e4b04cbf94" "rideforge-readiness-api-1" 0 "2026-12-08T08:22:56.598912735Z" false
+"/rideforge-readiness-api-2-1" "sha256:82e60d72089bc0b0f0f8cc71604a44bbea1dae8bcfc1a86091c666e4b04cbf94" "rideforge-readiness-api-2" 0 "2026-12-08T08:22:56.607941508Z" false
+"/rideforge-readiness-migrate-1" "sha256:39b59b389634e43bb3f2d4e94bc1edef0775ec2a9a3540ce6a2cf330e5daae55" "migrate/migrate:v4.18.3" 0 "2026-12-08T08:22:55.203362232Z" false
+"/rideforge-readiness-kafka-init-1" "sha256:4d97c5ee32eb1a6ffd809ab1b111cc673c816b9407cfbc35f26dddad106e68c6" "redpandadata/redpanda:v24.3.10" 0 "2026-12-08T08:22:55.259870079Z" false
+"/rideforge-readiness-postgres-1" "sha256:2a60827705ad26af212f31ca6ed4884f9fa95fffbe7eed5be516fece1bca25f8" "postgis/postgis:15-3.5" 0 "2026-12-08T08:22:44.239275705Z" false
+"/rideforge-readiness-redis-1" "sha256:7b5ee51c14cf5febd4adde3a4b6cced72efdf154df7e9a0383163b13e16e9091" "redis:7.4.4" 0 "2026-12-08T08:22:44.236333982Z" false
+"/rideforge-readiness-redpanda-1" "sha256:4d97c5ee32eb1a6ffd809ab1b111cc673c816b9407cfbc35f26dddad106e68c6" "redpandadata/redpanda:v24.3.10" 0 "2026-12-08T08:22:44.250402947Z" false

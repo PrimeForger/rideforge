@@ -1,0 +1,10 @@
+GROUP        matching-group
+COORDINATOR  0
+STATE        Stable
+BALANCER     range
+MEMBERS      2
+TOTAL-LAG    0
+
+TOPIC        PARTITION  CURRENT-OFFSET  LOG-START-OFFSET  LOG-END-OFFSET  LAG   MEMBER-ID                                                                                    CLIENT-ID                                               HOST
+ride.events  0          186             0                 186             0     rideforge@1d963bc8d9f6 (github.com/segmentio/kafka-go)-9380a935-958a-45e2-8c5b-ef3d1e4880bc  rideforge@1d963bc8d9f6 (github.com/segmentio/kafka-go)  172.23.0.5
+ride.events  1          220             0                 220             0     rideforge@d85baf37b454 (github.com/segmentio/kafka-go)-e8fa9323-e26f-4df4-91c2-3ff720aca728  rideforge@d85baf37b454 (github.com/segmentio/kafka-go)  172.23.0.6

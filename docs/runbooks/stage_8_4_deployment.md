@@ -45,4 +45,24 @@ For rollback, stop new workers and APIs, wait for in-flight operations to settle
 
 ## Verification command
 
+Discovery work settings `DISCOVERY_MAX_RAW_CANDIDATES` (default200) and `DISCOVERY_TIMEOUT` (default2s) are optional environment values for the worker. When overriding them in Compose, set the worker environment explicitly in an override; current topology defaults use Config.Load. No B2C schema migration, H3 resolution change, Redis reindex or location-client change is required. Existing pending matching work remains generation/deadline fenced. Roll out the compatible worker binary and observe bounded discovery metrics, authorization batches and transaction latency. Rollback to the prior migration-000008-compatible binary restores prior discovery limitations; do not clear durable rides, processed markers, pending outbox rows or spatial indexes.
+
+Stage 8.5B.2B adds `OUTBOX_POLL_INTERVAL` (default `100ms`, valid `50ms`–`2s`) to the shared Compose app environment; only worker roles run the relay. Recoverable relay-pass errors wait two seconds. The Kafka producer uses one-message batches with synchronous RequireAll and the existing ten-second write timeout. No extra database connection or migration is required beyond the applicable 000008 policy schema. Existing rows and fenced leases remain compatible across these B2B settings. Increase the interval to reduce idle SQL load, or deploy a migration-000008-compatible earlier binary to revert producer batching. Preserve durable rows/offsets and do not mix pre-policy binaries. See the B2B verification report for measured costs and rollback limits.
+
 With the local topology running, the Stage 8.4 integration test uses `STAGE84_API1_URL`, `STAGE84_API2_URL`, `POSTGRES_TEST_DSN`, `REDIS_TEST_ADDR`, `DRIVER_WS_JWT_SECRET`, and `RIDEFORGE_REQUIRE_STAGE84_TESTS=1`. Run `go test -tags=integration ./cmd/api -run TestStage84RealAPIWorkerOfferFlow -count=1`. The optional API termination variant also sets `STAGE84_EXPECT_API2_STOP=1`, `STAGE84_API2_PROBE_URL`, and `STAGE84_OFFER_READY_FILE`; stop `api-2` after the marker file appears. Use only disposable local services for failure injection.
+
+### Disposable capacity replicas
+
+`docker-compose.capacity.yml` extends this topology for controlled local comparisons,
+using the already built reference API/worker images and distinct probe ports.
+The capacity runner selects two or four APIs/workers and removes unused owned
+replicas on the next disposable reset. It never changes topic partitions.
+Four group members with two partitions still have only two assigned consumers;
+the other workers continue relays/reconciliation and consume connections/CPU.
+Eight application processes can reserve 80 PostgreSQL connections; the benchmark
+observer is capped at eight, with administration/monitoring needing the remainder
+of the configured 100. These local comparisons do not establish cloud capacity.
+The capacity override introduces no deployment schema or production setting.
+To roll back the experiment, recreate the disposable base topology without the
+override and remove only its owned orphan replicas. Preserve durable production
+data, topic offsets and all historical measurement artifacts.

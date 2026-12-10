@@ -1,0 +1,625 @@
+{
+  "method": "Direct saved observations; empirical linear-interpolated p99, one local trial. Ride windows reconstructed from saved index/rate plus observed schedule slip. No component percentiles added.",
+  "measured_start_utc": "2026-12-08T20:22:57.7498237Z",
+  "measured_end_utc": "2026-12-08T21:22:57.7498237Z",
+  "measured_seconds": 3600.0,
+  "interrupted": false,
+  "offer_ms": {
+    "n": 3000,
+    "mean": 256.5511,
+    "p50": 264.943,
+    "p95": 335.157,
+    "observed_max": 619.4067,
+    "p99": 379.732
+  },
+  "request_to_assignment_observation_ms": {
+    "n": 3000,
+    "mean": 474.0607,
+    "p50": 479.399,
+    "p95": 562.866,
+    "observed_max": 967.2429,
+    "p99": 689.615
+  },
+  "observations_total": 379625,
+  "measured_observations": 374985,
+  "observation_drops": 0,
+  "gps_slot_misses": 0,
+  "gps_overdue_misses": 0,
+  "gps_slot_waits": 0,
+  "eligibility_censored": 0,
+  "windows": {
+    "early_20min": {
+      "rides": 1000,
+      "completed": 1000,
+      "offer_ms": {
+        "n": 1000,
+        "mean": 255.4278,
+        "p50": 263.378,
+        "p95": 338.89,
+        "observed_max": 619.4067,
+        "p99": 459.569
+      },
+      "interfaces": {
+        "acceptance": {
+          "n": 1000,
+          "successes": 1000,
+          "latency_ms": {
+            "n": 1000,
+            "mean": 8.5512,
+            "p50": 4.763,
+            "p95": 31.074,
+            "observed_max": 178.6561,
+            "p99": 68.348
+          },
+          "failed": 0
+        },
+        "arrive": {
+          "n": 999,
+          "successes": 999,
+          "latency_ms": {
+            "n": 999,
+            "mean": 10.1934,
+            "p50": 5.893,
+            "p95": 33.871,
+            "observed_max": 188.0347,
+            "p99": 74.408
+          },
+          "failed": 0
+        },
+        "complete": {
+          "n": 994,
+          "successes": 994,
+          "latency_ms": {
+            "n": 994,
+            "mean": 13.1178,
+            "p50": 8.581,
+            "p95": 39.587,
+            "observed_max": 225.7515,
+            "p99": 83.157
+          },
+          "failed": 0
+        },
+        "gps_available": {
+          "n": 118592,
+          "successes": 118592,
+          "latency_ms": {
+            "n": 118592,
+            "mean": 3.4083,
+            "p50": 1.625,
+            "p95": 9.9,
+            "observed_max": 356.663,
+            "p99": 36.602
+          },
+          "failed": 0
+        },
+        "gps_busy": {
+          "n": 1403,
+          "successes": 1403,
+          "latency_ms": {
+            "n": 1403,
+            "mean": 2.5359,
+            "p50": 1.605,
+            "p95": 6.548,
+            "observed_max": 92.7521,
+            "p99": 23.879
+          },
+          "failed": 0
+        },
+        "ride_creation": {
+          "n": 1000,
+          "successes": 1000,
+          "latency_ms": {
+            "n": 1000,
+            "mean": 16.1632,
+            "p50": 11.504,
+            "p95": 39.489,
+            "observed_max": 246.6012,
+            "p99": 91.935
+          },
+          "failed": 0
+        },
+        "start": {
+          "n": 999,
+          "successes": 999,
+          "latency_ms": {
+            "n": 999,
+            "mean": 8.7519,
+            "p50": 5.784,
+            "p95": 28.24,
+            "observed_max": 95.8172,
+            "p99": 63.287
+          },
+          "failed": 0
+        }
+      }
+    },
+    "middle_20min": {
+      "rides": 1000,
+      "completed": 1000,
+      "offer_ms": {
+        "n": 1000,
+        "mean": 256.6335,
+        "p50": 264.611,
+        "p95": 332.27,
+        "observed_max": 535.3929,
+        "p99": 353.241
+      },
+      "interfaces": {
+        "acceptance": {
+          "n": 1000,
+          "successes": 1000,
+          "latency_ms": {
+            "n": 1000,
+            "mean": 6.7844,
+            "p50": 4.59,
+            "p95": 18.685,
+            "observed_max": 190.2894,
+            "p99": 37.808
+          },
+          "failed": 0
+        },
+        "arrive": {
+          "n": 1000,
+          "successes": 1000,
+          "latency_ms": {
+            "n": 1000,
+            "mean": 7.4486,
+            "p50": 5.627,
+            "p95": 17.463,
+            "observed_max": 149.006,
+            "p99": 36.693
+          },
+          "failed": 0
+        },
+        "complete": {
+          "n": 1000,
+          "successes": 1000,
+          "latency_ms": {
+            "n": 1000,
+            "mean": 10.3717,
+            "p50": 8.189,
+            "p95": 22.539,
+            "observed_max": 146.999,
+            "p99": 49.593
+          },
+          "failed": 0
+        },
+        "gps_available": {
+          "n": 118601,
+          "successes": 118601,
+          "latency_ms": {
+            "n": 118601,
+            "mean": 2.6414,
+            "p50": 1.61,
+            "p95": 6.89,
+            "observed_max": 290.9839,
+            "p99": 21.282
+          },
+          "failed": 0
+        },
+        "gps_busy": {
+          "n": 1398,
+          "successes": 1398,
+          "latency_ms": {
+            "n": 1398,
+            "mean": 2.3752,
+            "p50": 1.581,
+            "p95": 5.506,
+            "observed_max": 93.0455,
+            "p99": 20.791
+          },
+          "failed": 0
+        },
+        "ride_creation": {
+          "n": 1000,
+          "successes": 1000,
+          "latency_ms": {
+            "n": 1000,
+            "mean": 13.8261,
+            "p50": 11.069,
+            "p95": 28.699,
+            "observed_max": 192.2368,
+            "p99": 49.809
+          },
+          "failed": 0
+        },
+        "start": {
+          "n": 1000,
+          "successes": 1000,
+          "latency_ms": {
+            "n": 1000,
+            "mean": 7.0791,
+            "p50": 5.433,
+            "p95": 15.684,
+            "observed_max": 114.0739,
+            "p99": 33.579
+          },
+          "failed": 0
+        }
+      }
+    },
+    "late_20min": {
+      "rides": 1000,
+      "completed": 1000,
+      "offer_ms": {
+        "n": 1000,
+        "mean": 257.5921,
+        "p50": 266.972,
+        "p95": 334.942,
+        "observed_max": 483.9195,
+        "p99": 364.874
+      },
+      "interfaces": {
+        "acceptance": {
+          "n": 1000,
+          "successes": 1000,
+          "latency_ms": {
+            "n": 1000,
+            "mean": 6.0792,
+            "p50": 4.514,
+            "p95": 15.234,
+            "observed_max": 113.8862,
+            "p99": 34.194
+          },
+          "failed": 0
+        },
+        "arrive": {
+          "n": 1000,
+          "successes": 1000,
+          "latency_ms": {
+            "n": 1000,
+            "mean": 7.5065,
+            "p50": 5.487,
+            "p95": 17.661,
+            "observed_max": 134.555,
+            "p99": 38.608
+          },
+          "failed": 0
+        },
+        "complete": {
+          "n": 1000,
+          "successes": 1000,
+          "latency_ms": {
+            "n": 1000,
+            "mean": 10.569,
+            "p50": 8.101,
+            "p95": 24.785,
+            "observed_max": 210.1738,
+            "p99": 44.362
+          },
+          "failed": 0
+        },
+        "gps_available": {
+          "n": 118598,
+          "successes": 118598,
+          "latency_ms": {
+            "n": 118598,
+            "mean": 2.5274,
+            "p50": 1.612,
+            "p95": 6.733,
+            "observed_max": 216.7946,
+            "p99": 19.754
+          },
+          "failed": 0
+        },
+        "gps_busy": {
+          "n": 1401,
+          "successes": 1401,
+          "latency_ms": {
+            "n": 1401,
+            "mean": 1.8175,
+            "p50": 1.562,
+            "p95": 2.57,
+            "observed_max": 98.3919,
+            "p99": 8.398
+          },
+          "failed": 0
+        },
+        "ride_creation": {
+          "n": 1000,
+          "successes": 1000,
+          "latency_ms": {
+            "n": 1000,
+            "mean": 13.4706,
+            "p50": 11.13,
+            "p95": 25.744,
+            "observed_max": 107.1885,
+            "p99": 55.488
+          },
+          "failed": 0
+        },
+        "start": {
+          "n": 1000,
+          "successes": 1000,
+          "latency_ms": {
+            "n": 1000,
+            "mean": 6.9734,
+            "p50": 5.467,
+            "p95": 14.644,
+            "observed_max": 123.2369,
+            "p99": 33.281
+          },
+          "failed": 0
+        }
+      }
+    }
+  },
+  "safety": {
+    "samples_all": 711,
+    "measured_samples": 702,
+    "minimum_available_memory_bytes": 1085169664,
+    "minimum_disk_free_bytes": 17271357440,
+    "container_oom_observed": false,
+    "maximum_collection_seconds": 7.211834100075066
+  },
+  "periodic_recovery_counter_observations": {
+    "worker1": {},
+    "worker2": {}
+  },
+  "growth_error_samples": 0,
+  "persistent_growth_snapshots": [
+    {
+      "window": "early",
+      "utc": "2026-12-08T20:24:48.549057+00:00",
+      "relative_seconds": 110.799234,
+      "postgres": {
+        "database_bytes": 22901551,
+        "wal_bytes": 56352687,
+        "relations": [
+          {
+            "relname": "processed_events",
+            "heap_bytes": 147456,
+            "index_bytes": 155648,
+            "total_bytes": 335872
+          },
+          {
+            "relname": "ride_driver_offers",
+            "heap_bytes": 32768,
+            "index_bytes": 90112,
+            "total_bytes": 155648
+          },
+          {
+            "relname": "outbox_events",
+            "heap_bytes": 770048,
+            "index_bytes": 253952,
+            "total_bytes": 1064960
+          },
+          {
+            "relname": "drivers",
+            "heap_bytes": 114688,
+            "index_bytes": 57344,
+            "total_bytes": 204800
+          },
+          {
+            "relname": "rides",
+            "heap_bytes": 32768,
+            "index_bytes": 106496,
+            "total_bytes": 172032
+          }
+        ],
+        "rows": {
+          "rides": 93,
+          "offers": 279,
+          "outbox": 1509,
+          "markers": 1782
+        }
+      },
+      "broker_data_kib": 311444
+    },
+    {
+      "window": "middle",
+      "utc": "2026-12-08T20:53:06.916761+00:00",
+      "relative_seconds": 1809.166938,
+      "postgres": {
+        "database_bytes": 37147439,
+        "wal_bytes": 123815112,
+        "relations": [
+          {
+            "relname": "processed_events",
+            "heap_bytes": 1712128,
+            "index_bytes": 1622016,
+            "total_bytes": 3366912
+          },
+          {
+            "relname": "ride_driver_offers",
+            "heap_bytes": 573440,
+            "index_bytes": 614400,
+            "total_bytes": 1220608
+          },
+          {
+            "relname": "outbox_events",
+            "heap_bytes": 8306688,
+            "index_bytes": 1433600,
+            "total_bytes": 9781248
+          },
+          {
+            "relname": "drivers",
+            "heap_bytes": 114688,
+            "index_bytes": 57344,
+            "total_bytes": 204800
+          },
+          {
+            "relname": "rides",
+            "heap_bytes": 401408,
+            "index_bytes": 270336,
+            "total_bytes": 704512
+          }
+        ],
+        "rows": {
+          "rides": 1508,
+          "offers": 4524,
+          "outbox": 17074,
+          "markers": 21592
+        }
+      },
+      "broker_data_kib": 311444
+    },
+    {
+      "window": "late",
+      "utc": "2026-12-08T21:22:24.873396+00:00",
+      "relative_seconds": 3567.123573,
+      "postgres": {
+        "database_bytes": 51565359,
+        "wal_bytes": 212323374,
+        "relations": [
+          {
+            "relname": "processed_events",
+            "heap_bytes": 3260416,
+            "index_bytes": 3153920,
+            "total_bytes": 6447104
+          },
+          {
+            "relname": "ride_driver_offers",
+            "heap_bytes": 1024000,
+            "index_bytes": 1097728,
+            "total_bytes": 2154496
+          },
+          {
+            "relname": "outbox_events",
+            "heap_bytes": 16130048,
+            "index_bytes": 2719744,
+            "total_bytes": 18890752
+          },
+          {
+            "relname": "drivers",
+            "heap_bytes": 114688,
+            "index_bytes": 57344,
+            "total_bytes": 204800
+          },
+          {
+            "relname": "rides",
+            "heap_bytes": 778240,
+            "index_bytes": 450560,
+            "total_bytes": 1261568
+          }
+        ],
+        "rows": {
+          "rides": 2973,
+          "offers": 8919,
+          "outbox": 33189,
+          "markers": 42102
+        }
+      },
+      "broker_data_kib": 311444
+    }
+  ],
+  "runtime_snapshots": [
+    {
+      "window": "early",
+      "utc": "2026-12-08T20:24:48.642820+00:00",
+      "relative_seconds": 110.892997,
+      "roles": {
+        "api1": {
+          "go_goroutines": 534.0,
+          "go_memstats_heap_alloc_bytes": 20959584.0,
+          "go_memstats_alloc_bytes_total": 187811904.0,
+          "process_resident_memory_bytes": 71159808.0,
+          "go_gc_duration_seconds_sum": 0.003240452,
+          "process_cpu_seconds_total": 15.03
+        },
+        "api2": {
+          "go_goroutines": 533.0,
+          "go_memstats_heap_alloc_bytes": 28978376.0,
+          "go_memstats_alloc_bytes_total": 37376064.0,
+          "process_resident_memory_bytes": 65445888.0,
+          "go_gc_duration_seconds_sum": 0.001283018,
+          "process_cpu_seconds_total": 3.41
+        },
+        "worker1": {
+          "go_goroutines": 29.0,
+          "go_memstats_heap_alloc_bytes": 3161216.0,
+          "go_memstats_alloc_bytes_total": 75146920.0,
+          "process_resident_memory_bytes": 33214464.0,
+          "go_gc_duration_seconds_sum": 0.012155643,
+          "process_cpu_seconds_total": 6.74
+        },
+        "worker2": {
+          "go_goroutines": 28.0,
+          "go_memstats_heap_alloc_bytes": 3766232.0,
+          "go_memstats_alloc_bytes_total": 70630744.0,
+          "process_resident_memory_bytes": 32894976.0,
+          "go_gc_duration_seconds_sum": 0.010241955,
+          "process_cpu_seconds_total": 6.09
+        }
+      }
+    },
+    {
+      "window": "middle",
+      "utc": "2026-12-08T20:52:51.771752+00:00",
+      "relative_seconds": 1794.021929,
+      "roles": {
+        "api1": {
+          "go_goroutines": 533.0,
+          "go_memstats_heap_alloc_bytes": 21322976.0,
+          "go_memstats_alloc_bytes_total": 2320538280.0,
+          "process_resident_memory_bytes": 71311360.0,
+          "go_gc_duration_seconds_sum": 0.046881516,
+          "process_cpu_seconds_total": 182.19
+        },
+        "api2": {
+          "go_goroutines": 533.0,
+          "go_memstats_heap_alloc_bytes": 22355608.0,
+          "go_memstats_alloc_bytes_total": 309690904.0,
+          "process_resident_memory_bytes": 67772416.0,
+          "go_gc_duration_seconds_sum": 0.014222222,
+          "process_cpu_seconds_total": 42.2
+        },
+        "worker1": {
+          "go_goroutines": 28.0,
+          "go_memstats_heap_alloc_bytes": 3098968.0,
+          "go_memstats_alloc_bytes_total": 987303064.0,
+          "process_resident_memory_bytes": 36556800.0,
+          "go_gc_duration_seconds_sum": 0.206574692,
+          "process_cpu_seconds_total": 86.89
+        },
+        "worker2": {
+          "go_goroutines": 30.0,
+          "go_memstats_heap_alloc_bytes": 3612232.0,
+          "go_memstats_alloc_bytes_total": 963023600.0,
+          "process_resident_memory_bytes": 36274176.0,
+          "go_gc_duration_seconds_sum": 0.115191468,
+          "process_cpu_seconds_total": 84.83
+        }
+      }
+    },
+    {
+      "window": "late",
+      "utc": "2026-12-08T21:21:54.159849+00:00",
+      "relative_seconds": 3536.410026,
+      "roles": {
+        "api1": {
+          "go_goroutines": 533.0,
+          "go_memstats_heap_alloc_bytes": 24074664.0,
+          "go_memstats_alloc_bytes_total": 4527829376.0,
+          "process_resident_memory_bytes": 72417280.0,
+          "go_gc_duration_seconds_sum": 0.088040009,
+          "process_cpu_seconds_total": 348.39
+        },
+        "api2": {
+          "go_goroutines": 533.0,
+          "go_memstats_heap_alloc_bytes": 18247472.0,
+          "go_memstats_alloc_bytes_total": 594407152.0,
+          "process_resident_memory_bytes": 70680576.0,
+          "go_gc_duration_seconds_sum": 0.021978093,
+          "process_cpu_seconds_total": 80.87
+        },
+        "worker1": {
+          "go_goroutines": 28.0,
+          "go_memstats_heap_alloc_bytes": 3996024.0,
+          "go_memstats_alloc_bytes_total": 1923947048.0,
+          "process_resident_memory_bytes": 39956480.0,
+          "go_gc_duration_seconds_sum": 0.359901963,
+          "process_cpu_seconds_total": 166.73
+        },
+        "worker2": {
+          "go_goroutines": 28.0,
+          "go_memstats_heap_alloc_bytes": 3701464.0,
+          "go_memstats_alloc_bytes_total": 1915020032.0,
+          "process_resident_memory_bytes": 38113280.0,
+          "go_gc_duration_seconds_sum": 0.239012393,
+          "process_cpu_seconds_total": 166.39
+        }
+      }
+    }
+  ]
+}

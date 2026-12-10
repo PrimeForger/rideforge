@@ -1,0 +1,187 @@
+{
+  "capacity-500-sustained-gen16-64": {
+    "sample_count": 351,
+    "median_window_samples": 35,
+    "roles": {
+      "api1": {
+        "process_resident_memory_bytes": {
+          "first_tenth_median": 62545920.0,
+          "last_tenth_median": 68145152.0
+        },
+        "go_memstats_heap_alloc_bytes": {
+          "first_tenth_median": 20375360.0,
+          "last_tenth_median": 20203568.0
+        },
+        "go_goroutines": {
+          "first_tenth_median": 533.0,
+          "last_tenth_median": 532.0
+        },
+        "process_open_fds": {
+          "first_tenth_median": 273.0,
+          "last_tenth_median": 272.0
+        }
+      },
+      "api2": {
+        "process_resident_memory_bytes": {
+          "first_tenth_median": 58662912.0,
+          "last_tenth_median": 64188416.0
+        },
+        "go_memstats_heap_alloc_bytes": {
+          "first_tenth_median": 19122384.0,
+          "last_tenth_median": 20239712.0
+        },
+        "go_goroutines": {
+          "first_tenth_median": 532.0,
+          "last_tenth_median": 532.0
+        },
+        "process_open_fds": {
+          "first_tenth_median": 267.0,
+          "last_tenth_median": 268.0
+        }
+      },
+      "worker1": {
+        "process_resident_memory_bytes": {
+          "first_tenth_median": 34201600.0,
+          "last_tenth_median": 37818368.0
+        },
+        "go_memstats_heap_alloc_bytes": {
+          "first_tenth_median": 3389608.0,
+          "last_tenth_median": 3646744.0
+        },
+        "go_goroutines": {
+          "first_tenth_median": 29.0,
+          "last_tenth_median": 28.0
+        },
+        "process_open_fds": {
+          "first_tenth_median": 18.0,
+          "last_tenth_median": 18.0
+        }
+      },
+      "worker2": {
+        "process_resident_memory_bytes": {
+          "first_tenth_median": 36937728.0,
+          "last_tenth_median": 39878656.0
+        },
+        "go_memstats_heap_alloc_bytes": {
+          "first_tenth_median": 3455152.0,
+          "last_tenth_median": 3582376.0
+        },
+        "go_goroutines": {
+          "first_tenth_median": 30.0,
+          "last_tenth_median": 28.0
+        },
+        "process_open_fds": {
+          "first_tenth_median": 18.0,
+          "last_tenth_median": 18.0
+        }
+      }
+    },
+    "vm_counter_deltas": {
+      "pswpin": 5,
+      "pswpout": 0,
+      "pgmajfault": 25,
+      "oom_kill": 0
+    },
+    "observed_oom_killed": false,
+    "sampled_connection_max": 18
+  },
+  "capacity-1000-slotwait-sustained": {
+    "sample_count": 346,
+    "median_window_samples": 34,
+    "roles": {
+      "api1": {
+        "process_resident_memory_bytes": {
+          "first_tenth_median": 92286976.0,
+          "last_tenth_median": 99340288.0
+        },
+        "go_memstats_heap_alloc_bytes": {
+          "first_tenth_median": 38092172.0,
+          "last_tenth_median": 38824660.0
+        },
+        "go_goroutines": {
+          "first_tenth_median": 1033.0,
+          "last_tenth_median": 1032.0
+        },
+        "process_open_fds": {
+          "first_tenth_median": 526.0,
+          "last_tenth_median": 539.0
+        }
+      },
+      "api2": {
+        "process_resident_memory_bytes": {
+          "first_tenth_median": 82153472.0,
+          "last_tenth_median": 96735232.0
+        },
+        "go_memstats_heap_alloc_bytes": {
+          "first_tenth_median": 35193180.0,
+          "last_tenth_median": 39007708.0
+        },
+        "go_goroutines": {
+          "first_tenth_median": 1032.0,
+          "last_tenth_median": 1032.0
+        },
+        "process_open_fds": {
+          "first_tenth_median": 519.0,
+          "last_tenth_median": 520.0
+        }
+      },
+      "worker1": {
+        "process_resident_memory_bytes": {
+          "first_tenth_median": 34148352.0,
+          "last_tenth_median": 41164800.0
+        },
+        "go_memstats_heap_alloc_bytes": {
+          "first_tenth_median": 3261224.0,
+          "last_tenth_median": 3267832.0
+        },
+        "go_goroutines": {
+          "first_tenth_median": 29.0,
+          "last_tenth_median": 28.0
+        },
+        "process_open_fds": {
+          "first_tenth_median": 19.0,
+          "last_tenth_median": 18.0
+        }
+      },
+      "worker2": {
+        "process_resident_memory_bytes": {
+          "first_tenth_median": 36673536.0,
+          "last_tenth_median": 40144896.0
+        },
+        "go_memstats_heap_alloc_bytes": {
+          "first_tenth_median": 3370320.0,
+          "last_tenth_median": 3283688.0
+        },
+        "go_goroutines": {
+          "first_tenth_median": 29.0,
+          "last_tenth_median": 28.0
+        },
+        "process_open_fds": {
+          "first_tenth_median": 19.0,
+          "last_tenth_median": 19.0
+        }
+      }
+    },
+    "vm_counter_deltas": {
+      "pswpin": 220,
+      "pswpout": 0,
+      "pgmajfault": 151,
+      "oom_kill": 0
+    },
+    "observed_oom_killed": false,
+    "sampled_connection_max": 24
+  },
+  "storage_diagnostic_failed_generator_run": {
+    "interval_seconds": 1345.876615,
+    "wal_bytes_delta": 52760165,
+    "wal_bytes_per_second": 39201.338675462466,
+    "relation_bytes_delta": {
+      "processed_events": 2228224,
+      "ride_driver_offers": 778240,
+      "outbox_events": 6578176,
+      "drivers": 0,
+      "rides": 409600
+    },
+    "scope": "Two readbacks during the generator-failed500driver run; not a clean sustained pass or production forecast."
+  }
+}

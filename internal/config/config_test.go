@@ -5,6 +5,49 @@ import (
 	"time"
 )
 
+func TestDiscoveryBudgetValidation(t *testing.T) {
+	t.Setenv("DATABASE_URL", "postgres://localhost/rideforge")
+	t.Setenv("RIDEFORGE_ROLE", "worker")
+	for _, raw := range []string{"0", "2001", "-1"} {
+		t.Setenv("DISCOVERY_MAX_RAW_CANDIDATES", raw)
+		if Load().ValidateRuntime() == nil {
+			t.Fatalf("accepted raw cap %s", raw)
+		}
+	}
+	t.Setenv("DISCOVERY_MAX_RAW_CANDIDATES", "200")
+	for _, raw := range []string{"0s", "11s", "bad"} {
+		t.Setenv("DISCOVERY_TIMEOUT", raw)
+		if Load().ValidateRuntime() == nil {
+			t.Fatalf("accepted timeout %s", raw)
+		}
+	}
+	t.Setenv("DISCOVERY_TIMEOUT", "2s")
+	if err := Load().ValidateRuntime(); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestOutboxPollingBounds(t *testing.T) {
+	t.Setenv("DATABASE_URL", "postgres://localhost/rideforge")
+	t.Setenv("RIDEFORGE_ROLE", "worker")
+	for _, raw := range []string{"1ms", "3s", "invalid", "0s"} {
+		t.Run(raw, func(t *testing.T) {
+			t.Setenv("OUTBOX_POLL_INTERVAL", raw)
+			if err := Load().ValidateRuntime(); err == nil {
+				t.Fatal("invalid relay interval accepted")
+			}
+		})
+	}
+	for _, raw := range []string{"50ms", "100ms", "2s"} {
+		t.Run(raw, func(t *testing.T) {
+			t.Setenv("OUTBOX_POLL_INTERVAL", raw)
+			if err := Load().ValidateRuntime(); err != nil {
+				t.Fatal(err)
+			}
+		})
+	}
+}
+
 func TestLoadDatabaseSettings(t *testing.T) {
 	t.Setenv("DATABASE_URL", "postgres://db.example/rideforge")
 	t.Setenv("DATABASE_CONNECT_TIMEOUT", "-1s")

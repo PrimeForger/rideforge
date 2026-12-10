@@ -1,0 +1,55 @@
+{
+  "case": "periodic-workers",
+  "started_utc": "2026-12-09T05:20:35.377766+00:00",
+  "driver_id": "22718ecb-8b1b-5663-ab6a-32969df00c53",
+  "trip_id": "e745488d-d7a8-4090-8107-f820495fecfb",
+  "no_supply_ride": "16c5f447-f5f2-4d79-ac3a-ed8cca1c0306",
+  "before": {
+    "at": "2026-12-09T05:20:47.65953+00:00",
+    "rides": [
+      {
+        "id": "e745488d-d7a8-4090-8107-f820495fecfb",
+        "status": "STARTED",
+        "dispatch_attempt": 2,
+        "version": 6
+      },
+      {
+        "id": "16c5f447-f5f2-4d79-ac3a-ed8cca1c0306",
+        "status": "MATCHING",
+        "dispatch_attempt": 1,
+        "version": 2
+      }
+    ]
+  },
+  "processes_before": "/rideforge-readiness-api-1-1 86616 0\n/rideforge-readiness-api-2-1 86599 0\n/rideforge-readiness-worker-1-1 86623 0\n/rideforge-readiness-worker-2-1 86503 0",
+  "flush_started_utc": "2026-12-09T05:20:47.658567+00:00",
+  "flush_transaction_reply": "OK\nQUEUED\nQUEUED\nOK\n0",
+  "status_recovered_utc": "2026-12-09T05:24:12.522568+00:00",
+  "terminal_demand_not_resurrected": true,
+  "processes_after_rebuild": "/rideforge-readiness-api-1-1 86616 0\n/rideforge-readiness-api-2-1 86599 0\n/rideforge-readiness-worker-1-1 86623 0\n/rideforge-readiness-worker-2-1 86503 0",
+  "probe_exit_code": 0,
+  "final": {
+    "at": "2026-12-09T05:24:15.265184+00:00",
+    "rides": [
+      {
+        "id": "16c5f447-f5f2-4d79-ac3a-ed8cca1c0306",
+        "status": "MATCHING_FAILED",
+        "dispatch_attempt": 5,
+        "version": 7
+      },
+      {
+        "id": "e745488d-d7a8-4090-8107-f820495fecfb",
+        "status": "COMPLETED",
+        "dispatch_attempt": 2,
+        "version": 7
+      }
+    ]
+  },
+  "passed": true,
+  "finished_utc": "2026-12-09T05:24:18.743780+00:00",
+  "sampler_complete": {
+    "status": "completed",
+    "samples": 41,
+    "ended_utc": "2026-12-09T05:24:18.726558+00:00"
+  }
+}

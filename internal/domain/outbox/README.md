@@ -10,6 +10,7 @@ Defines the outbox event entity ensuring at-least-once asynchronous event publis
 `github.com/google/uuid`, `time`. Pure domain.
 
 ## Invariants & Gotchas
+Event.Delay carries an initial publication delay; the PostgreSQL adapter computes eligibility from its database clock. Delayed rows retain aggregate order.
 Outbox records must be inserted inside the same database transaction as the state change they announce (e.g. creating a ride or accepting an offer). `NewEvent` assigns a stable outbox row ID and an application timestamp; the PostgreSQL adapter assigns publication order when inserting the event. The JSON envelope inside `Payload` has its own stable event ID for consumer deduplication.
 
 ## Human-Approval Required

@@ -1,0 +1,15 @@
+﻿{
+    "method":  "actual container interruption",
+    "ended_utc":  "2026-12-07T12:47:45.0271954Z",
+    "started_utc":  "2026-12-07T12:47:32.0936752Z",
+    "stopped_utc":  "2026-12-07T12:47:34.2875639Z",
+    "during":  [
+                   "COMPLETED",
+                   "0"
+               ],
+    "exit_code":  0,
+    "restored_utc":  "2026-12-07T12:47:35.6416122Z",
+    "startup_reconciliation":  true,
+    "result":  "docs\\audit_reports\\stage_8_5b_3_readiness_redis_recovery_raw.json",
+    "fault":  "redis"
+}

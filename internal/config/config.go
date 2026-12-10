@@ -31,6 +31,8 @@ type RealtimeConfig struct {
 }
 
 type MatchingConfig struct {
+	DiscoveryMaxRaw       int
+	DiscoveryTimeout      time.Duration
 	SparseDriverThreshold int
 	DenseDriverThreshold  int
 }
@@ -124,6 +126,7 @@ type ExpansionProfileConfig struct {
 }
 
 type Config struct {
+	Profiling               ProfilingConfig
 	Role                    string
 	ProbeAddr               string
 	ShutdownTimeout         time.Duration
@@ -136,6 +139,7 @@ type Config struct {
 	RedisAddr               string
 	KafkaBrokers            string
 	KafkaConsumerGroup      string
+	OutboxPollInterval      time.Duration
 	HTTPAddr                string
 	DriverWSJWTSecret       string
 	OfferBatchSize          int
@@ -161,6 +165,7 @@ type Config struct {
 
 func Load() *Config {
 	cfg := &Config{
+		Profiling:               loadProfiling(),
 		Role:                    getString("RIDEFORGE_ROLE", "api"),
 		ProbeAddr:               getString("PROBE_ADDR", ":8082"),
 		ShutdownTimeout:         getDuration("SHUTDOWN_TIMEOUT", 15*time.Second),
@@ -173,6 +178,7 @@ func Load() *Config {
 		RedisAddr:               getString("REDIS_ADDR", "localhost:6379"),
 		KafkaBrokers:            getString("KAFKA_BROKERS", "localhost:9092"),
 		KafkaConsumerGroup:      getString("KAFKA_CONSUMER_GROUP", "matching-group"),
+		OutboxPollInterval:      getDuration("OUTBOX_POLL_INTERVAL", 100*time.Millisecond),
 		HTTPAddr:                getString("HTTP_ADDR", ":8080"),
 		DriverWSJWTSecret:       os.Getenv("DRIVER_WS_JWT_SECRET"),
 		OfferBatchSize:          getInt("OFFER_BATCH_SIZE", 3),
@@ -199,6 +205,8 @@ func Load() *Config {
 			HeartbeatRecoveryIntervalSeconds: getInt("HEARTBEAT_RECOVERY_INTERVAL_SECONDS", 10),
 		},
 		Matching: MatchingConfig{
+			DiscoveryMaxRaw:       getInt("DISCOVERY_MAX_RAW_CANDIDATES", 200),
+			DiscoveryTimeout:      getDuration("DISCOVERY_TIMEOUT", 2*time.Second),
 			SparseDriverThreshold: getInt("MATCHING_SPARSE_DRIVER_THRESHOLD", 5),
 			DenseDriverThreshold:  getInt("MATCHING_DENSE_DRIVER_THRESHOLD", 25),
 		},
@@ -288,6 +296,29 @@ func Load() *Config {
 
 // ValidateRuntime rejects settings that would start a partial or unbounded role.
 func (cfg *Config) ValidateRuntime() error {
+	if err := cfg.Profiling.Validate(); err != nil {
+		return err
+	}
+	if cfg.Matching.DiscoveryMaxRaw < 1 || cfg.Matching.DiscoveryMaxRaw > 2000 {
+		return fmt.Errorf("DISCOVERY_MAX_RAW_CANDIDATES must be 1..2000")
+	}
+	if cfg.Matching.DiscoveryTimeout < 100*time.Millisecond || cfg.Matching.DiscoveryTimeout > 10*time.Second {
+		return fmt.Errorf("DISCOVERY_TIMEOUT must be 100ms..10s")
+	}
+	if raw := os.Getenv("DISCOVERY_TIMEOUT"); raw != "" {
+		if _, err := time.ParseDuration(raw); err != nil {
+			return fmt.Errorf("DISCOVERY_TIMEOUT: %w", err)
+		}
+	}
+	if raw := os.Getenv("OUTBOX_POLL_INTERVAL"); raw != "" {
+		if _, err := time.ParseDuration(raw); err != nil {
+			return fmt.Errorf("OUTBOX_POLL_INTERVAL must be a duration: %w", err)
+		}
+	}
+	if cfg.OutboxPollInterval < 50*time.Millisecond || cfg.OutboxPollInterval > 2*time.Second {
+		return fmt.Errorf("OUTBOX_POLL_INTERVAL must be 50ms..2s")
+	}
+
 	if cfg.Role != "api" && cfg.Role != "worker" {
 		return fmt.Errorf("RIDEFORGE_ROLE must be api or worker")
 	}

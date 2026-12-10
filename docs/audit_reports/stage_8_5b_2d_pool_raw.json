@@ -1,0 +1,20 @@
+[
+  {
+    "component_matching_concurrency": 2,
+    "in_use_at_barrier": 2,
+    "pool_wait_count_delta": 0,
+    "pool_wait_duration_sum_ms": 0,
+    "elapsed_ms": 59.1736,
+    "infrastructure_failures": 0,
+    "committed_generations": 2
+  },
+  {
+    "component_matching_concurrency": 10,
+    "in_use_at_barrier": 10,
+    "pool_wait_count_delta": 10,
+    "pool_wait_duration_sum_ms": 19573.025,
+    "elapsed_ms": 2065.3985,
+    "infrastructure_failures": 1,
+    "committed_generations": 9
+  }
+]

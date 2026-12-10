@@ -1749,3 +1749,14 @@ The document is complete only when the implementation/design preserves:
 □ Geo remains independent of final ranking and assignment
 ```
 
+## Implemented tracking/supply boundary ? Stage 8.5B.3 readiness
+
+The authenticated atomic location path now accepts ONLINE and BUSY projections.
+ONLINE updates eligible GEO/H3/online membership; BUSY retains accepted location,
+session, sequence and heartbeat while removing those matching memberships.
+OFFLINE rejects. PostgreSQL remains authoritative during projection lag; discovery
+is derived and authorization/assignment checks remain separate. Completion's new
+status revision clears heartbeat/membership, requiring another current packet.
+No per-GPS PostgreSQL query or second tracking index was added. Existing exact
+snapshot repair, stale-session rejection and revision fences remain in force.
+See [the lifecycle runbook](../runbooks/ride_lifecycle.md) for the command boundary.

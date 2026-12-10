@@ -2,6 +2,15 @@ package search
 
 import "testing"
 
+func TestInitialDensityProbeIsPreservedWhenFirstProfileIsSelected(t *testing.T) {
+	b := NewSearchBudget(50, 1)
+	b.ConsumeCells(1)
+	b.ConfigureLimits(1, 3, 50)
+	if b.RemainingCells != 2 {
+		t.Fatalf("initial density probe was replenished: %+v", b)
+	}
+}
+
 func TestConfigureLimitsPreservesConsumedCellsAndRings(t *testing.T) {
 	budget := NewSearchBudget(10, 3)
 	budget.ConfigureLimits(3, 5, 10)

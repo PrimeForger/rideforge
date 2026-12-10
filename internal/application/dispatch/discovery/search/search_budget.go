@@ -24,6 +24,9 @@ func NewSearchBudget(
 
 		MaxRing:        maxRing,
 		RemainingRings: maxRing + 1,
+		// Charge density probes before the first profile is selected.
+		MaxCells:       150,
+		RemainingCells: 150,
 	}
 }
 

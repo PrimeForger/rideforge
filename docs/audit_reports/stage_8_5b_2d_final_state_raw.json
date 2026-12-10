@@ -1,0 +1,28 @@
+﻿{
+    "note":  "Final real Redis hash, PostgreSQL uniqueness query and internal Redpanda rpk inspection; watermarks observed before disposable stack cleanup.",
+    "consumer_group":  {
+                           "members":  2,
+                           "total_lag":  0,
+                           "state":  "Stable"
+                       },
+    "conflicting_active_assignments":  0,
+    "dlq_partition_high_watermarks":  {
+                                          "partition0":  0,
+                                          "partition1":  0
+                                      },
+    "date":  "2026-12-07",
+    "worker_recovery_final":  {
+                                  "id":  "4c2ea854-19d6-47e4-b893-2b8667599c46",
+                                  "status":  "MATCHING_FAILED",
+                                  "dispatch_attempt":  5,
+                                  "matching_deadline_at":  "2026-12-07T07:40:37.775228+00:00",
+                                  "matching_max_attempts":  5,
+                                  "matching_retry_interval_ms":  10000,
+                                  "version":  7,
+                                  "offers":  0
+                              },
+    "targeted_failure_demand":  {
+                                    "active":  0,
+                                    "version":  7
+                                }
+}

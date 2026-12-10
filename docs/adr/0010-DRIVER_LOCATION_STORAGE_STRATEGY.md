@@ -2216,3 +2216,13 @@ Dedicated Durable Pipeline / Storage When Required
 ```
 
 This decision establishes the RideForge driver-location storage strategy and provides the foundation for dispatch, matching, smart dispatch, ETA, location analytics, and future geographic scaling decisions.
+
+## Stage 8.5B.3 readiness implementation clarification (2026-12-07)
+
+Tracking is independent of new-matching eligibility. The existing sequence/session
+Lua mutation accepts BUSY location metadata and heartbeat but removes GEO/H3/online
+supply. ONLINE alone may create those memberships from a fresh authenticated
+packet. Status projection never manufactures freshness; completion requires a
+subsequent valid packet. Existing Redis structures, PostgreSQL status revisions,
+exact-snapshot repair and standalone/ownerless H3 assumptions remain unchanged.
+There is no second spatial index and no PostgreSQL read per GPS update.

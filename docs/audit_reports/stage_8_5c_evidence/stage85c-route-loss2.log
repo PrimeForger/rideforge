@@ -1,0 +1,4 @@
+=== RUN   TestStage84RealAPIWorkerOfferFlow
+    stage84_integration_test.go:158: ride request to cross-API WebSocket offer: 517.9228ms
+--- PASS: TestStage84RealAPIWorkerOfferFlow (4.10s)
+PASS

@@ -1,0 +1,436 @@
+{
+  "stage_8_5b_2d_after_dense_raw.json": {
+    "seed": 1201,
+    "scenario": "dense",
+    "offered": 5,
+    "assigned": 5,
+    "unauthorized": 0,
+    "http_p95_ms": 26.969,
+    "offer_p95_ms": 323.197,
+    "gps_attempts": 565,
+    "gps_successes": 563,
+    "gps_http_statuses": {
+      "0": 2,
+      "202": 563
+    },
+    "counter_resets": [],
+    "matching_started_handler_histogram": {
+      "n": 5,
+      "p50_upper_ms": 64.0,
+      "p95_upper_ms": 128.0
+    },
+    "all_transactions_histogram": {
+      "n": 45,
+      "p50_upper_ms": 16.0,
+      "p95_upper_ms": 128.0
+    },
+    "matching_histogram": {
+      "n": 5,
+      "p50_upper_ms": 50.0,
+      "p95_upper_ms": 100.0
+    },
+    "normal_reservation_misses": 0,
+    "kafka_retries": 0,
+    "dlq_successes": 0,
+    "pool_wait_count": 0,
+    "matching_by_worker": {
+      "worker1": 3,
+      "worker2": 2
+    }
+  },
+  "stage_8_5b_2d_before_dense_raw.json": {
+    "seed": 1101,
+    "scenario": "dense",
+    "offered": 5,
+    "assigned": 5,
+    "unauthorized": 0,
+    "http_p95_ms": 72.632,
+    "offer_p95_ms": 322.647,
+    "gps_attempts": 563,
+    "gps_successes": 561,
+    "gps_http_statuses": {
+      "0": 2,
+      "202": 561
+    },
+    "counter_resets": [],
+    "matching_started_handler_histogram": {
+      "n": 5,
+      "p50_upper_ms": 32.0,
+      "p95_upper_ms": 64.0
+    },
+    "all_transactions_histogram": {
+      "n": 45,
+      "p50_upper_ms": 8.0,
+      "p95_upper_ms": 64.0
+    },
+    "matching_histogram": {
+      "n": 5,
+      "p50_upper_ms": 25.0,
+      "p95_upper_ms": 100.0
+    },
+    "normal_reservation_misses": 0,
+    "kafka_retries": 0,
+    "dlq_successes": 0,
+    "pool_wait_count": 0,
+    "matching_by_worker": {
+      "worker1": 2,
+      "worker2": 3
+    }
+  },
+  "stage_8_5b_2d_cross_worker_raw.json": {
+    "seed": 1206,
+    "scenario": "dense",
+    "offered": 4,
+    "assigned": 4,
+    "unauthorized": 0,
+    "http_p95_ms": 12.18,
+    "offer_p95_ms": 1535.016,
+    "gps_attempts": 60,
+    "gps_successes": 60,
+    "gps_http_statuses": {
+      "202": 60
+    },
+    "counter_resets": [],
+    "matching_started_handler_histogram": {
+      "n": 4,
+      "p50_upper_ms": 64.0,
+      "p95_upper_ms": 64.0
+    },
+    "all_transactions_histogram": {
+      "n": 36,
+      "p50_upper_ms": 8.0,
+      "p95_upper_ms": 64.0
+    },
+    "matching_histogram": {
+      "n": 4,
+      "p50_upper_ms": 50.0,
+      "p95_upper_ms": 50.0
+    },
+    "normal_reservation_misses": 18,
+    "kafka_retries": 0,
+    "dlq_successes": 0,
+    "pool_wait_count": 0,
+    "matching_by_worker": {
+      "worker1": 3,
+      "worker2": 1
+    }
+  },
+  "stage_8_5b_2d_dependency_fault_raw.json": {
+    "seed": 1208,
+    "scenario": "dense",
+    "offered": 1,
+    "assigned": 1,
+    "unauthorized": 0,
+    "http_p95_ms": 12.231,
+    "offer_p95_ms": 2848.281,
+    "gps_attempts": 29,
+    "gps_successes": 29,
+    "gps_http_statuses": {
+      "202": 29
+    },
+    "counter_resets": [],
+    "matching_started_handler_histogram": {
+      "n": 1,
+      "p50_upper_ms": 64.0,
+      "p95_upper_ms": 64.0
+    },
+    "all_transactions_histogram": {
+      "n": 9,
+      "p50_upper_ms": 8.0,
+      "p95_upper_ms": 64.0
+    },
+    "matching_histogram": {
+      "n": 1,
+      "p50_upper_ms": 50.0,
+      "p95_upper_ms": 50.0
+    },
+    "normal_reservation_misses": 0,
+    "kafka_retries": 0,
+    "dlq_successes": 0,
+    "pool_wait_count": 0,
+    "matching_by_worker": {
+      "worker1": 1,
+      "worker2": 0
+    }
+  },
+  "stage_8_5b_2d_dependency_retry_raw.json": {
+    "seed": 1211,
+    "scenario": "dense",
+    "offered": 1,
+    "assigned": 1,
+    "unauthorized": 0,
+    "http_p95_ms": 11.909,
+    "offer_p95_ms": 2858.098,
+    "gps_attempts": 28,
+    "gps_successes": 32,
+    "gps_http_statuses": {
+      "200": 4,
+      "202": 32
+    },
+    "counter_resets": [],
+    "matching_started_handler_histogram": {
+      "n": 1,
+      "p50_upper_ms": 64.0,
+      "p95_upper_ms": 64.0
+    },
+    "all_transactions_histogram": {
+      "n": 9,
+      "p50_upper_ms": 8.0,
+      "p95_upper_ms": 64.0
+    },
+    "matching_histogram": {
+      "n": 1,
+      "p50_upper_ms": 50.0,
+      "p95_upper_ms": 50.0
+    },
+    "normal_reservation_misses": 0,
+    "kafka_retries": 0,
+    "dlq_successes": 0,
+    "pool_wait_count": 0,
+    "matching_by_worker": {
+      "worker1": 1,
+      "worker2": 0
+    }
+  },
+  "stage_8_5b_2d_diagnostic_dense_raw.json": {
+    "seed": 1001,
+    "scenario": "dense",
+    "offered": 5,
+    "assigned": 5,
+    "unauthorized": 0,
+    "http_p95_ms": 32.22,
+    "offer_p95_ms": 370.164,
+    "gps_attempts": 563,
+    "gps_successes": 562,
+    "gps_http_statuses": {
+      "0": 1,
+      "202": 562
+    },
+    "counter_resets": [],
+    "matching_started_handler_histogram": {
+      "n": 5,
+      "p50_upper_ms": 32.0,
+      "p95_upper_ms": 64.0
+    },
+    "all_transactions_histogram": {
+      "n": 45,
+      "p50_upper_ms": 8.0,
+      "p95_upper_ms": 128.0
+    },
+    "matching_histogram": {
+      "n": 5,
+      "p50_upper_ms": 50.0,
+      "p95_upper_ms": 50.0
+    },
+    "normal_reservation_misses": 0,
+    "kafka_retries": 0,
+    "dlq_successes": 0,
+    "pool_wait_count": 0,
+    "matching_by_worker": {
+      "worker1": 2,
+      "worker2": 3
+    }
+  },
+  "stage_8_5b_2d_geo_raw.json": {
+    "seed": 1209,
+    "scenario": "rank51",
+    "offered": 1,
+    "assigned": 1,
+    "unauthorized": 0,
+    "http_p95_ms": 10.462,
+    "offer_p95_ms": 143.61,
+    "gps_attempts": 150,
+    "gps_successes": 150,
+    "gps_http_statuses": {
+      "202": 150
+    },
+    "counter_resets": [],
+    "matching_started_handler_histogram": {
+      "n": 1,
+      "p50_upper_ms": 32.0,
+      "p95_upper_ms": 32.0
+    },
+    "all_transactions_histogram": {
+      "n": 7,
+      "p50_upper_ms": 8.0,
+      "p95_upper_ms": 32.0
+    },
+    "matching_histogram": {
+      "n": 1,
+      "p50_upper_ms": 25.0,
+      "p95_upper_ms": 25.0
+    },
+    "normal_reservation_misses": 0,
+    "kafka_retries": 0,
+    "dlq_successes": 0,
+    "pool_wait_count": 0,
+    "matching_by_worker": {
+      "worker1": 1,
+      "worker2": 0
+    }
+  },
+  "stage_8_5b_2d_mixed_raw.json": {
+    "seed": 1204,
+    "scenario": "mixed_far",
+    "offered": 2,
+    "assigned": 2,
+    "unauthorized": 0,
+    "http_p95_ms": 9.501,
+    "offer_p95_ms": 268.935,
+    "gps_attempts": 18,
+    "gps_successes": 18,
+    "gps_http_statuses": {
+      "202": 18
+    },
+    "counter_resets": [],
+    "matching_started_handler_histogram": {
+      "n": 2,
+      "p50_upper_ms": 16.0,
+      "p95_upper_ms": 32.0
+    },
+    "all_transactions_histogram": {
+      "n": 18,
+      "p50_upper_ms": 8.0,
+      "p95_upper_ms": 32.0
+    },
+    "matching_histogram": {
+      "n": 2,
+      "p50_upper_ms": 25.0,
+      "p95_upper_ms": 25.0
+    },
+    "normal_reservation_misses": 0,
+    "kafka_retries": 0,
+    "dlq_successes": 0,
+    "pool_wait_count": 0,
+    "matching_by_worker": {
+      "worker1": 0,
+      "worker2": 2
+    }
+  },
+  "stage_8_5b_2d_no_supply_raw.json": {
+    "seed": 1210,
+    "scenario": "no_supply",
+    "offered": 0,
+    "assigned": 0,
+    "unauthorized": 0,
+    "http_p95_ms": 11.682,
+    "offer_p95_ms": null,
+    "gps_attempts": 160,
+    "gps_successes": 160,
+    "gps_http_statuses": {
+      "202": 160
+    },
+    "counter_resets": [
+      "worker1",
+      "worker2"
+    ],
+    "matching_started_handler_histogram": {
+      "n": null,
+      "p50_upper_ms": null,
+      "p95_upper_ms": null,
+      "invalid_reason": "process_counters_reset_or_missing"
+    },
+    "all_transactions_histogram": {
+      "n": null,
+      "p50_upper_ms": null,
+      "p95_upper_ms": null,
+      "invalid_reason": "process_counters_reset_or_missing"
+    },
+    "matching_histogram": {
+      "n": null,
+      "p50_upper_ms": null,
+      "p95_upper_ms": null,
+      "invalid_reason": "process_counters_reset_or_missing"
+    },
+    "normal_reservation_misses": null,
+    "kafka_retries": null,
+    "dlq_successes": null,
+    "pool_wait_count": null,
+    "matching_by_worker": {
+      "worker1": null,
+      "worker2": null
+    }
+  },
+  "stage_8_5b_2d_overlap_raw.json": {
+    "seed": 1203,
+    "scenario": "dense",
+    "offered": 4,
+    "assigned": 4,
+    "unauthorized": 0,
+    "http_p95_ms": 19.948,
+    "offer_p95_ms": 4862.054,
+    "gps_attempts": 84,
+    "gps_successes": 84,
+    "gps_http_statuses": {
+      "202": 84
+    },
+    "counter_resets": [
+      "worker1",
+      "worker2"
+    ],
+    "matching_started_handler_histogram": {
+      "n": null,
+      "p50_upper_ms": null,
+      "p95_upper_ms": null,
+      "invalid_reason": "process_counters_reset_or_missing"
+    },
+    "all_transactions_histogram": {
+      "n": null,
+      "p50_upper_ms": null,
+      "p95_upper_ms": null,
+      "invalid_reason": "process_counters_reset_or_missing"
+    },
+    "matching_histogram": {
+      "n": null,
+      "p50_upper_ms": null,
+      "p95_upper_ms": null,
+      "invalid_reason": "process_counters_reset_or_missing"
+    },
+    "normal_reservation_misses": null,
+    "kafka_retries": null,
+    "dlq_successes": null,
+    "pool_wait_count": null,
+    "matching_by_worker": {
+      "worker1": null,
+      "worker2": null
+    }
+  },
+  "stage_8_5b_2d_sparse_raw.json": {
+    "seed": 1207,
+    "scenario": "sparse",
+    "offered": 2,
+    "assigned": 2,
+    "unauthorized": 0,
+    "http_p95_ms": 13.077,
+    "offer_p95_ms": 290.972,
+    "gps_attempts": 18,
+    "gps_successes": 18,
+    "gps_http_statuses": {
+      "202": 18
+    },
+    "counter_resets": [],
+    "matching_started_handler_histogram": {
+      "n": 2,
+      "p50_upper_ms": 16.0,
+      "p95_upper_ms": 32.0
+    },
+    "all_transactions_histogram": {
+      "n": 58,
+      "p50_upper_ms": 4.0,
+      "p95_upper_ms": 16.0
+    },
+    "matching_histogram": {
+      "n": 2,
+      "p50_upper_ms": 25.0,
+      "p95_upper_ms": 25.0
+    },
+    "normal_reservation_misses": 0,
+    "kafka_retries": 0,
+    "dlq_successes": 0,
+    "pool_wait_count": 0,
+    "matching_by_worker": {
+      "worker1": 0,
+      "worker2": 2
+    }
+  }
+}

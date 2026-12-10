@@ -1,0 +1,5 @@
+=== RUN   TestStage84RealAPIWorkerOfferFlow
+    stage84_integration_test.go:158: ride request to cross-API WebSocket offer: 447.278ms
+    stage84_integration_test.go:196: reconnect on API 1: websocket: bad handshake, response=&{503 Service Unavailable 503 HTTP/1.1 1 1 map[Content-Length:[26] Content-Type:[text/plain; charset=utf-8] Date:[Tue, 08 Dec 2026 20:19:51 GMT] X-Content-Type-Options:[nosniff]] {0xc0003852f0} 26 [] false false map[] 0xc0003b2c80 <nil>}
+--- FAIL: TestStage84RealAPIWorkerOfferFlow (1.47s)
+FAIL

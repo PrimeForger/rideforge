@@ -134,7 +134,11 @@ func (r *RideRepository) GetByIDTx(ctx context.Context, tx *sql.Tx, id uuid.UUID
 }
 
 func (r *RideRepository) GetByIDForUpdateTx(ctx context.Context, tx *sql.Tx, id uuid.UUID) (*ride.Ride, error) {
-	return getRideByIDTx(ctx, tx, id, rideGetByIDForUpdateTx)
+	entity, err := getRideByIDTx(ctx, tx, id, rideGetByIDForUpdateTx)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, ports.ErrRideNotFound
+	}
+	return entity, err
 }
 
 func getRideByIDTx(ctx context.Context, tx *sql.Tx, id uuid.UUID, query string) (*ride.Ride, error) {

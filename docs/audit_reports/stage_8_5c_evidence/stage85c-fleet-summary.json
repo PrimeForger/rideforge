@@ -1,0 +1,90 @@
+﻿[
+    {
+        "cohort_ms":  1979.3995,
+        "drivers":  50,
+        "failure":  false,
+        "mode":  "jitter",
+        "old_session_rejected_and_new_sequence_accepted":  true,
+        "recorded_utc":  "2026-12-08T20:20:58.5087206Z",
+        "welcome_max_ms":  1976.1488,
+        "welcome_p95_ms":  1841.293,
+        "workers":  16
+    },
+    {
+        "cohort_ms":  74.2294,
+        "drivers":  50,
+        "failure":  false,
+        "mode":  "burst",
+        "old_session_rejected_and_new_sequence_accepted":  true,
+        "recorded_utc":  "2026-12-08T20:21:01.4571169Z",
+        "welcome_max_ms":  69.032,
+        "welcome_p95_ms":  63.8675,
+        "workers":  16
+    },
+    {
+        "cohort_ms":  1979.1709,
+        "drivers":  100,
+        "failure":  false,
+        "mode":  "jitter",
+        "old_session_rejected_and_new_sequence_accepted":  true,
+        "recorded_utc":  "2026-12-08T20:21:06.8315259Z",
+        "welcome_max_ms":  1975.9506,
+        "welcome_p95_ms":  1867.5313,
+        "workers":  16
+    },
+    {
+        "cohort_ms":  193.7816,
+        "drivers":  100,
+        "failure":  false,
+        "mode":  "burst",
+        "old_session_rejected_and_new_sequence_accepted":  true,
+        "recorded_utc":  "2026-12-08T20:21:10.5445567Z",
+        "welcome_max_ms":  187.3403,
+        "welcome_p95_ms":  183.0487,
+        "workers":  16
+    },
+    {
+        "cohort_ms":  2290.8924,
+        "drivers":  250,
+        "failure":  false,
+        "mode":  "jitter",
+        "old_session_rejected_and_new_sequence_accepted":  true,
+        "recorded_utc":  "2026-12-08T20:21:18.3530032Z",
+        "welcome_max_ms":  2282.2146,
+        "welcome_p95_ms":  2242.1793,
+        "workers":  16
+    },
+    {
+        "cohort_ms":  691.8483,
+        "drivers":  250,
+        "failure":  false,
+        "mode":  "burst",
+        "old_session_rejected_and_new_sequence_accepted":  true,
+        "recorded_utc":  "2026-12-08T20:21:24.9066719Z",
+        "welcome_max_ms":  682.484,
+        "welcome_p95_ms":  646.8695,
+        "workers":  16
+    },
+    {
+        "cohort_ms":  2546.2293,
+        "drivers":  500,
+        "failure":  false,
+        "mode":  "jitter",
+        "old_session_rejected_and_new_sequence_accepted":  true,
+        "recorded_utc":  "2026-12-08T20:21:40.623344Z",
+        "welcome_max_ms":  2538.3778,
+        "welcome_p95_ms":  2496.6184,
+        "workers":  16
+    },
+    {
+        "cohort_ms":  1468.4703,
+        "drivers":  500,
+        "failure":  false,
+        "mode":  "burst",
+        "old_session_rejected_and_new_sequence_accepted":  true,
+        "recorded_utc":  "2026-12-08T20:21:51.0436417Z",
+        "welcome_max_ms":  1459.7465,
+        "welcome_p95_ms":  1412.5378,
+        "workers":  16
+    }
+]

@@ -14,7 +14,11 @@ Coordinates driver location updates, H3 indexing, and location recovery or recon
 
 ## Invariants & Gotchas
 
-`ProcessLocation` is shared by authenticated HTTP and WebSocket location requests. It validates coordinates, accuracy, motion metadata, and the positive session sequence before one Redis mutation checks the current location session, accepted sequence, and ONLINE projection while updating GEO, H3, metadata, heartbeat, and the live-online set. Duplicate, stale, obsolete-session, and ineligible results are explicit. Recovery pages PostgreSQL driver statuses, then repairs H3 and GEO atomically only for an exact fresh Redis accepted session, sequence, revision, and coordinate snapshot. PostgreSQL-only coordinates are never restored after Redis loss. Each run also sweeps a bounded page of H3 and GEO orphans. The realtime adapter owns offer-routing session freshness.
+`ProcessLocation` is shared by authenticated HTTP and WebSocket location requests. It validates coordinates, accuracy, motion metadata, and the positive session sequence before one Redis mutation checks the current location session, accepted sequence, and ONLINE/BUSY projection while updating accepted metadata and heartbeat; only ONLINE updates GEO, H3 and live-online supply. Duplicate, stale, obsolete-session, and ineligible results are explicit. Recovery pages PostgreSQL driver statuses, then repairs H3 and GEO atomically only for an exact fresh Redis accepted session, sequence, revision, and coordinate snapshot. PostgreSQL-only coordinates are never restored after Redis loss. Each run also sweeps a bounded page of H3 and GEO orphans. The realtime adapter owns offer-routing session freshness.
+
+Stage 8.5B.3 readiness contract:
+
+Stage B.3 readiness distinguishes tracking from supply: ONLINE packets update eligible GEO/H3/online membership; BUSY packets retain accepted metadata/session/sequence/heartbeat but remove matching membership. OFFLINE still rejects. Completion status projection removes heartbeat/membership; a subsequent authenticated packet is required for availability. No per-GPS PostgreSQL read or second tracking index.
 
 ## Human-Approval Required
 

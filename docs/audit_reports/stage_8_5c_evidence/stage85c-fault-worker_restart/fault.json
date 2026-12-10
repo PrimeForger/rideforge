@@ -1,0 +1,27 @@
+{
+  "events": [
+    {
+      "fault": "worker_restart",
+      "injection_started_utc": "2026-12-09T04:58:36.540462+00:00",
+      "targets": [
+        "rideforge-readiness-worker-1-1"
+      ],
+      "stop_result": {
+        "exit_code": 0,
+        "stdout": "rideforge-readiness-worker-1-1",
+        "stderr": ""
+      },
+      "fault_established_utc": "2026-12-09T04:58:38.449060+00:00",
+      "restore_result": {
+        "exit_code": 0,
+        "stdout": "rideforge-readiness-worker-1-1",
+        "stderr": ""
+      },
+      "restoration_step_completed_utc": "2026-12-09T04:58:44.632109+00:00"
+    }
+  ],
+  "benchmark_controller_exit_code": 1,
+  "injected": true,
+  "restored": true,
+  "finished_utc": "2026-12-09T04:59:23.710942+00:00"
+}

@@ -11,8 +11,11 @@ import (
 type CandidateFilter func(context.Context, []uuid.UUID) ([]uuid.UUID, error)
 
 type Request struct {
-	PickupLat float64
-	PickupLng float64
+	Work *Work
+	// H3RawLimit reserves remaining inspection capacity for GEO fallback.
+	H3RawLimit int
+	PickupLat  float64
+	PickupLng  float64
 
 	RadiusKm float64
 

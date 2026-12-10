@@ -1,0 +1,34 @@
+{
+  "profiling": "separate disposable diagnostic; no principal load",
+  "private_address": "127.0.0.1:6060 inside containers",
+  "public_api_and_probe_status": 404,
+  "overlong_cpu_profile_status": 400,
+  "pg_stat_statements_enabled": true,
+  "profile_files": {
+    "api1-allocs.pb": {
+      "bytes": 3444,
+      "sha256": "5ffb4ac68a9fc3bfc4411d700bbd2a62cadef4f9bc111bf5c043c196bcd9ed0c"
+    },
+    "api1-block.pb": {
+      "bytes": 1345,
+      "sha256": "716c3e0caa2016b3b36dc33b53b98fd285e061f8bb8303853b6d94889f2076a3"
+    },
+    "api1-cpu.pb": {
+      "bytes": 441,
+      "sha256": "27652531a1472576b45fa9c98ce63aa417c526d8c2ba94d62de149258ecdff48"
+    },
+    "api1-goroutine.pb": {
+      "bytes": 3032,
+      "sha256": "1522d51c31cbb7c0fd337aef3d09167945ea06057661b213abb2aea6c5ceeeaf"
+    },
+    "api1-mutex.pb": {
+      "bytes": 883,
+      "sha256": "16c477612fbb211c67cf0054315db37907a50ef281ec216c9bca9d1f932ef806"
+    },
+    "worker1-heap.pb": {
+      "bytes": 4422,
+      "sha256": "4b588d3c9e5f4ce1ae80e71a1e2020a9faa0e899944d3020a6fb397e5689b0f4"
+    }
+  },
+  "limits": "Idle CPU capture may have zero samples; this verifies capture/security, not a matching cost profile. Binary profiles remain private/ignored."
+}

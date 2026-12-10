@@ -79,7 +79,7 @@ func TestDriverLocationService_H3IndexTracksAvailability(t *testing.T) {
 	if _, err := cache.ApplyStatus(ctx, driverID, "BUSY", 2); err != nil {
 		t.Fatal(err)
 	}
-	if err := service.ProcessLocation(ctx, "test", driverID, session, newLat, newLng, 5, 0, 0, 3); err != ErrIneligibleDriver {
+	if err := service.ProcessLocation(ctx, "test", driverID, session, newLat, newLng, 5, 0, 0, 3); err != nil {
 		t.Fatalf("update busy driver location: %v", err)
 	}
 	assertDriverIndexed(t, ctx, index, driverID, newCellID, false)
@@ -87,7 +87,11 @@ func TestDriverLocationService_H3IndexTracksAvailability(t *testing.T) {
 	if _, err := cache.ApplyStatus(ctx, driverID, "ONLINE", 3); err != nil {
 		t.Fatal(err)
 	}
-	if err := service.ProcessLocation(ctx, "test", driverID, session, newLat, newLng, 5, 0, 0, 3); err != nil {
+	assertDriverIndexed(t, ctx, index, driverID, newCellID, false)
+	if err := service.ProcessLocation(ctx, "test", driverID, session, newLat, newLng, 5, 0, 0, 3); err != ErrDuplicateSequence {
+		t.Fatalf("status change reset accepted sequence: %v", err)
+	}
+	if err := service.ProcessLocation(ctx, "test", driverID, session, newLat, newLng, 5, 0, 0, 4); err != nil {
 		t.Fatalf("reindex available driver: %v", err)
 	}
 	assertDriverIndexed(t, ctx, index, driverID, newCellID, true)

@@ -12,6 +12,8 @@ Refines H3 hexagonal candidate sets by calculating precise Haversine distance fr
 ## Invariants & Gotchas
 H3 cells contain area outside circular radius bounds; refinement removes candidates situated outside strict kilometer cutoffs.
 
+The existing RedisGeoRefiner is shared by composed H3/GEO discovery before eligibility consumes the target. Its source validates only the supplied IDs, not the entire GEO radius. Refinement relies on current accepted hash coordinates/session/freshness; moving supply is an observation, not a consistent regional snapshot.
+
 ## Human-Approval Required
 No.
 

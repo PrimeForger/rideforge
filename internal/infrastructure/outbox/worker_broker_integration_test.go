@@ -131,14 +131,18 @@ func TestBrokerConcurrentPublishersKeepRideOrderAndPartition(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 	firstDone := make(chan error, 1)
-	go func() { firstDone <- relay.NewWorker(postgres.NewOutboxRepository(db), blocked).RunOnce(ctx) }()
+	go func() {
+		firstDone <- relay.NewWorker(postgres.NewOutboxRepository(db), blocked, 100*time.Millisecond).RunOnce(ctx)
+	}()
 	select {
 	case <-blocked.entered:
 	case <-ctx.Done():
 		t.Fatal(ctx.Err())
 	}
 	secondDone := make(chan error, 1)
-	go func() { secondDone <- relay.NewWorker(postgres.NewOutboxRepository(db), producerB).RunOnce(ctx) }()
+	go func() {
+		secondDone <- relay.NewWorker(postgres.NewOutboxRepository(db), producerB, 100*time.Millisecond).RunOnce(ctx)
+	}()
 	if err := <-secondDone; err != nil {
 		t.Fatal(err)
 	}
@@ -175,7 +179,7 @@ func TestBrokerReplayAfterDatabaseFinalizationFailure(t *testing.T) {
 	repo := &failFinalizeOnce{OutboxRepository: postgres.NewOutboxRepository(db)}
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
-	if err := relay.NewWorker(repo, producer).RunOnce(ctx); err == nil {
+	if err := relay.NewWorker(repo, producer, 100*time.Millisecond).RunOnce(ctx); err == nil {
 		t.Fatal("expected database finalization error")
 	}
 	if !repo.failed {
@@ -184,7 +188,7 @@ func TestBrokerReplayAfterDatabaseFinalizationFailure(t *testing.T) {
 	if _, err := db.ExecContext(ctx, `UPDATE outbox_events SET claimed_until = clock_timestamp() - interval '1 second' WHERE id = $1`, eventID); err != nil {
 		t.Fatal(err)
 	}
-	if err := relay.NewWorker(repo, producer).RunOnce(ctx); err != nil {
+	if err := relay.NewWorker(repo, producer, 100*time.Millisecond).RunOnce(ctx); err != nil {
 		t.Fatal(err)
 	}
 	reader := segmentkafka.NewReader(segmentkafka.ReaderConfig{Brokers: []string{broker}, Topic: topic, GroupID: "stage82c-" + uuid.NewString(), StartOffset: segmentkafka.FirstOffset, MaxWait: 100 * time.Millisecond})
@@ -209,7 +213,7 @@ func TestBrokerOutageLeavesOutboxPendingForRecovery(t *testing.T) {
 	defer dead.Close()
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 	defer cancel()
-	if err := relay.NewWorker(postgres.NewOutboxRepository(db), dead).RunOnce(ctx); err == nil || errors.Is(err, context.Canceled) {
+	if err := relay.NewWorker(postgres.NewOutboxRepository(db), dead, 100*time.Millisecond).RunOnce(ctx); err == nil || errors.Is(err, context.Canceled) {
 		t.Fatalf("broker outage = %v", err)
 	}
 	var published bool
@@ -221,7 +225,7 @@ func TestBrokerOutageLeavesOutboxPendingForRecovery(t *testing.T) {
 	}
 	live := kafka.NewProducer([]string{broker}, topic)
 	defer live.Close()
-	if err := relay.NewWorker(postgres.NewOutboxRepository(db), live).RunOnce(ctx); err != nil {
+	if err := relay.NewWorker(postgres.NewOutboxRepository(db), live, 100*time.Millisecond).RunOnce(ctx); err != nil {
 		t.Fatal(err)
 	}
 	if err := db.QueryRowContext(ctx, `SELECT published FROM outbox_events WHERE id = $1`, eventID).Scan(&published); err != nil || !published {
@@ -248,7 +252,7 @@ func TestBrokerRecoversAbandonedClaimBeforePublication(t *testing.T) {
 	}
 	producer := kafka.NewProducer([]string{broker}, topic)
 	defer producer.Close()
-	if err := relay.NewWorker(postgres.NewOutboxRepository(db), producer).RunOnce(ctx); err != nil {
+	if err := relay.NewWorker(postgres.NewOutboxRepository(db), producer, 100*time.Millisecond).RunOnce(ctx); err != nil {
 		t.Fatal(err)
 	}
 	if ok, err := repo.MarkPublished(ctx, eventID, abandoned.Token); err != nil || ok {
@@ -280,7 +284,9 @@ func TestBrokerDelayedOldPublisherCannotFinalizeAfterTakeover(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 	defer cancel()
 	oldDone := make(chan error, 1)
-	go func() { oldDone <- relay.NewWorker(postgres.NewOutboxRepository(db), blocked).RunOnce(ctx) }()
+	go func() {
+		oldDone <- relay.NewWorker(postgres.NewOutboxRepository(db), blocked, 100*time.Millisecond).RunOnce(ctx)
+	}()
 	select {
 	case <-blocked.entered:
 	case <-ctx.Done():
@@ -289,7 +295,7 @@ func TestBrokerDelayedOldPublisherCannotFinalizeAfterTakeover(t *testing.T) {
 	if _, err := db.ExecContext(ctx, `UPDATE outbox_events SET claimed_until = clock_timestamp() - interval '1 second' WHERE id = $1`, eventID); err != nil {
 		t.Fatal(err)
 	}
-	if err := relay.NewWorker(postgres.NewOutboxRepository(db), newProducer).RunOnce(ctx); err != nil {
+	if err := relay.NewWorker(postgres.NewOutboxRepository(db), newProducer, 100*time.Millisecond).RunOnce(ctx); err != nil {
 		t.Fatal(err)
 	}
 	close(blocked.release)
@@ -334,7 +340,7 @@ func TestBrokerPublishesRideDispatchSequenceInOrder(t *testing.T) {
 	defer producer.Close()
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
-	if err := relay.NewWorker(postgres.NewOutboxRepository(db), producer).RunOnce(ctx); err != nil {
+	if err := relay.NewWorker(postgres.NewOutboxRepository(db), producer, 100*time.Millisecond).RunOnce(ctx); err != nil {
 		t.Fatal(err)
 	}
 	reader := segmentkafka.NewReader(segmentkafka.ReaderConfig{Brokers: []string{broker}, Topic: topic, GroupID: "stage82c-" + uuid.NewString(), StartOffset: segmentkafka.FirstOffset, MaxWait: 100 * time.Millisecond})

@@ -34,7 +34,7 @@ var applyDriverLocation = goredis.NewScript(`
 local session = redis.call('GET', KEYS[1])
 if session ~= ARGV[1] then return 4 end
 local status = redis.call('HGET', KEYS[2], 'status')
-if status ~= 'ONLINE' then return 5 end
+if status ~= 'ONLINE' and status ~= 'BUSY' then return 5 end
 local oldSession = redis.call('HGET', KEYS[2], 'location_session')
 local oldSeq = redis.call('HGET', KEYS[2], 'location_seq')
 if oldSession == ARGV[1] and oldSeq then
@@ -50,7 +50,8 @@ if redis.call('TYPE', KEYS[5]).ok ~= 'none' and redis.call('TYPE', KEYS[5]).ok ~
 if redis.call('TYPE', KEYS[7]).ok ~= 'none' and redis.call('TYPE', KEYS[7]).ok ~= 'set' then return redis.error_reply('online key has wrong type') end
 if ARGV[9] ~= '' and redis.call('TYPE', KEYS[6]).ok ~= 'none' and redis.call('TYPE', KEYS[6]).ok ~= 'set' then return redis.error_reply('cell key has wrong type') end
 if oldCellKey and redis.call('TYPE', oldCellKey).ok ~= 'none' and redis.call('TYPE', oldCellKey).ok ~= 'set' then return redis.error_reply('old cell key has wrong type') end
-if oldCell and oldCell ~= ARGV[9] then redis.call('SREM', oldCellKey, ARGV[3]) end
+if oldCell and (status == 'BUSY' or oldCell ~= ARGV[9]) then redis.call('SREM', oldCellKey, ARGV[3]) end
+if status == 'ONLINE' then
 redis.call('GEOADD', KEYS[3], ARGV[5], ARGV[4], ARGV[3])
 if ARGV[9] ~= '' then
   redis.call('SADD', KEYS[6], ARGV[3])
@@ -59,13 +60,18 @@ if ARGV[9] ~= '' then
 else
   redis.call('DEL', KEYS[4])
 end
+else
+  redis.call('ZREM', KEYS[3], ARGV[3])
+  redis.call('DEL', KEYS[4])
+  redis.call('SREM', KEYS[7], ARGV[3])
+end
 local now = redis.call('TIME')[1]
 redis.call('HSET', KEYS[2], 'lat', ARGV[4], 'lng', ARGV[5],
   'accuracy', ARGV[6], 'speed', ARGV[7], 'bearing', ARGV[8],
   'seq', ARGV[2], 'location_seq', ARGV[2], 'location_session', ARGV[1],
   'updated_at', now, 'location_updated_at', now)
 redis.call('SET', KEYS[5], '1', 'EX', ARGV[12])
-redis.call('SADD', KEYS[7], ARGV[3])
+if status == 'ONLINE' then redis.call('SADD', KEYS[7], ARGV[3]) end
 redis.call('PEXPIRE', KEYS[1], ARGV[13])
 return 1
 `)

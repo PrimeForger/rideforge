@@ -1,0 +1,639 @@
+ M .github/workflows/postgres-schema.yml
+ M cmd/api/README.md
+ M cmd/api/main.go
+ M cmd/api/stage84_integration_test.go
+ M cmd/api/stage85_geography_integration_test.go
+ M docker-compose.stage84.yml
+ M docs/01-business/2.DRIVER_LIFECYCLE.md
+ M docs/01-business/3.RIDE_LIFECYCLE.md
+ M docs/02-architecture/3.DISCOVERY_ENGINE.md
+ M docs/04-development/9.API_DEVELOPMENT.md
+ M docs/STATUS.md
+ M docs/adr/0010-DRIVER_LOCATION_STORAGE_STRATEGY.md
+ M docs/adr/0019-DATA_CONSISTENCY_AND_TRANSACTION_BOUNDARIES.md
+ M docs/adr/0023-SECURITY_AND_SECRET_MANAGEMENT.md
+ M docs/adr/0027-CLOUD_AND_DEPLOYMENT_STRATEGY.md
+ M docs/adr/0030-ADR_INDEX.md
+ M docs/diagrams/05-DRIVER_LOCATION_AND_GEOSPATIAL_FLOW.md
+ M docs/runbooks/stage_8_4_deployment.md
+ M internal/application/README.md
+ M internal/application/demand/README.md
+ M internal/application/demand/demand_event_projection.go
+ M internal/application/dispatch/discovery/density/README.md
+ M internal/application/dispatch/discovery/density/driver_density_provider.go
+ M internal/application/dispatch/discovery/expansion/README.md
+ M internal/application/dispatch/discovery/expansion/ring_expander.go
+ M internal/application/dispatch/discovery/expansion/ring_expander_eligibility_test.go
+ M internal/application/dispatch/discovery/lookup/README.md
+ M internal/application/dispatch/discovery/lookup/cell_driver_lookup.go
+ M internal/application/dispatch/discovery/policy/README.md
+ M internal/application/dispatch/discovery/policy/density_rule.go
+ M internal/application/dispatch/discovery/profile/README.md
+ M internal/application/dispatch/discovery/refinement/README.md
+ M internal/application/dispatch/discovery/search/README.md
+ M internal/application/dispatch/discovery/search/request.go
+ M internal/application/dispatch/discovery/search/result.go
+ M internal/application/dispatch/discovery/search/search_budget.go
+ M internal/application/dispatch/discovery/search/search_budget_test.go
+ M internal/application/dispatch/discovery/search/search_state.go
+ M internal/application/dispatch/discovery/strategy/README.md
+ M internal/application/dispatch/discovery/strategy/geo_strategy.go
+ M internal/application/dispatch/discovery/strategy/h3_strategy.go
+ M internal/application/driver/README.md
+ M internal/application/driver/driver_response.go
+ M internal/application/driver/driver_service.go
+ M internal/application/event_router.go
+ M internal/application/event_router_replay_postgres_integration_test.go
+ M internal/application/location/README.md
+ M internal/application/location/driver_location_service_occupancy_test.go
+ M internal/application/matching/README.md
+ M internal/application/matching/offer_expiration_worker.go
+ M internal/application/matching_engine.go
+ M internal/application/ride_service.go
+ M internal/application/ride_service_postgres_integration_test.go
+ M internal/bootstrap/README.md
+ M internal/bootstrap/builders/README.md
+ M internal/bootstrap/builders/candidate_searcher.go
+ M internal/bootstrap/container.go
+ M internal/config/README.md
+ M internal/config/config.go
+ M internal/config/config_test.go
+ M internal/domain/driver/README.md
+ M internal/domain/driver/driver.go
+ M internal/domain/events/README.md
+ M internal/domain/events/driver.go
+ M internal/domain/outbox/README.md
+ M internal/domain/outbox/event.go
+ M internal/domain/ride/README.md
+ M internal/domain/ride/status.go
+ M internal/infrastructure/kafka/README.md
+ M internal/infrastructure/kafka/consumer.go
+ M internal/infrastructure/kafka/producer.go
+ M internal/infrastructure/observability/README.md
+ M internal/infrastructure/observability/metrics.go
+ M internal/infrastructure/observability/observability_test.go
+ M internal/infrastructure/outbox/README.md
+ M internal/infrastructure/outbox/worker.go
+ M internal/infrastructure/outbox/worker_broker_integration_test.go
+ M internal/infrastructure/outbox/worker_integration_test.go
+ M internal/infrastructure/postgres/README.md
+ M internal/infrastructure/postgres/driver_repository.go
+ M internal/infrastructure/postgres/drivers.sql.go
+ M internal/infrastructure/postgres/migrations.sql
+ M internal/infrastructure/postgres/models.go
+ M internal/infrastructure/postgres/offer_delivery.sql.go
+ M internal/infrastructure/postgres/offer_expiration.sql.go
+ M internal/infrastructure/postgres/offer_expiration_integration_test.go
+ M internal/infrastructure/postgres/offer_expiration_repository.go
+ M internal/infrastructure/postgres/outbox.sql.go
+ M internal/infrastructure/postgres/outbox_repository.go
+ M internal/infrastructure/postgres/queries/drivers.sql
+ M internal/infrastructure/postgres/queries/offer_delivery.sql
+ M internal/infrastructure/postgres/queries/offer_expiration.sql
+ M internal/infrastructure/postgres/queries/outbox.sql
+ M internal/infrastructure/postgres/queries/rides.sql
+ M internal/infrastructure/postgres/ride_repository.go
+ M internal/infrastructure/postgres/rides.sql.go
+ M internal/infrastructure/postgres/tx.go
+ M internal/infrastructure/realtime/README.md
+ M internal/infrastructure/realtime/client.go
+ M internal/infrastructure/realtime/offer_route_process_integration_test.go
+ M internal/infrastructure/redis/README.md
+ M internal/infrastructure/redis/client.go
+ M internal/infrastructure/redis/driver_locker.go
+ M internal/infrastructure/redis/geo.go
+ M internal/infrastructure/redis/h3_density_provider.go
+ M internal/infrastructure/redis/h3_driver_index.go
+ M internal/infrastructure/redis/location_atomic.go
+ M internal/infrastructure/redis/location_atomic_integration_test.go
+ M internal/ports/README.md
+ M internal/ports/driver_locker.go
+ M internal/ports/driver_repository.go
+ M internal/ports/offer_expiration.go
+ M internal/ports/outbox_repository.go
+ M internal/ports/ride_repository.go
+ M internal/ports/transaction.go
+ M internal/transport/http/README.md
+ M internal/transport/http/handlers/README.md
+ M internal/transport/http/handlers/driver_handler.go
+ M internal/transport/http/handlers/driver_ws_identity.go
+ M internal/transport/http/routes.go
+ M internal/transport/http/routes_test.go
+ M internal/transport/http/server.go
+ M migrations/README.md
+?? cmd/api/stage853_capacity_fixture_integration_test.go
+?? cmd/api/stage853_capacity_fixture_test.go
+?? cmd/api/stage853_failure_categories_test.go
+?? cmd/api/stage853_generator_integration_test.go
+?? cmd/api/stage853_generator_test.go
+?? cmd/api/stage853_lifecycle_probe_integration_test.go
+?? cmd/api/stage853_lifecycle_workload_integration_test.go
+?? cmd/api/stage85b_benchmark_integration_test.go
+?? cmd/api/stage85b_measurement_integration_test.go
+?? cmd/api/stage85b_observation_integration_test.go
+?? cmd/api/stage85b_policy_runtime_integration_test.go
+?? docker-compose.capacity.yml
+?? docker-compose.profiling.yml
+?? docker-compose.stage85b.yml
+?? docs/adr/0031-BOUNDED_UNSUCCESSFUL_MATCHING.md
+?? docs/audit_reports/stage_8_5b_1_100_driver_raw.json
+?? docs/audit_reports/stage_8_5b_1_baseline_report.md
+?? docs/audit_reports/stage_8_5b_1_baseline_run1.json
+?? docs/audit_reports/stage_8_5b_1_baseline_run2.json
+?? docs/audit_reports/stage_8_5b_1_baseline_run3.json
+?? docs/audit_reports/stage_8_5b_1_implementation_plan.md
+?? docs/audit_reports/stage_8_5b_1_mixed_raw.json
+?? docs/audit_reports/stage_8_5b_1_mixed_recall_probe_raw.json
+?? docs/audit_reports/stage_8_5b_1_no_supply_raw.json
+?? docs/audit_reports/stage_8_5b_1_performance_audit.md
+?? docs/audit_reports/stage_8_5b_1_smoke_raw.json
+?? docs/audit_reports/stage_8_5b_1_sparse_raw.json
+?? docs/audit_reports/stage_8_5b_1_stress_probe_raw.json
+?? docs/audit_reports/stage_8_5b_2_recommendations.md
+?? docs/audit_reports/stage_8_5b_2a_audit_report.md
+?? docs/audit_reports/stage_8_5b_2a_clean_raw.json
+?? docs/audit_reports/stage_8_5b_2a_dependency_fault_counters.json
+?? docs/audit_reports/stage_8_5b_2a_fault_outcome.json
+?? docs/audit_reports/stage_8_5b_2a_fresh_baseline_raw.json
+?? docs/audit_reports/stage_8_5b_2a_fresh_outbox_timing.json
+?? docs/audit_reports/stage_8_5b_2a_implementation_plan.md
+?? docs/audit_reports/stage_8_5b_2a_insufficient_raw.json
+?? docs/audit_reports/stage_8_5b_2a_no_supply_raw.json
+?? docs/audit_reports/stage_8_5b_2a_overlap_raw.json
+?? docs/audit_reports/stage_8_5b_2a_redis_resource_sample.json
+?? docs/audit_reports/stage_8_5b_2a_verification_report.md
+?? docs/audit_reports/stage_8_5b_2b_audit_report.md
+?? docs/audit_reports/stage_8_5b_2b_baseline_idle.json
+?? docs/audit_reports/stage_8_5b_2b_baseline_instrumented_raw.json
+?? docs/audit_reports/stage_8_5b_2b_baseline_loaded.json
+?? docs/audit_reports/stage_8_5b_2b_baseline_raw.json
+?? docs/audit_reports/stage_8_5b_2b_broker_outage_evidence.json
+?? docs/audit_reports/stage_8_5b_2b_broker_recovery_raw.json
+?? docs/audit_reports/stage_8_5b_2b_final_idle.json
+?? docs/audit_reports/stage_8_5b_2b_final_loaded.json
+?? docs/audit_reports/stage_8_5b_2b_final_run1_raw.json
+?? docs/audit_reports/stage_8_5b_2b_final_run2_raw.json
+?? docs/audit_reports/stage_8_5b_2b_final_run3_raw.json
+?? docs/audit_reports/stage_8_5b_2b_implementation_plan.md
+?? docs/audit_reports/stage_8_5b_2b_linux_race_summary.json
+?? docs/audit_reports/stage_8_5b_2b_overlap_raw.json
+?? docs/audit_reports/stage_8_5b_2b_policy_runtime_raw.json
+?? docs/audit_reports/stage_8_5b_2b_producer_control_raw.json
+?? docs/audit_reports/stage_8_5b_2b_producer_idle.json
+?? docs/audit_reports/stage_8_5b_2b_producer_loaded.json
+?? docs/audit_reports/stage_8_5b_2b_producer_only_raw.json
+?? docs/audit_reports/stage_8_5b_2b_verification_report.md
+?? docs/audit_reports/stage_8_5b_2b_worker_kill_evidence.json
+?? docs/audit_reports/stage_8_5b_2b_worker_recovery_raw.json
+?? docs/audit_reports/stage_8_5b_2c_after_dense_clean_raw.json
+?? docs/audit_reports/stage_8_5b_2c_after_dense_final_raw.json
+?? docs/audit_reports/stage_8_5b_2c_after_dense_raw.json
+?? docs/audit_reports/stage_8_5b_2c_after_dense_repeat_raw.json
+?? docs/audit_reports/stage_8_5b_2c_after_mixed_final_raw.json
+?? docs/audit_reports/stage_8_5b_2c_after_mixed_raw.json
+?? docs/audit_reports/stage_8_5b_2c_after_no_supply_final_raw.json
+?? docs/audit_reports/stage_8_5b_2c_after_no_supply_raw.json
+?? docs/audit_reports/stage_8_5b_2c_after_overlap_final_raw.json
+?? docs/audit_reports/stage_8_5b_2c_after_overlap_raw.json
+?? docs/audit_reports/stage_8_5b_2c_after_rank51_final_raw.json
+?? docs/audit_reports/stage_8_5b_2c_after_rank51_raw.json
+?? docs/audit_reports/stage_8_5b_2c_after_sparse_final_raw.json
+?? docs/audit_reports/stage_8_5b_2c_after_sparse_raw.json
+?? docs/audit_reports/stage_8_5b_2c_audit_report.md
+?? docs/audit_reports/stage_8_5b_2c_authoritative_final_state.json
+?? docs/audit_reports/stage_8_5b_2c_before_dense_raw.json
+?? docs/audit_reports/stage_8_5b_2c_clean_resource_sample.json
+?? docs/audit_reports/stage_8_5b_2c_comparison.json
+?? docs/audit_reports/stage_8_5b_2c_cross_worker_control.json
+?? docs/audit_reports/stage_8_5b_2c_cross_worker_raw.json
+?? docs/audit_reports/stage_8_5b_2c_dlq_diagnostic.json
+?? docs/audit_reports/stage_8_5b_2c_final_resource_sample.json
+?? docs/audit_reports/stage_8_5b_2c_implementation_plan.md
+?? docs/audit_reports/stage_8_5b_2c_linux_race_summary.json
+?? docs/audit_reports/stage_8_5b_2c_redis_resource_snapshot.json
+?? docs/audit_reports/stage_8_5b_2c_resource_sample.json
+?? docs/audit_reports/stage_8_5b_2c_tight_cells_raw.json
+?? docs/audit_reports/stage_8_5b_2c_verification_report.md
+?? docs/audit_reports/stage_8_5b_2d_after_dense_raw.json
+?? docs/audit_reports/stage_8_5b_2d_audit_report.md
+?? docs/audit_reports/stage_8_5b_2d_before_dense_raw.json
+?? docs/audit_reports/stage_8_5b_2d_check_summary.json
+?? docs/audit_reports/stage_8_5b_2d_contention_initial_raw.json
+?? docs/audit_reports/stage_8_5b_2d_contention_raw.json
+?? docs/audit_reports/stage_8_5b_2d_cross_worker_raw.json
+?? docs/audit_reports/stage_8_5b_2d_dependency_fault_raw.json
+?? docs/audit_reports/stage_8_5b_2d_dependency_retry_raw.json
+?? docs/audit_reports/stage_8_5b_2d_diagnostic_dense_raw.json
+?? docs/audit_reports/stage_8_5b_2d_final_state_raw.json
+?? docs/audit_reports/stage_8_5b_2d_geo_raw.json
+?? docs/audit_reports/stage_8_5b_2d_implementation_plan.md
+?? docs/audit_reports/stage_8_5b_2d_measurement_summary.json
+?? docs/audit_reports/stage_8_5b_2d_mixed_raw.json
+?? docs/audit_reports/stage_8_5b_2d_no_supply_raw.json
+?? docs/audit_reports/stage_8_5b_2d_overlap_raw.json
+?? docs/audit_reports/stage_8_5b_2d_policy_runtime_raw.json
+?? docs/audit_reports/stage_8_5b_2d_pool_raw.json
+?? docs/audit_reports/stage_8_5b_2d_recovery_raw.json
+?? docs/audit_reports/stage_8_5b_2d_redis_deadline_raw.json
+?? docs/audit_reports/stage_8_5b_2d_runtime_fault_samples.json
+?? docs/audit_reports/stage_8_5b_2d_sparse_raw.json
+?? docs/audit_reports/stage_8_5b_2d_targeted_failure_raw.json
+?? docs/audit_reports/stage_8_5b_2d_verification_report.md
+?? docs/audit_reports/stage_8_5b_2e_artifact_manifest.json
+?? docs/audit_reports/stage_8_5b_2e_background_cycle_raw.json
+?? docs/audit_reports/stage_8_5b_2e_background_cycle_resources.jsonl
+?? docs/audit_reports/stage_8_5b_2e_broker_recovery_evidence.json
+?? docs/audit_reports/stage_8_5b_2e_broker_recovery_raw.json
+?? docs/audit_reports/stage_8_5b_2e_check_summary.json
+?? docs/audit_reports/stage_8_5b_2e_cross_worker_evidence.json
+?? docs/audit_reports/stage_8_5b_2e_cross_worker_raw.json
+?? docs/audit_reports/stage_8_5b_2e_cross_worker_verified_evidence.json
+?? docs/audit_reports/stage_8_5b_2e_cross_worker_verified_raw.json
+?? docs/audit_reports/stage_8_5b_2e_delivery_state_raw.json
+?? docs/audit_reports/stage_8_5b_2e_final_runtime_state.json
+?? docs/audit_reports/stage_8_5b_2e_geo_rank51_raw.json
+?? docs/audit_reports/stage_8_5b_2e_host_environment.json
+?? docs/audit_reports/stage_8_5b_2e_idle_resources.jsonl
+?? docs/audit_reports/stage_8_5b_2e_implementation_plan.md
+?? docs/audit_reports/stage_8_5b_2e_launch_guard_decision.json
+?? docs/audit_reports/stage_8_5b_2e_measurement_summary.json
+?? docs/audit_reports/stage_8_5b_2e_mixed_raw.json
+?? docs/audit_reports/stage_8_5b_2e_moderate_run1_raw.json
+?? docs/audit_reports/stage_8_5b_2e_moderate_run1_resources.jsonl
+?? docs/audit_reports/stage_8_5b_2e_moderate_run2_raw.json
+?? docs/audit_reports/stage_8_5b_2e_moderate_run2_resources.jsonl
+?? docs/audit_reports/stage_8_5b_2e_moderate_run3_raw.json
+?? docs/audit_reports/stage_8_5b_2e_moderate_run3_resources.jsonl
+?? docs/audit_reports/stage_8_5b_2e_no_supply_raw.json
+?? docs/audit_reports/stage_8_5b_2e_policy_runtime_raw.json
+?? docs/audit_reports/stage_8_5b_2e_preservation_check.json
+?? docs/audit_reports/stage_8_5b_2e_redis_recovery_evidence.json
+?? docs/audit_reports/stage_8_5b_2e_redis_recovery_raw.json
+?? docs/audit_reports/stage_8_5b_2e_run_index.json
+?? docs/audit_reports/stage_8_5b_2e_run_index_diagnostic.json
+?? docs/audit_reports/stage_8_5b_2e_runtime_environment.json
+?? docs/audit_reports/stage_8_5b_2e_small_run1_raw.json
+?? docs/audit_reports/stage_8_5b_2e_small_run1_resources.jsonl
+?? docs/audit_reports/stage_8_5b_2e_small_run1_verified_raw.json
+?? docs/audit_reports/stage_8_5b_2e_small_run1_verified_resources.jsonl
+?? docs/audit_reports/stage_8_5b_2e_small_run2_raw.json
+?? docs/audit_reports/stage_8_5b_2e_small_run2_resources.jsonl
+?? docs/audit_reports/stage_8_5b_2e_small_run3_raw.json
+?? docs/audit_reports/stage_8_5b_2e_small_run3_resources.jsonl
+?? docs/audit_reports/stage_8_5b_2e_smoke_raw.json
+?? docs/audit_reports/stage_8_5b_2e_smoke_resources.jsonl
+?? docs/audit_reports/stage_8_5b_2e_source_before.json
+?? docs/audit_reports/stage_8_5b_2e_sparse_raw.json
+?? docs/audit_reports/stage_8_5b_2e_static_checks.json
+?? docs/audit_reports/stage_8_5b_2e_verification_report.md
+?? docs/audit_reports/stage_8_5b_2e_worker_recovery_evidence.json
+?? docs/audit_reports/stage_8_5b_2e_worker_recovery_raw.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/README.md
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-1000-screen/authority.txt
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-1000-screen/stage_8_5b_3_readiness_capacity_execution.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-1000-screen/stage_8_5b_3_readiness_capacity_raw.json.gz
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-1000-screen/stage_8_5b_3_readiness_capacity_resources.jsonl.gz
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-1000-screen/summary.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-1000-slotwait-screen/stage_8_5b_3_readiness_capacity_execution.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-1000-slotwait-screen/stage_8_5b_3_readiness_capacity_raw.json.gz
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-1000-slotwait-screen/stage_8_5b_3_readiness_capacity_resources.jsonl.gz
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-1000-slotwait-screen/summary.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-1000-slotwait-sustained/final-demand.txt
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-1000-slotwait-sustained/final-dlq.txt
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-1000-slotwait-sustained/final-group.txt
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-1000-slotwait-sustained/invariants.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-1000-slotwait-sustained/stage_8_5b_3_readiness_capacity_execution.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-1000-slotwait-sustained/stage_8_5b_3_readiness_capacity_raw.json.gz
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-1000-slotwait-sustained/stage_8_5b_3_readiness_capacity_resources.jsonl.gz
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-1000-slotwait-sustained/summary.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-1000-sustained/authority.txt
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-1000-sustained/live-busy-oracle.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-1000-sustained/stage_8_5b_3_readiness_capacity_execution.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-1000-sustained/stage_8_5b_3_readiness_capacity_raw.json.gz
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-1000-sustained/stage_8_5b_3_readiness_capacity_resources.jsonl.gz
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-1000-sustained/summary.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-250-screen/authority.txt
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-250-screen/stage_8_5b_3_readiness_capacity_execution.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-250-screen/stage_8_5b_3_readiness_capacity_raw.json.gz
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-250-screen/stage_8_5b_3_readiness_capacity_resources.jsonl.gz
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-250-screen/summary.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-500-profile-corrected/query-profile.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-500-profile-corrected/stage_8_5b_3_readiness_capacity_execution.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-500-profile-corrected/stage_8_5b_3_readiness_capacity_raw.json.gz
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-500-profile-corrected/stage_8_5b_3_readiness_capacity_resources.jsonl
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-500-profile-guarded/query-profile.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-500-profile-guarded/stage_8_5b_3_readiness_capacity_execution.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-500-profile-guarded/stage_8_5b_3_readiness_capacity_raw.json.gz
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-500-profile-guarded/stage_8_5b_3_readiness_capacity_resources.jsonl
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-500-profile/query-profile.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-500-profile/stage_8_5b_3_readiness_capacity_execution.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-500-profile/stage_8_5b_3_readiness_capacity_raw.json.gz
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-500-screen-gps32/authority.txt
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-500-screen-gps32/stage_8_5b_3_readiness_capacity_execution.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-500-screen-gps32/stage_8_5b_3_readiness_capacity_raw.json.gz
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-500-screen-gps32/stage_8_5b_3_readiness_capacity_resources.jsonl.gz
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-500-screen-gps32/summary.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-500-screen/stage_8_5b_3_readiness_capacity_execution.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-500-screen/stage_8_5b_3_readiness_capacity_raw.json.gz
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-500-screen/stage_8_5b_3_readiness_capacity_resources.jsonl.gz
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-500-screen/summary.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-500-sustained-gen16-64/authority-storage-final.txt
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-500-sustained-gen16-64/final-demand-counts.txt
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-500-sustained-gen16-64/final-dlq.txt
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-500-sustained-gen16-64/final-group.txt
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-500-sustained-gen16-64/regional-policy-invariants.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-500-sustained-gen16-64/stage_8_5b_3_readiness_capacity_execution.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-500-sustained-gen16-64/stage_8_5b_3_readiness_capacity_raw.json.gz
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-500-sustained-gen16-64/stage_8_5b_3_readiness_capacity_resources.jsonl.gz
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-500-sustained-gen16-64/summary.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-500-sustained/authority-storage-final.txt
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-500-sustained/broker-disk-midpoint.txt
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-500-sustained/docker-budget.txt
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-500-sustained/images-states.txt
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-500-sustained/stage_8_5b_3_readiness_capacity_execution.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-500-sustained/stage_8_5b_3_readiness_capacity_raw.json.gz
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-500-sustained/stage_8_5b_3_readiness_capacity_resources.jsonl.gz
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-500-sustained/storage-midpoint.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-500-sustained/summary.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-assignment-total/final-demand.txt
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-assignment-total/final-dlq.txt
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-assignment-total/final-group.txt
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-assignment-total/images-states.txt
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-assignment-total/invariants.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-assignment-total/stage_8_5b_3_readiness_capacity_execution.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-assignment-total/stage_8_5b_3_readiness_capacity_raw.json.gz
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-assignment-total/stage_8_5b_3_readiness_capacity_resources.jsonl
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-assignment-total/summary.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-balanced-2api-2worker/invariants.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-balanced-2api-2worker/stage_8_5b_3_readiness_capacity_execution.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-balanced-2api-2worker/stage_8_5b_3_readiness_capacity_raw.json.gz
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-balanced-2api-2worker/stage_8_5b_3_readiness_capacity_resources.jsonl.gz
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-balanced-2api-2worker/summary.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-balanced-2api-4worker/final-group.txt
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-balanced-2api-4worker/group-during.txt
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-balanced-2api-4worker/invariants.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-balanced-2api-4worker/stage_8_5b_3_readiness_capacity_execution.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-balanced-2api-4worker/stage_8_5b_3_readiness_capacity_raw.json.gz
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-balanced-2api-4worker/stage_8_5b_3_readiness_capacity_resources.jsonl.gz
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-balanced-2api-4worker/summary.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-balanced-2api-4worker/worker-identities.txt
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-balanced-4api-2worker/images-states.txt
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-balanced-4api-2worker/invariants.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-balanced-4api-2worker/stage_8_5b_3_readiness_capacity_execution.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-balanced-4api-2worker/stage_8_5b_3_readiness_capacity_raw.json.gz
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-balanced-4api-2worker/stage_8_5b_3_readiness_capacity_resources.jsonl.gz
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-balanced-4api-2worker/summary.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-balanced-4api-4worker/final-demand.txt
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-balanced-4api-4worker/final-dlq.txt
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-balanced-4api-4worker/final-group.txt
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-balanced-4api-4worker/images-states.txt
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-balanced-4api-4worker/invariants.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-balanced-4api-4worker/stage_8_5b_3_readiness_capacity_execution.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-balanced-4api-4worker/stage_8_5b_3_readiness_capacity_raw.json.gz
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-balanced-4api-4worker/stage_8_5b_3_readiness_capacity_resources.jsonl.gz
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-balanced-4api-4worker/summary.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-burst-insufficient/final-demand.txt
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-burst-insufficient/final-dlq.txt
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-burst-insufficient/final-group.txt
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-burst-insufficient/invariants.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-burst-insufficient/stage_8_5b_3_readiness_capacity_execution.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-burst-insufficient/stage_8_5b_3_readiness_capacity_raw.json.gz
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-burst-insufficient/stage_8_5b_3_readiness_capacity_resources.jsonl.gz
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-burst-insufficient/summary.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-gps32-validation/stage_8_5b_3_readiness_capacity_execution.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-gps32-validation/stage_8_5b_3_readiness_capacity_raw.json.gz
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-gps32-validation/stage_8_5b_3_readiness_capacity_resources.jsonl
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-guard-validation/stage_8_5b_3_readiness_capacity_execution.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-guard-validation/stage_8_5b_3_readiness_capacity_raw.json.gz
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-guard-validation/stage_8_5b_3_readiness_capacity_resources.jsonl
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-mixed-authorization/final-demand.txt
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-mixed-authorization/final-dlq.txt
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-mixed-authorization/final-group.txt
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-mixed-authorization/invariants.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-mixed-authorization/stage_8_5b_3_readiness_capacity_execution.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-mixed-authorization/stage_8_5b_3_readiness_capacity_raw.json.gz
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-mixed-authorization/stage_8_5b_3_readiness_capacity_resources.jsonl
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-mixed-authorization/summary.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-moving-gps-only/stage_8_5b_3_readiness_capacity_execution.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-moving-gps-only/stage_8_5b_3_readiness_capacity_raw.json.gz
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-moving-gps-only/stage_8_5b_3_readiness_capacity_resources.jsonl
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-moving-gps-only/summary.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-no-authorization/final-demand.txt
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-no-authorization/final-dlq.txt
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-no-authorization/final-group.txt
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-no-authorization/invariants.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-no-authorization/stage_8_5b_3_readiness_capacity_execution.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-no-authorization/stage_8_5b_3_readiness_capacity_raw.json.gz
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-no-authorization/stage_8_5b_3_readiness_capacity_resources.jsonl.gz
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-no-authorization/summary.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-realistic-short-trip/final-demand.txt
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-realistic-short-trip/final-dlq.txt
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-realistic-short-trip/final-group.txt
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-realistic-short-trip/invariants.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-realistic-short-trip/stage_8_5b_3_readiness_capacity_execution.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-realistic-short-trip/stage_8_5b_3_readiness_capacity_raw.json.gz
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-realistic-short-trip/stage_8_5b_3_readiness_capacity_resources.jsonl.gz
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-realistic-short-trip/summary.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-recovery-load/after-broker-restart.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-recovery-load/after-worker-restart.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-recovery-load/before-broker-stop.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-recovery-load/before-worker-kill.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-recovery-load/during-broker-stop.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-recovery-load/faults.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-recovery-load/final-demand.txt
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-recovery-load/final-dlq.txt
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-recovery-load/final-group.txt
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-recovery-load/images-states.txt
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-recovery-load/invariants.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-recovery-load/stage_8_5b_3_readiness_capacity_execution.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-recovery-load/stage_8_5b_3_readiness_capacity_raw.json.gz
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-recovery-load/stage_8_5b_3_readiness_capacity_resources.jsonl.gz
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-recovery-load/summary.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-recovery-probes/stage_8_5b_3_readiness_broker_recovery_evidence.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-recovery-probes/stage_8_5b_3_readiness_broker_recovery_raw.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-recovery-probes/stage_8_5b_3_readiness_redis_recovery_evidence.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-recovery-probes/stage_8_5b_3_readiness_redis_recovery_raw.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-recovery-probes/stage_8_5b_3_readiness_restart_recovery_evidence.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-recovery-probes/stage_8_5b_3_readiness_restart_recovery_raw.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-reference/docker-memory-disk.txt
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-reference/oom-state.txt
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-reference/stage_8_5b_3_readiness_capacity_execution.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-reference/stage_8_5b_3_readiness_capacity_raw.json.gz
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-reference/stage_8_5b_3_readiness_capacity_resources.jsonl
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-reference/summary.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-sparse/final-demand.txt
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-sparse/final-dlq.txt
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-sparse/final-group.txt
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-sparse/invariants.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-sparse/stage_8_5b_3_readiness_capacity_execution.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-sparse/stage_8_5b_3_readiness_capacity_raw.json.gz
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-sparse/stage_8_5b_3_readiness_capacity_resources.jsonl
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/capacity-sparse/summary.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/checks/capacity-1000-preflight.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/checks/capacity-2worker-idle-summary.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/checks/capacity-2worker-idle.jsonl
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/checks/capacity-4worker-idle-summary.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/checks/capacity-4worker-idle.jsonl
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/checks/capacity-cleanup.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/checks/capacity-docker-budget.txt
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/checks/capacity-facts.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/checks/capacity-final-check-counts.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/checks/capacity-final-gates.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/checks/capacity-final-linux-race-corrected.jsonl
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/checks/capacity-final-linux-race.jsonl
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/checks/capacity-final-native.jsonl
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/checks/capacity-final-race-corrected.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/checks/capacity-head.txt
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/checks/capacity-host-go-version.txt
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/checks/capacity-host-hardware.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/checks/capacity-matrix-preflight.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/checks/capacity-multimarket-completion.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/checks/capacity-policy-runtime.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/checks/capacity-preservation.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/checks/capacity-profile-hashes.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/checks/capacity-runtime-identities.txt
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/checks/capacity-schema-version.txt
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/checks/capacity-static-checks.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/checks/capacity-supplemental.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/checks/capacity-trends.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/checks/stage_8_5b_3_capacity_source_after.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/checks/stage_8_5b_3_capacity_source_before.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/manifest.json
+?? docs/audit_reports/stage_8_5b_3_capacity_evidence/verification.json
+?? docs/audit_reports/stage_8_5b_3_capacity_source_after.json
+?? docs/audit_reports/stage_8_5b_3_capacity_source_before.json
+?? docs/audit_reports/stage_8_5b_3_implementation_plan.md
+?? docs/audit_reports/stage_8_5b_3_infrastructure_cost_report.md
+?? docs/audit_reports/stage_8_5b_3_readiness_artifact_manifest.json
+?? docs/audit_reports/stage_8_5b_3_readiness_before_successful_retry.md
+?? docs/audit_reports/stage_8_5b_3_readiness_broker_recovery_evidence.json
+?? docs/audit_reports/stage_8_5b_3_readiness_broker_recovery_raw.json
+?? docs/audit_reports/stage_8_5b_3_readiness_check_summary.json
+?? docs/audit_reports/stage_8_5b_3_readiness_concurrent_markets_raw.json
+?? docs/audit_reports/stage_8_5b_3_readiness_final_probe_raw.json
+?? docs/audit_reports/stage_8_5b_3_readiness_final_runtime_state.json
+?? docs/audit_reports/stage_8_5b_3_readiness_implementation_plan.md
+?? docs/audit_reports/stage_8_5b_3_readiness_lifecycle_probe_raw.json
+?? docs/audit_reports/stage_8_5b_3_readiness_memory_recheck3_final_dlq.txt
+?? docs/audit_reports/stage_8_5b_3_readiness_memory_recheck3_final_group.txt
+?? docs/audit_reports/stage_8_5b_3_readiness_memory_recheck3_manifest.json
+?? docs/audit_reports/stage_8_5b_3_readiness_memory_recheck3_moderate_authority.txt
+?? docs/audit_reports/stage_8_5b_3_readiness_memory_recheck3_moderate_execution.json
+?? docs/audit_reports/stage_8_5b_3_readiness_memory_recheck3_moderate_raw.json
+?? docs/audit_reports/stage_8_5b_3_readiness_memory_recheck3_moderate_resources.jsonl
+?? docs/audit_reports/stage_8_5b_3_readiness_memory_recheck3_moderate_summary.json
+?? docs/audit_reports/stage_8_5b_3_readiness_memory_recheck3_small_authority.txt
+?? docs/audit_reports/stage_8_5b_3_readiness_memory_recheck3_small_execution.json
+?? docs/audit_reports/stage_8_5b_3_readiness_memory_recheck3_small_raw.json
+?? docs/audit_reports/stage_8_5b_3_readiness_memory_recheck3_small_resources.jsonl
+?? docs/audit_reports/stage_8_5b_3_readiness_memory_recheck3_small_summary.json
+?? docs/audit_reports/stage_8_5b_3_readiness_memory_recheck_manifest.json
+?? docs/audit_reports/stage_8_5b_3_readiness_memory_recheck_small_execution.json
+?? docs/audit_reports/stage_8_5b_3_readiness_memory_recheck_small_raw.json
+?? docs/audit_reports/stage_8_5b_3_readiness_memory_recheck_small_resources.jsonl
+?? docs/audit_reports/stage_8_5b_3_readiness_memory_recheck_small_summary.json
+?? docs/audit_reports/stage_8_5b_3_readiness_memory_recheck_smoke_execution.json
+?? docs/audit_reports/stage_8_5b_3_readiness_memory_recheck_smoke_raw.json
+?? docs/audit_reports/stage_8_5b_3_readiness_memory_recheck_smoke_resources.jsonl
+?? docs/audit_reports/stage_8_5b_3_readiness_memory_recheck_smoke_summary.json
+?? docs/audit_reports/stage_8_5b_3_readiness_partial_resources_summary.json
+?? docs/audit_reports/stage_8_5b_3_readiness_policy_runtime_raw.json
+?? docs/audit_reports/stage_8_5b_3_readiness_prior_8_5b_2e_snapshot.md
+?? docs/audit_reports/stage_8_5b_3_readiness_profiling_evidence.json
+?? docs/audit_reports/stage_8_5b_3_readiness_query_profile_raw.json
+?? docs/audit_reports/stage_8_5b_3_readiness_redis_recovery_evidence.json
+?? docs/audit_reports/stage_8_5b_3_readiness_redis_recovery_raw.json
+?? docs/audit_reports/stage_8_5b_3_readiness_report.md
+?? docs/audit_reports/stage_8_5b_3_readiness_restart_recovery_evidence.json
+?? docs/audit_reports/stage_8_5b_3_readiness_restart_recovery_raw.json
+?? docs/audit_reports/stage_8_5b_3_readiness_resume_20261207/resume_plan.json
+?? docs/audit_reports/stage_8_5b_3_readiness_resume_20261207/small_authority_checks.json
+?? docs/audit_reports/stage_8_5b_3_readiness_resume_20261207/small_postgres_state.json
+?? docs/audit_reports/stage_8_5b_3_readiness_resume_20261207/small_summary.json
+?? docs/audit_reports/stage_8_5b_3_readiness_resume_20261207/smoke_summary.json
+?? docs/audit_reports/stage_8_5b_3_readiness_resume_20261207/stage_8_5b_3_readiness_moderate_execution.json
+?? docs/audit_reports/stage_8_5b_3_readiness_resume_20261207/stage_8_5b_3_readiness_moderate_raw.json
+?? docs/audit_reports/stage_8_5b_3_readiness_resume_20261207/stage_8_5b_3_readiness_moderate_resources.jsonl
+?? docs/audit_reports/stage_8_5b_3_readiness_resume_20261207/stage_8_5b_3_readiness_small_execution.json
+?? docs/audit_reports/stage_8_5b_3_readiness_resume_20261207/stage_8_5b_3_readiness_small_raw.json
+?? docs/audit_reports/stage_8_5b_3_readiness_resume_20261207/stage_8_5b_3_readiness_small_resources.jsonl
+?? docs/audit_reports/stage_8_5b_3_readiness_resume_20261207/stage_8_5b_3_readiness_smoke_execution.json
+?? docs/audit_reports/stage_8_5b_3_readiness_resume_20261207/stage_8_5b_3_readiness_smoke_raw.json
+?? docs/audit_reports/stage_8_5b_3_readiness_resume_20261207/stage_8_5b_3_readiness_smoke_resources.jsonl
+?? docs/audit_reports/stage_8_5b_3_readiness_small_execution.json
+?? docs/audit_reports/stage_8_5b_3_readiness_small_guard_state.json
+?? docs/audit_reports/stage_8_5b_3_readiness_small_resources.jsonl
+?? docs/audit_reports/stage_8_5b_3_readiness_smoke_diagnostic_raw.json
+?? docs/audit_reports/stage_8_5b_3_readiness_smoke_execution.json
+?? docs/audit_reports/stage_8_5b_3_readiness_smoke_guard_state.json
+?? docs/audit_reports/stage_8_5b_3_readiness_smoke_resources.jsonl
+?? docs/audit_reports/stage_8_5b_3_readiness_smoke_validation_execution.json
+?? docs/audit_reports/stage_8_5b_3_readiness_smoke_validation_resources.jsonl
+?? docs/audit_reports/stage_8_5b_3_readiness_source_before.json
+?? docs/audit_reports/stage_8_5b_3_readiness_static_checks.json
+?? docs/audit_reports/stage_8_5b_3_readiness_verification_report.md
+?? docs/audit_reports/stage_8_5b_3_verification_report.md
+?? docs/audit_reports/stage_8_5c_source_before.json
+?? docs/runbooks/ride_lifecycle.md
+?? docs/runbooks/stage_8_5b_performance_testing.md
+?? docs/runbooks/stage_8_5b_profiling.md
+?? docs/sessions/2026-12-04.md
+?? docs/sessions/2026-12-05.md
+?? docs/sessions/2026-12-06.md
+?? docs/sessions/2026-12-07.md
+?? docs/sessions/2026-12-08.md
+?? internal/application/dispatch/discovery/expansion/ring_expander_bounds_test.go
+?? internal/application/dispatch/discovery/search/work.go
+?? internal/application/dispatch/discovery/search/work_test.go
+?? internal/application/dispatch/discovery/strategy/bounded_discovery_test.go
+?? internal/application/dispatch/discovery/strategy/fallback_strategy.go
+?? internal/application/dispatch/discovery/strategy/fallback_strategy_test.go
+?? internal/application/dispatch/discovery/strategy/geo_strategy_test.go
+?? internal/application/dispatch/discovery/strategy/h3_coverage_test.go
+?? internal/application/event_router_commit_integration_test.go
+?? internal/application/event_router_commit_test.go
+?? internal/application/ride_lifecycle.go
+?? internal/config/profiling.go
+?? internal/domain/events/driver_online_test.go
+?? internal/domain/events/ride_lifecycle.go
+?? internal/domain/events/ride_matching_failed.go
+?? internal/domain/ride/lifecycle.go
+?? internal/domain/ride/lifecycle_test.go
+?? internal/infrastructure/kafka/producer_latency_integration_test.go
+?? internal/infrastructure/kafka/producer_test.go
+?? internal/infrastructure/observability/database_pool.go
+?? internal/infrastructure/observability/profiling.go
+?? internal/infrastructure/observability/profiling_test.go
+?? internal/infrastructure/outbox/worker_polling_integration_test.go
+?? internal/infrastructure/outbox/worker_process_integration_test.go
+?? internal/infrastructure/postgres/discovery_failure_integration_test.go
+?? internal/infrastructure/postgres/matching_contention_integration_test.go
+?? internal/infrastructure/postgres/matching_outcome_integration_test.go
+?? internal/infrastructure/postgres/matching_policy_integration_test.go
+?? internal/infrastructure/postgres/matching_pool_integration_test.go
+?? internal/infrastructure/postgres/ride_lifecycle_integration_test.go
+?? internal/infrastructure/postgres/transaction_outcome_integration_test.go
+?? internal/infrastructure/redis/client_deadline_test.go
+?? internal/infrastructure/redis/discovery_integration_test.go
+?? internal/infrastructure/redis/driver_locker_test.go
+?? internal/infrastructure/redis/geo_discovery.go
+?? internal/transport/http/handlers/ride_lifecycle.go
+?? internal/transport/http/handlers/ride_lifecycle_test.go
+?? migrations/000007_offer_reservation_owner.down.sql
+?? migrations/000007_offer_reservation_owner.up.sql
+?? migrations/000008_matching_policy.down.sql
+?? migrations/000008_matching_policy.up.sql
+?? scripts/stage853-analysis-test.py
+?? scripts/stage853-capacity-invariants.sql
+?? scripts/stage853-guard-test.ps1
+?? scripts/stage853-lifecycle-check.ps1
+?? scripts/stage853-query-profile.sql
+?? scripts/stage853-readiness-analyze.py
+?? scripts/stage853-readiness-run.ps1
+?? scripts/stage85b-acceptance-analyze.py
+?? scripts/stage85b-acceptance-check.ps1
+?? scripts/stage85b-acceptance-run.ps1
+?? scripts/stage85b-analyze.py
+?? scripts/stage85b-resource-sampler.py
+?? scripts/stage85b-run.ps1
+?? scripts/stage85b-sample.ps1

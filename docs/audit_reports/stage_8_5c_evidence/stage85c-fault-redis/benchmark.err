@@ -1,0 +1,8 @@
+redis: 2026/12/09 10:34:11 pool.go:617: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:26380: connectex: No connection could be made because the target machine actively refused it.
+redis: 2026/12/09 10:34:11 pool.go:617: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:26380: connectex: No connection could be made because the target machine actively refused it.
+redis: 2026/12/09 10:34:12 pool.go:617: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:26380: connectex: No connection could be made because the target machine actively refused it.
+redis: 2026/12/09 10:34:12 pool.go:617: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:26380: connectex: No connection could be made because the target machine actively refused it.
+redis: 2026/12/09 10:34:14 pool.go:617: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:26380: connectex: No connection could be made because the target machine actively refused it.
+redis: 2026/12/09 10:34:14 pool.go:617: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:26380: connectex: No connection could be made because the target machine actively refused it.
+redis: 2026/12/09 10:34:15 pool.go:617: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:26380: connectex: No connection could be made because the target machine actively refused it.
+redis: 2026/12/09 10:34:15 pool.go:617: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:26380: connectex: No connection could be made because the target machine actively refused it.

@@ -1,0 +1,21 @@
+﻿{
+    "private_test_env_remaining":  [
+
+                                   ],
+    "finished_utc":  "2026-12-08T08:51:43.6750814Z",
+    "owned_containers_before":  9,
+    "owned_networks_remaining":  0,
+    "owned_data_volumes_before":  [
+                                      "rideforge-readiness_stage84-pg",
+                                      "rideforge-readiness_stage84-redpanda"
+                                  ],
+    "dedicated_race_cache_removed":  true,
+    "owned_volumes_remaining":  0,
+    "original_private_config_preserved":  true,
+    "unrelated_containers_missing":  [
+
+                                     ],
+    "unrelated_containers_preserved":  38,
+    "owned_containers_remaining":  0,
+    "retained":  "Application/race images, private source environment, workspace Go cache and raw evidence"
+}

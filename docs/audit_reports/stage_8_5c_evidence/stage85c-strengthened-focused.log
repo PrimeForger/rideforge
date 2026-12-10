@@ -1,0 +1,34 @@
+﻿=== RUN   TestPhysicalCommitReplyLossRetainsOwnerAndReplaysMarker
+--- PASS: TestPhysicalCommitReplyLossRetainsOwnerAndReplaysMarker (0.18s)
+=== RUN   TestCommittedAcknowledgementLossRetainsOwnerAndReplaysMarker
+--- PASS: TestCommittedAcknowledgementLossRetainsOwnerAndReplaysMarker (0.15s)
+PASS
+ok  	github.com/ashadashraf/ride-hail-app/internal/application	0.574s
+=== RUN   TestOfferWriterEligibilityAndSessionFences
+=== RUN   TestOfferWriterEligibilityAndSessionFences/valid
+=== RUN   TestOfferWriterEligibilityAndSessionFences/missing
+=== RUN   TestOfferWriterEligibilityAndSessionFences/stale_generation
+=== RUN   TestOfferWriterEligibilityAndSessionFences/read_error
+=== RUN   TestOfferWriterEligibilityAndSessionFences/replaced_session
+=== RUN   TestOfferWriterEligibilityAndSessionFences/cancelled_before_queue
+--- PASS: TestOfferWriterEligibilityAndSessionFences (0.09s)
+    --- PASS: TestOfferWriterEligibilityAndSessionFences/valid (0.02s)
+    --- PASS: TestOfferWriterEligibilityAndSessionFences/missing (0.01s)
+    --- PASS: TestOfferWriterEligibilityAndSessionFences/stale_generation (0.01s)
+    --- PASS: TestOfferWriterEligibilityAndSessionFences/read_error (0.01s)
+    --- PASS: TestOfferWriterEligibilityAndSessionFences/replaced_session (0.03s)
+    --- PASS: TestOfferWriterEligibilityAndSessionFences/cancelled_before_queue (0.01s)
+=== RUN   TestConnectedRecoveryPagingPressureAndCancellation
+--- PASS: TestConnectedRecoveryPagingPressureAndCancellation (4.00s)
+PASS
+ok  	github.com/ashadashraf/ride-hail-app/internal/infrastructure/realtime	4.485s
+=== RUN   TestMatchingProcessDeathAtReservationAndCommit
+=== RUN   TestMatchingProcessDeathAtReservationAndCommit/after_reservation
+=== RUN   TestMatchingProcessDeathAtReservationAndCommit/after_commit
+    matching_process_crash_integration_test.go:179: [3] Unknown Topic Or Partition: the request is for a topic or partition that does not exist on this broker
+--- FAIL: TestMatchingProcessDeathAtReservationAndCommit (30.94s)
+    --- PASS: TestMatchingProcessDeathAtReservationAndCommit/after_reservation (30.59s)
+    --- FAIL: TestMatchingProcessDeathAtReservationAndCommit/after_commit (0.28s)
+FAIL
+FAIL	github.com/ashadashraf/ride-hail-app/internal/infrastructure/postgres	31.297s
+FAIL

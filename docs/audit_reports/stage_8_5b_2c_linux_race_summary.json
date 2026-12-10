@@ -1,0 +1,40 @@
+{
+  "scope": "Final full integration-tagged required-service Linux race sweep, count=1",
+  "passed_tests": 327,
+  "passed_packages": 29,
+  "failures": [],
+  "skipped_tests": [
+    [
+      "github.com/ashadashraf/ride-hail-app/cmd/api",
+      "TestStage84RealAPIWorkerOfferFlow"
+    ],
+    [
+      "github.com/ashadashraf/ride-hail-app/cmd/api",
+      "TestStage85TwoMarkets"
+    ],
+    [
+      "github.com/ashadashraf/ride-hail-app/cmd/api",
+      "TestStage85BBaseline"
+    ],
+    [
+      "github.com/ashadashraf/ride-hail-app/cmd/api",
+      "TestStage85BPolicyRuntime"
+    ],
+    [
+      "github.com/ashadashraf/ride-hail-app/internal/infrastructure/outbox",
+      "TestRelayProcessHelper"
+    ],
+    [
+      "github.com/ashadashraf/ride-hail-app/internal/infrastructure/postgres",
+      "TestStage83CRedisRestartPhased"
+    ],
+    [
+      "github.com/ashadashraf/ride-hail-app/internal/infrastructure/postgres",
+      "TestStage83CWorkerChild"
+    ],
+    [
+      "github.com/ashadashraf/ride-hail-app/internal/infrastructure/redis",
+      "TestLocationAfterActualRedisRestart"
+    ]
+  ]
+}

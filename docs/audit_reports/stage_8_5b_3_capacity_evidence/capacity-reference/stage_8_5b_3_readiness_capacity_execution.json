@@ -1,0 +1,19 @@
+﻿{
+    "exit_code":  0,
+    "guard":  null,
+    "result":  ".tmp\\capacity-reference\\stage_8_5b_3_readiness_capacity_raw.json",
+    "duration":  "120s",
+    "resources":  ".tmp\\capacity-reference\\stage_8_5b_3_readiness_capacity_resources.jsonl",
+    "drivers":  100,
+    "rides":  20,
+    "fresh_volumes":  true,
+    "mode":  "capacity",
+    "minimum_available_memory_bytes":  1073741824,
+    "seed":  4501,
+    "sampler_completion":  {
+                               "status":  "completed",
+                               "samples":  27,
+                               "ended_utc":  "2026-12-07T18:19:54.410984+00:00"
+                           },
+    "warmup":  "10s"
+}

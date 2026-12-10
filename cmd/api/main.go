@@ -22,6 +22,7 @@ import (
 	"github.com/ashadashraf/ride-hail-app/internal/infrastructure/observability"
 	"github.com/ashadashraf/ride-hail-app/internal/infrastructure/outbox"
 	httptransport "github.com/ashadashraf/ride-hail-app/internal/transport/http"
+	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 	segmentkafka "github.com/segmentio/kafka-go"
 	"go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp"
@@ -59,11 +60,22 @@ func run() int {
 	}
 	if c.Config.Observability.MetricsEnabled {
 		observability.Register()
+		observability.RegisterDatabasePool(prometheus.DefaultRegisterer, c.DB)
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
+	stopProfiles, err := observability.StartProfiling(ctx, c.Config.Profiling)
+	if err != nil {
+		c.Logger.Error("profiling startup failed", zap.Error(err))
+		return 1
+	}
+	defer func() {
+		ctx, done := context.WithTimeout(context.Background(), 5*time.Second)
+		defer done()
+		_ = stopProfiles(ctx)
+	}()
 	var ready atomic.Bool
 	var wg sync.WaitGroup
 	failures := make(chan error, 1)
@@ -189,7 +201,7 @@ func run() int {
 		launch("heartbeat recovery", c.HeartbeatRecoveryWorker.Start)
 		launch("H3 reconciliation", c.H3ReconciliationWorker.Start)
 		launch("demand reconciliation", c.DemandReconciliationWorker.Start)
-		launch("outbox relay", outbox.NewWorker(c.OutboxRepo, c.RideProducer).Start)
+		launch("outbox relay", outbox.NewWorker(c.OutboxRepo, c.RideProducer, c.Config.OutboxPollInterval).Start)
 		launch("offer expiration", c.OfferExpirationWorker.Start)
 	}
 	ready.Store(true)

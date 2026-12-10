@@ -1,0 +1,18 @@
+﻿{
+    "mode":  "small",
+    "seed":  4301,
+    "guard":  null,
+    "drivers":  50,
+    "rides":  50,
+    "sampler_completion":  {
+                               "status":  "completed",
+                               "samples":  121,
+                               "ended_utc":  "2026-12-07T16:02:03.728434+00:00"
+                           },
+    "fresh_volumes":  true,
+    "warmup":  "10s",
+    "resources":  "docs\\audit_reports\\stage_8_5b_3_readiness_resume_20261207\\stage_8_5b_3_readiness_small_resources.jsonl",
+    "result":  "docs\\audit_reports\\stage_8_5b_3_readiness_resume_20261207\\stage_8_5b_3_readiness_small_raw.json",
+    "exit_code":  0,
+    "duration":  "600s"
+}

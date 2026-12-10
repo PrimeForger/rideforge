@@ -1,0 +1,4 @@
+﻿=== RUN   TestStage83CIndependentWorkerProcessesAndCrashRetry
+--- PASS: TestStage83CIndependentWorkerProcessesAndCrashRetry (0.36s)
+PASS
+ok  	github.com/ashadashraf/ride-hail-app/internal/infrastructure/postgres	0.763s

@@ -1,0 +1,76 @@
+﻿docker :  Network rideforge-readiness_default  Creating
+At C:\Users\user\projects\WorkSpace\rideforge\scripts\stage853-readiness-run.ps1:41 char:1
++ docker compose @c up -d --no-build @scale *> .tmp/stage853-last-start ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ( Network ridefo...fault  Creating:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ Network rideforge-readiness_default  Created
+ Volume rideforge-readiness_stage84-pg  Creating
+ Volume rideforge-readiness_stage84-pg  Created
+ Volume rideforge-readiness_stage84-redpanda  Creating
+ Volume rideforge-readiness_stage84-redpanda  Created
+ Container rideforge-readiness-redpanda-1  Creating
+ Container rideforge-readiness-postgres-1  Creating
+ Container rideforge-readiness-redis-1  Creating
+ Container rideforge-readiness-redpanda-1  Created
+ Container rideforge-readiness-kafka-init-1  Creating
+ Container rideforge-readiness-postgres-1  Created
+ Container rideforge-readiness-migrate-1  Creating
+ Container rideforge-readiness-redis-1  Created
+ Container rideforge-readiness-kafka-init-1  Created
+ Container rideforge-readiness-migrate-1  Created
+ Container rideforge-readiness-worker-2-1  Creating
+ Container rideforge-readiness-worker-1-1  Creating
+ Container rideforge-readiness-api-2-1  Creating
+ Container rideforge-readiness-api-1-1  Creating
+ Container rideforge-readiness-api-1-1  Created
+ Container rideforge-readiness-worker-2-1  Created
+ Container rideforge-readiness-worker-1-1  Created
+ Container rideforge-readiness-api-2-1  Created
+ Container rideforge-readiness-redpanda-1  Starting
+ Container rideforge-readiness-redis-1  Starting
+ Container rideforge-readiness-postgres-1  Starting
+ Container rideforge-readiness-redpanda-1  Started
+ Container rideforge-readiness-redpanda-1  Waiting
+ Container rideforge-readiness-redis-1  Started
+ Container rideforge-readiness-postgres-1  Started
+ Container rideforge-readiness-postgres-1  Waiting
+ Container rideforge-readiness-redpanda-1  Healthy
+ Container rideforge-readiness-kafka-init-1  Starting
+ Container rideforge-readiness-postgres-1  Healthy
+ Container rideforge-readiness-migrate-1  Starting
+ Container rideforge-readiness-kafka-init-1  Started
+ Container rideforge-readiness-migrate-1  Started
+ Container rideforge-readiness-kafka-init-1  Waiting
+ Container rideforge-readiness-migrate-1  Waiting
+ Container rideforge-readiness-redis-1  Waiting
+ Container rideforge-readiness-kafka-init-1  Waiting
+ Container rideforge-readiness-migrate-1  Waiting
+ Container rideforge-readiness-redis-1  Waiting
+ Container rideforge-readiness-migrate-1  Waiting
+ Container rideforge-readiness-redis-1  Waiting
+ Container rideforge-readiness-kafka-init-1  Waiting
+ Container rideforge-readiness-migrate-1  Waiting
+ Container rideforge-readiness-redis-1  Waiting
+ Container rideforge-readiness-kafka-init-1  Waiting
+ Container rideforge-readiness-redis-1  Healthy
+ Container rideforge-readiness-redis-1  Healthy
+ Container rideforge-readiness-redis-1  Healthy
+ Container rideforge-readiness-redis-1  Healthy
+ Container rideforge-readiness-kafka-init-1  Exited
+ Container rideforge-readiness-kafka-init-1  Exited
+ Container rideforge-readiness-kafka-init-1  Exited
+ Container rideforge-readiness-kafka-init-1  Exited
+ Container rideforge-readiness-migrate-1  Exited
+ Container rideforge-readiness-worker-2-1  Starting
+ Container rideforge-readiness-migrate-1  Exited
+ Container rideforge-readiness-worker-1-1  Starting
+ Container rideforge-readiness-migrate-1  Exited
+ Container rideforge-readiness-api-2-1  Starting
+ Container rideforge-readiness-migrate-1  Exited
+ Container rideforge-readiness-api-1-1  Starting
+ Container rideforge-readiness-worker-2-1  Started
+ Container rideforge-readiness-worker-1-1  Started
+ Container rideforge-readiness-api-2-1  Started
+ Container rideforge-readiness-api-1-1  Started

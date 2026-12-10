@@ -1,0 +1,154 @@
+﻿{
+    "start_utc":  "2026-12-06T13:57:57.5459289Z",
+    "end_utc":  "2026-12-06T13:58:02.2143037Z",
+    "seconds":  4.6683748,
+    "before":  {
+                   "28084":  {
+                                 "outbox_finalize_duration_seconds_count":  0,
+                                 "outbox_claimed_total":  0,
+                                 "outbox_empty_claims_total":  0,
+                                 "postgres_pool_wait_count":  0,
+                                 "outbox_polls_total":  0,
+                                 "outbox_claim_duration_seconds_count":  0
+                             },
+                   "28082":  {
+                                 "outbox_finalize_duration_seconds_count":  0,
+                                 "outbox_claimed_total":  0,
+                                 "outbox_empty_claims_total":  0,
+                                 "postgres_pool_wait_count":  0,
+                                 "outbox_polls_total":  0,
+                                 "outbox_claim_duration_seconds_count":  0
+                             },
+                   "28085":  {
+                                 "outbox_finalize_duration_seconds_count":  107,
+                                 "outbox_claimed_total":  107,
+                                 "outbox_empty_claims_total":  1656,
+                                 "postgres_pool_wait_count":  0,
+                                 "outbox_polls_total":  1656,
+                                 "outbox_claim_duration_seconds_count":  1763
+                             },
+                   "28086":  {
+                                 "outbox_finalize_duration_seconds_count":  114,
+                                 "outbox_claimed_total":  114,
+                                 "outbox_empty_claims_total":  1655,
+                                 "postgres_pool_wait_count":  0,
+                                 "outbox_polls_total":  1655,
+                                 "outbox_claim_duration_seconds_count":  1769
+                             }
+               },
+    "after":  {
+                  "28084":  {
+                                "outbox_finalize_duration_seconds_count":  0,
+                                "outbox_claimed_total":  0,
+                                "outbox_empty_claims_total":  0,
+                                "postgres_pool_wait_count":  0,
+                                "outbox_polls_total":  0,
+                                "outbox_claim_duration_seconds_count":  0
+                            },
+                  "28082":  {
+                                "outbox_finalize_duration_seconds_count":  0,
+                                "outbox_claimed_total":  0,
+                                "outbox_empty_claims_total":  0,
+                                "postgres_pool_wait_count":  0,
+                                "outbox_polls_total":  0,
+                                "outbox_claim_duration_seconds_count":  0
+                            },
+                  "28085":  {
+                                "outbox_finalize_duration_seconds_count":  107,
+                                "outbox_claimed_total":  107,
+                                "outbox_empty_claims_total":  1692,
+                                "postgres_pool_wait_count":  0,
+                                "outbox_polls_total":  1692,
+                                "outbox_claim_duration_seconds_count":  1799
+                            },
+                  "28086":  {
+                                "outbox_finalize_duration_seconds_count":  114,
+                                "outbox_claimed_total":  114,
+                                "outbox_empty_claims_total":  1692,
+                                "postgres_pool_wait_count":  0,
+                                "outbox_polls_total":  1692,
+                                "outbox_claim_duration_seconds_count":  1806
+                            }
+              },
+    "relay_sql_call_attempts_per_second":  31.274267010437981,
+    "pool_wait_delta":  0,
+    "resources":  [
+                      {
+                          "BlockIO":  "0B / 0B",
+                          "CPUPerc":  "0.00%",
+                          "Container":  "55ab23d872c0e08cca870df7c15ce7feed85786bec9f0f367bbe05e99a34d070",
+                          "ID":  "55ab23d872c0",
+                          "MemPerc":  "0.28%",
+                          "MemUsage":  "27.45MiB / 9.592GiB",
+                          "Name":  "rideforge-discovery-api-1-1",
+                          "NetIO":  "1.29MB / 1.76MB",
+                          "PIDs":  "14"
+                      },
+                      {
+                          "BlockIO":  "0B / 0B",
+                          "CPUPerc":  "0.00%",
+                          "Container":  "783fd9edfab99bf35d26e262731e638b39748158995c448a6778ad4d1fe02bbe",
+                          "ID":  "783fd9edfab9",
+                          "MemPerc":  "0.20%",
+                          "MemUsage":  "19.45MiB / 9.592GiB",
+                          "Name":  "rideforge-discovery-api-2-1",
+                          "NetIO":  "163kB / 416kB",
+                          "PIDs":  "13"
+                      },
+                      {
+                          "BlockIO":  "0B / 0B",
+                          "CPUPerc":  "7.37%",
+                          "Container":  "b10a626aa546f53adf111f0f4d7a5df1af55d55f425ce4a889b07807ad974d06",
+                          "ID":  "b10a626aa546",
+                          "MemPerc":  "0.94%",
+                          "MemUsage":  "92.36MiB / 9.592GiB",
+                          "Name":  "rideforge-discovery-postgres-1",
+                          "NetIO":  "10.3MB / 3.7MB",
+                          "PIDs":  "18"
+                      },
+                      {
+                          "BlockIO":  "0B / 0B",
+                          "CPUPerc":  "0.30%",
+                          "Container":  "3ec0ae47160a054d88bad64f927b5e36d9093d7f848b471b7aba52e9b58f5eb2",
+                          "ID":  "3ec0ae47160a",
+                          "MemPerc":  "0.12%",
+                          "MemUsage":  "11.88MiB / 9.592GiB",
+                          "Name":  "rideforge-discovery-redis-1",
+                          "NetIO":  "1.43MB / 480kB",
+                          "PIDs":  "6"
+                      },
+                      {
+                          "BlockIO":  "0B / 0B",
+                          "CPUPerc":  "0.39%",
+                          "Container":  "c1cf21063922de18e9fdd2e62d3950ca98d1df049ca0299899e9586c944da51a",
+                          "ID":  "c1cf21063922",
+                          "MemPerc":  "3.36%",
+                          "MemUsage":  "330.4MiB / 9.592GiB",
+                          "Name":  "rideforge-discovery-redpanda-1",
+                          "NetIO":  "358kB / 323kB",
+                          "PIDs":  "4"
+                      },
+                      {
+                          "BlockIO":  "0B / 0B",
+                          "CPUPerc":  "1.42%",
+                          "Container":  "388ab408825b75566dc0b20b9c40ecd617c18685065bc4aa0c3051cb41755240",
+                          "ID":  "388ab408825b",
+                          "MemPerc":  "0.15%",
+                          "MemUsage":  "15.12MiB / 9.592GiB",
+                          "Name":  "rideforge-discovery-worker-1-1",
+                          "NetIO":  "2.12MB / 5.61MB",
+                          "PIDs":  "13"
+                      },
+                      {
+                          "BlockIO":  "0B / 0B",
+                          "CPUPerc":  "2.02%",
+                          "Container":  "90119e8970d60b6b9c075cea838aff0571b26134edb2163df1db7fa603966d7a",
+                          "ID":  "90119e8970d6",
+                          "MemPerc":  "0.16%",
+                          "MemUsage":  "15.72MiB / 9.592GiB",
+                          "Name":  "rideforge-discovery-worker-2-1",
+                          "NetIO":  "1.9MB / 5.24MB",
+                          "PIDs":  "13"
+                      }
+                  ]
+}

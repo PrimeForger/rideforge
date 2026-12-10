@@ -1,0 +1,2 @@
+{"level":"info","ts":1796796241.7878456,"caller":"api/main.go:208","msg":"runtime ready","role":"api","probe_addr":":8082"}
+{"level":"info","ts":1796796335.7152267,"caller":"api/main.go:208","msg":"runtime ready","role":"api","probe_addr":":8082"}

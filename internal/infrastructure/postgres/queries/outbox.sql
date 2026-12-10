@@ -1,13 +1,14 @@
 -- name: OutboxInsert :execrows
-INSERT INTO outbox_events (id, aggregate_id, event_type, payload, created_at, published, processed_at)
-	VALUES ($1, $2, $3, $4, $5, $6, $7);
+INSERT INTO outbox_events (id, aggregate_id, event_type, payload, created_at, published, processed_at, next_attempt_at)
+	VALUES ($1, $2, $3, $4, $5, $6, $7, clock_timestamp() + ($8::bigint * interval '1 millisecond'));
 
 -- name: OutboxLockAggregate :exec
 SELECT pg_advisory_xact_lock(hashtextextended($1::text, 0));
 
 -- name: OutboxClaimNext :one
 WITH candidate AS (
-    SELECT e.id, e.claim_token IS NOT NULL AS recovered
+    SELECT e.id, e.claim_token IS NOT NULL AS recovered,
+           GREATEST(0, EXTRACT(EPOCH FROM clock_timestamp()-e.next_attempt_at))::double precision AS due_age
     FROM outbox_events e
     WHERE e.published = false
       AND e.next_attempt_at <= clock_timestamp()
@@ -30,7 +31,7 @@ FROM candidate
 WHERE e.id = candidate.id
 RETURNING e.id, e.aggregate_id, e.event_type, e.payload, e.created_at,
           e.publication_order, e.claim_token, e.claimed_until, e.attempt_count,
-          candidate.recovered;
+          candidate.recovered, candidate.due_age;
 
 -- name: OutboxMarkPublished :execrows
 UPDATE outbox_events
@@ -47,5 +48,9 @@ WHERE id = $1 AND claim_token = $2 AND published = false
   AND claimed_until > clock_timestamp();
 
 -- name: OutboxBacklogStats :one
-SELECT COUNT(*), COALESCE(EXTRACT(EPOCH FROM clock_timestamp() - MIN(created_at)), 0)::double precision
-FROM outbox_events WHERE published = false;
+SELECT COUNT(*), COALESCE(EXTRACT(EPOCH FROM clock_timestamp() - MIN(created_at)), 0)::double precision,
+ COUNT(*) FILTER (WHERE next_attempt_at<=clock_timestamp() AND (claim_token IS NULL OR claimed_until<=clock_timestamp())
+ AND NOT EXISTS (SELECT 1 FROM outbox_events prior WHERE prior.aggregate_id=e.aggregate_id AND prior.publication_order<e.publication_order AND NOT prior.published)),
+ COALESCE(EXTRACT(EPOCH FROM clock_timestamp()-MIN(next_attempt_at) FILTER (WHERE next_attempt_at<=clock_timestamp() AND (claim_token IS NULL OR claimed_until<=clock_timestamp())
+ AND NOT EXISTS (SELECT 1 FROM outbox_events prior WHERE prior.aggregate_id=e.aggregate_id AND prior.publication_order<e.publication_order AND NOT prior.published))),0)::double precision
+FROM outbox_events e WHERE published = false;

@@ -1,0 +1,11 @@
+﻿{
+    "required_host_memory_available_bytes":  2147483648,
+    "reason":  "Predeclared host-headroom guard was not met on the shared laptop. No 500-driver requests were issued; this is not evidence of application saturation or a 500-driver capacity ceiling.",
+    "workload":  "500 drivers, nominal100 GPS/s and50 rides/min",
+    "observed_available_memory_min_bytes":  {
+                                                "moderate_run3":  1020948480,
+                                                "moderate_run1":  1065435136,
+                                                "moderate_run2":  947482624
+                                            },
+    "decision":  "not_attempted"
+}

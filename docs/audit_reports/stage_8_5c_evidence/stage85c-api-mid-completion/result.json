@@ -1,0 +1,37 @@
+{
+  "started_utc": "2026-12-09T06:05:26.144726+00:00",
+  "passed": true,
+  "before": {
+    "status": "STARTED",
+    "version": 5,
+    "driver_status": "BUSY",
+    "completions": 0
+  },
+  "blocked_completion_observed_utc": "2026-12-09T06:05:33.105373+00:00",
+  "kill_started_utc": "2026-12-09T06:05:33.105399+00:00",
+  "kill_finished_utc": "2026-12-09T06:05:34.112841+00:00",
+  "interrupted_client": {
+    "error_type": "RemoteDisconnected"
+  },
+  "after_kill": {
+    "status": "STARTED",
+    "version": 5,
+    "driver_status": "BUSY",
+    "completions": 0
+  },
+  "holder_released_utc": "2026-12-09T06:05:35.521876+00:00",
+  "holder_exit_code": 1,
+  "after_replay": {
+    "status": "COMPLETED",
+    "version": 6,
+    "driver_status": "OFFLINE",
+    "completions": 1
+  },
+  "finished_utc": "2026-12-09T06:05:37.530702+00:00",
+  "sampler_complete": {
+    "status": "completed",
+    "samples": 2,
+    "ended_utc": "2026-12-09T06:05:37.516013+00:00"
+  },
+  "cleanup_errors": []
+}

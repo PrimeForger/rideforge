@@ -1,0 +1,154 @@
+﻿{
+    "start_utc":  "2026-12-06T01:32:26.4515245Z",
+    "end_utc":  "2026-12-06T01:32:37.4955848Z",
+    "seconds":  11.0440603,
+    "before":  {
+                   "28084":  {
+                                 "outbox_finalize_duration_seconds_count":  0,
+                                 "outbox_claimed_total":  0,
+                                 "outbox_empty_claims_total":  0,
+                                 "postgres_pool_wait_count":  0,
+                                 "outbox_polls_total":  0,
+                                 "outbox_claim_duration_seconds_count":  0
+                             },
+                   "28082":  {
+                                 "outbox_finalize_duration_seconds_count":  0,
+                                 "outbox_claimed_total":  0,
+                                 "outbox_empty_claims_total":  0,
+                                 "postgres_pool_wait_count":  0,
+                                 "outbox_polls_total":  0,
+                                 "outbox_claim_duration_seconds_count":  0
+                             },
+                   "28085":  {
+                                 "outbox_finalize_duration_seconds_count":  26,
+                                 "outbox_claimed_total":  26,
+                                 "outbox_empty_claims_total":  38,
+                                 "postgres_pool_wait_count":  0,
+                                 "outbox_polls_total":  38,
+                                 "outbox_claim_duration_seconds_count":  64
+                             },
+                   "28086":  {
+                                 "outbox_finalize_duration_seconds_count":  26,
+                                 "outbox_claimed_total":  26,
+                                 "outbox_empty_claims_total":  38,
+                                 "postgres_pool_wait_count":  0,
+                                 "outbox_polls_total":  38,
+                                 "outbox_claim_duration_seconds_count":  64
+                             }
+               },
+    "after":  {
+                  "28084":  {
+                                "outbox_finalize_duration_seconds_count":  0,
+                                "outbox_claimed_total":  0,
+                                "outbox_empty_claims_total":  0,
+                                "postgres_pool_wait_count":  0,
+                                "outbox_polls_total":  0,
+                                "outbox_claim_duration_seconds_count":  0
+                            },
+                  "28082":  {
+                                "outbox_finalize_duration_seconds_count":  0,
+                                "outbox_claimed_total":  0,
+                                "outbox_empty_claims_total":  0,
+                                "postgres_pool_wait_count":  0,
+                                "outbox_polls_total":  0,
+                                "outbox_claim_duration_seconds_count":  0
+                            },
+                  "28085":  {
+                                "outbox_finalize_duration_seconds_count":  27,
+                                "outbox_claimed_total":  27,
+                                "outbox_empty_claims_total":  43,
+                                "postgres_pool_wait_count":  0,
+                                "outbox_polls_total":  43,
+                                "outbox_claim_duration_seconds_count":  70
+                            },
+                  "28086":  {
+                                "outbox_finalize_duration_seconds_count":  30,
+                                "outbox_claimed_total":  30,
+                                "outbox_empty_claims_total":  43,
+                                "postgres_pool_wait_count":  0,
+                                "outbox_polls_total":  43,
+                                "outbox_claim_duration_seconds_count":  73
+                            }
+              },
+    "relay_sql_call_attempts_per_second":  2.7163922674344687,
+    "pool_wait_delta":  0,
+    "resources":  [
+                      {
+                          "BlockIO":  "0B / 0B",
+                          "CPUPerc":  "2.47%",
+                          "Container":  "0d0eb015599c282edd915e95be2ff1a66744ced79ecc8ce90e9611590fa5d0f2",
+                          "ID":  "0d0eb015599c",
+                          "MemPerc":  "0.19%",
+                          "MemUsage":  "19.05MiB / 9.592GiB",
+                          "Name":  "rideforge-latency-api-1-1",
+                          "NetIO":  "651kB / 941kB",
+                          "PIDs":  "13"
+                      },
+                      {
+                          "BlockIO":  "0B / 0B",
+                          "CPUPerc":  "0.00%",
+                          "Container":  "232e959e73aa87e3914b8d711bb2f2b43a755dcc2cfa734c2c515b1fe501a8c6",
+                          "ID":  "232e959e73aa",
+                          "MemPerc":  "0.14%",
+                          "MemUsage":  "13.44MiB / 9.592GiB",
+                          "Name":  "rideforge-latency-api-2-1",
+                          "NetIO":  "64kB / 233kB",
+                          "PIDs":  "12"
+                      },
+                      {
+                          "BlockIO":  "0B / 0B",
+                          "CPUPerc":  "0.38%",
+                          "Container":  "34befdd9920e274af7a206712307b77101e64b9fabf943a782dcda8ffa2ee97b",
+                          "ID":  "34befdd9920e",
+                          "MemPerc":  "0.82%",
+                          "MemUsage":  "80.16MiB / 9.592GiB",
+                          "Name":  "rideforge-latency-postgres-1",
+                          "NetIO":  "915kB / 457kB",
+                          "PIDs":  "18"
+                      },
+                      {
+                          "BlockIO":  "0B / 0B",
+                          "CPUPerc":  "0.33%",
+                          "Container":  "8adb4e7b2b286c56d64687475381edd936ae05069c9fb65e33c4bac2e7485627",
+                          "ID":  "8adb4e7b2b28",
+                          "MemPerc":  "0.09%",
+                          "MemUsage":  "8.57MiB / 9.592GiB",
+                          "Name":  "rideforge-latency-redis-1",
+                          "NetIO":  "706kB / 207kB",
+                          "PIDs":  "6"
+                      },
+                      {
+                          "BlockIO":  "0B / 0B",
+                          "CPUPerc":  "6.40%",
+                          "Container":  "44c3416212a9b5ff989510e5e323440cb7c03d9107e9c9cba95f32678fed97de",
+                          "ID":  "44c3416212a9",
+                          "MemPerc":  "3.36%",
+                          "MemUsage":  "330.1MiB / 9.592GiB",
+                          "Name":  "rideforge-latency-redpanda-1",
+                          "NetIO":  "135kB / 127kB",
+                          "PIDs":  "4"
+                      },
+                      {
+                          "BlockIO":  "0B / 0B",
+                          "CPUPerc":  "0.40%",
+                          "Container":  "0bc1bc05f54b684a03acd9ed80607763ea01ed7d8f07a2fb62b4bf0021c10423",
+                          "ID":  "0bc1bc05f54b",
+                          "MemPerc":  "0.15%",
+                          "MemUsage":  "14.49MiB / 9.592GiB",
+                          "Name":  "rideforge-latency-worker-1-1",
+                          "NetIO":  "227kB / 532kB",
+                          "PIDs":  "13"
+                      },
+                      {
+                          "BlockIO":  "0B / 0B",
+                          "CPUPerc":  "0.22%",
+                          "Container":  "a896b9f2cb28109f460827cfb55dc79be804afc1f6ec32d1e868ee11001b0233",
+                          "ID":  "a896b9f2cb28",
+                          "MemPerc":  "0.15%",
+                          "MemUsage":  "15.2MiB / 9.592GiB",
+                          "Name":  "rideforge-latency-worker-2-1",
+                          "NetIO":  "323kB / 717kB",
+                          "PIDs":  "14"
+                      }
+                  ]
+}

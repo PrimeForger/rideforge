@@ -1,5 +1,12 @@
 # ADR-0027: Cloud and Deployment Strategy
 
+> Measurement note (2026-12-08): Stage 8.5B.3 compares disposable local API and
+> worker replicas without changing this decision. Two topic partitions cap active
+> serial consumers at two; additional workers also run relays and reconciliation.
+> Local synthetic capacity and modeled provider prices do not certify a production
+> topology. See [capacity verification](../audit_reports/stage_8_5b_3_verification_report.md)
+> and [cost assumptions](../audit_reports/stage_8_5b_3_infrastructure_cost_report.md).
+
 > **Status:** Accepted  
 > **Date:** 2026-08-09  
 > **Decision Type:** Cloud / Infrastructure / Deployment / Operations  

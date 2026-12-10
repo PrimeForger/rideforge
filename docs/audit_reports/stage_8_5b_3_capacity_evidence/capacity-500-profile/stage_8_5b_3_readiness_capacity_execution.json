@@ -1,0 +1,18 @@
+﻿{
+    "exit_code":  1,
+    "guard":  null,
+    "result":  ".tmp\\capacity-500-profile\\stage_8_5b_3_readiness_capacity_raw.json",
+    "duration":  "120s",
+    "resources":  ".tmp\\capacity-500-profile\\stage_8_5b_3_readiness_capacity_resources.jsonl",
+    "profiling":  true,
+    "drivers":  500,
+    "rides":  100,
+    "fresh_volumes":  true,
+    "mode":  "capacity",
+    "minimum_available_memory_bytes":  1073741824,
+    "seed":  4501,
+    "sampler_completion":  {
+
+                           },
+    "warmup":  "10s"
+}

@@ -1,0 +1,40 @@
+{
+  "events": [
+    {
+      "fault": "overlap",
+      "injection_started_utc": "2026-12-09T05:13:19.382631+00:00",
+      "targets": [
+        "rideforge-readiness-worker-1-1",
+        "rideforge-readiness-redpanda-1"
+      ],
+      "worker_kill_result": {
+        "exit_code": 0,
+        "stdout": "rideforge-readiness-worker-1-1",
+        "stderr": ""
+      },
+      "stop_result": {
+        "exit_code": 0,
+        "stdout": "rideforge-readiness-redpanda-1",
+        "stderr": ""
+      },
+      "fault_established_utc": "2026-12-09T05:13:21.198713+00:00",
+      "target_states_after_injection": {
+        "exit_code": 0,
+        "stdout": "/rideforge-readiness-worker-1-1 exited 137 0\n/rideforge-readiness-redpanda-1 exited 0 0",
+        "stderr": ""
+      },
+      "restore_result": {
+        "exit_code": 0,
+        "stdout": "rideforge-readiness-worker-1-1\nrideforge-readiness-redpanda-1",
+        "stderr": ""
+      },
+      "restoration_step_completed_utc": "2026-12-09T05:13:28.807351+00:00"
+    }
+  ],
+  "injection_attempted": true,
+  "cleanup_restore_result": null,
+  "benchmark_controller_exit_code": 0,
+  "injected": true,
+  "restored": true,
+  "finished_utc": "2026-12-09T05:15:14.112353+00:00"
+}

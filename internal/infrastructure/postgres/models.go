@@ -142,15 +142,19 @@ type Ride struct {
 	DestinationAdministrativeRegionID uuid.NullUUID
 	PickupServiceAreaID               uuid.NullUUID
 	DestinationServiceAreaID          uuid.NullUUID
+	MatchingMaxAttempts               int32
+	MatchingRetryIntervalMs           int64
+	MatchingDeadlineAt                time.Time
 }
 
 type RideDriverOffer struct {
-	RideID    uuid.UUID
-	DriverID  uuid.UUID
-	Status    string
-	Attempt   int32
-	CreatedAt sql.NullTime
-	ExpiresAt time.Time
+	RideID           uuid.UUID
+	DriverID         uuid.UUID
+	Status           string
+	Attempt          int32
+	CreatedAt        sql.NullTime
+	ExpiresAt        time.Time
+	ReservationOwner uuid.NullUUID
 }
 
 type ServiceArea struct {

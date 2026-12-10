@@ -1,0 +1,83 @@
+{
+  "checked_utc": "2026-12-07T15:49:23.901677+00:00",
+  "host": {
+    "memory_total_bytes": 21205123072,
+    "memory_available_bytes": 4755120128,
+    "host_idle_cpu_seconds": 4365902.84375,
+    "host_total_cpu_seconds": 5030938.265625
+  },
+  "disk_free_bytes": 19368562688,
+  "source": {
+    "cmd/api/stage85b_benchmark_integration_test.go": "15f0b618abfcbac5d0a254d8154f7b836c881ccba3538a01af9fdca81c62d126",
+    "cmd/api/stage85b_observation_integration_test.go": "9fa76db7fd68edca3d8a1b952ef24391f73b554b12df0e33815d4f571dacf7e1",
+    "internal/application/event_router_commit_integration_test.go": "0232f3762ee09be340dc04bc789128b2f75a16c34d2661591f0d2a849b195b74",
+    "internal/infrastructure/postgres/matching_policy_integration_test.go": "9d711b4a79954638bfa54d06c54ec33d19e07ee4220df98f1ded0aa73fb23f83",
+    "cmd/api/main.go": "3bb2f0c682ef6e1bb362885c2f9eccc6fe36422d98afc86bbbdafb05b1cb5314",
+    "cmd/api/stage84_integration_test.go": "5ba34f1bdf35a0318037ba2d5abea4bde676c9fbe5fb19109dd6061f6732eb97",
+    "cmd/api/stage85_geography_integration_test.go": "1d7e362427790353e701cc424dc125780ea970f020e4b80c6dcbc0ceaa88d9bc",
+    "internal/application/demand/demand_event_projection.go": "0bfdf21884bd82ba2ddb6fc38a1adc1d9b69043b7f45362aa4e72ae8fa2e59a6",
+    "internal/application/driver/driver_service.go": "4c07332f8229a3a8b48b4d9cb4490047e2f75a218d26179834862800b3a0e4cc",
+    "internal/application/event_router.go": "3e9c6138f8a898a8867ed360a8a74f51b6fdbc0fae6b0767c0344ea0ee0388ed",
+    "internal/application/event_router_replay_postgres_integration_test.go": "4ac1f70b0ad4c1276ef44ab08848e31904c8f2d177ae78882958b43075570df8",
+    "internal/application/location/driver_location_service_occupancy_test.go": "5f481b4494dbb72e695dcabebddfc1bc318adfc46a619e891d9bc825b5eda502",
+    "internal/application/ride_service.go": "3369578f5b6aebe2a3656f737edb00e34b463fbbc488342d248da68162efcdfe",
+    "internal/application/ride_service_postgres_integration_test.go": "8d84a7e683f91ecb7043fd59dd6183c1c7a17a8e51e183f48bb958d3e8211838",
+    "internal/bootstrap/container.go": "42251fda2ed18b705f13bb49098c78c82eaabee4ddc5b044b2ccd23298642044",
+    "internal/config/config.go": "b7831461c64123cdd6bb33c72e97ee4c5cd88c59510273d818eb5c20ff476364",
+    "internal/domain/driver/driver.go": "b1bd853589a92c6a7c8a1b33901f0277a1c7dde7e676b9f6a29146927da12474",
+    "internal/domain/events/driver.go": "b69396ce5152081fb0374205e36f411a5750bae5beb7eaf7deadf649d4cd5d40",
+    "internal/infrastructure/postgres/driver_repository.go": "82af40040d0e03a0741981ff1417900c18c70181122d5d044dfcaf193501bae2",
+    "internal/infrastructure/postgres/drivers.sql.go": "799ad1cbb289acb9845e14a9249a4876181ed14fdebc3d429073527aeb5300f7",
+    "internal/infrastructure/postgres/queries/drivers.sql": "99f584d811ddea636d1ade655660c4db5dddba73049853cdd0e3d06987240d5c",
+    "internal/infrastructure/postgres/ride_repository.go": "5d94aace208fc430d8db651488d4a9ec4b0bafbc7ba82f39dbfa97b2c76389cd",
+    "internal/infrastructure/realtime/offer_route_process_integration_test.go": "9cec50aa78da097a9764371371d7c9bfe700a684416ca1bcea033c20b6035745",
+    "internal/infrastructure/redis/location_atomic.go": "0459b5e682cc2886d750932170cf85d90f97518262f2cd886c76d6ea4cd87a05",
+    "internal/infrastructure/redis/location_atomic_integration_test.go": "669d286d064aa485e8720bbdfc7e84915af4573496533487c2312ce070a0fba5",
+    "internal/ports/driver_repository.go": "f1c788725a53104ac687c5c258fdc321035b19507edb5a29ea4d4e92966ea14f",
+    "internal/ports/ride_repository.go": "2d49879ad5406d8270c64c927ac74db102309f9f894bf0474d40d858f24c1a12",
+    "internal/transport/http/handlers/driver_handler.go": "8002b41ab326baf95d319f738358c2690d9fca3efe8576bfbd8ec6c81207b063",
+    "internal/transport/http/handlers/driver_ws_identity.go": "5ea0ab66d7ef921f213590d745560240bf4b72db0f97a7b19bf49aa63f599fe1",
+    "internal/transport/http/routes.go": "8a20a751eda3ab373d86e0db31f64c7164343b305359928b62a617ac9c8bd035",
+    "internal/transport/http/routes_test.go": "1e7c6b5b250d11fca7e2036d8cbc4c600a379ceded5e484cccb1d670179ccfc1",
+    "internal/transport/http/server.go": "84c287ef05aaf39bfef2bc63e93feeda9adfa256652e64f05838584400ac1b5a",
+    "cmd/api/stage853_failure_categories_test.go": "ff6e95c20576c9b259e99307cf93affe625aa44d58aa1f6845a1d7a7462bd151",
+    "cmd/api/stage853_generator_integration_test.go": "0927f6070811474fd2712e8dc68cb1bfd459d77166315288de599c6be6cbf7e3",
+    "cmd/api/stage853_generator_test.go": "390ba2857823a5e6445e2acc3b438fd3b005fe441d6eb2222419b6bd05918e49",
+    "cmd/api/stage853_lifecycle_probe_integration_test.go": "c2cad4047cde3094219cddbf0293d99b4f870fd5516d5fe65d6ce5742829021e",
+    "cmd/api/stage853_lifecycle_workload_integration_test.go": "2ad84244add4b0be7d33a7666e97589951df9f2d13547a9f4facc22ffe3c9d01",
+    "docker-compose.profiling.yml": "c6646224de3bf370be71645356516aa4aa67852e0f5666450867c335cf5f447a",
+    "internal/application/ride_lifecycle.go": "342670fa789a68f40319564bda03f2a1c9dc9f4798c47ab93df244ef6f4639ba",
+    "internal/config/profiling.go": "72b0cc9d83bcbdbaf7e326eee1bc2d1442a7147469a5f968b4ea913538827b34",
+    "internal/domain/events/driver_online_test.go": "5613df72fd7f139cf0d958ab8c9be04a9ace0892dea1e514a0cabdb10ceb67d9",
+    "internal/domain/events/ride_lifecycle.go": "9e7d9248ed63937b1a9be33afa78f51ad5265de2a26191b4d82f46a0080b2eb1",
+    "internal/domain/ride/lifecycle.go": "54bdb8b0a745810df0dad97a80f05f0608a478f68d323c866fd422658676f572",
+    "internal/domain/ride/lifecycle_test.go": "764a9225074431057c43c1cfd250b096cd4d25b12a61321b35108f3510cb3165",
+    "internal/infrastructure/observability/profiling.go": "4c45e9c4febd94e1a7be544db6f44b067c0fc5e3087b6e423c61d5fc675d73bc",
+    "internal/infrastructure/observability/profiling_test.go": "5ba656449bb720aa69aa49a80ad355ff8c014d8c6805f91c111642a4884317fb",
+    "internal/infrastructure/postgres/ride_lifecycle_integration_test.go": "c29105acb80d602e96883f386e07490286609828a3ebdc74412c7aba8cf18280",
+    "internal/transport/http/handlers/ride_lifecycle.go": "0d7511c604e8d8e3ee20528a76ca83c9a12751530401f1fcb04e6c863637468c",
+    "internal/transport/http/handlers/ride_lifecycle_test.go": "0ff4f332e6063ddcff8f5fe88a5be862488b5eb07abc574d91e2f4db1c2bb8b9",
+    "scripts/stage853-query-profile.sql": "46a7258fdbe91c2c13a4a5218a956903bfdacd95c43414a440b56054b5d7a78e"
+  },
+  "workloads": {
+    "smoke": {
+      "drivers": 1,
+      "rides": 3,
+      "rate_per_minute": 3,
+      "duration_seconds": 60
+    },
+    "small": {
+      "drivers": 50,
+      "rides": 50,
+      "rate_per_minute": 5,
+      "duration_seconds": 600
+    },
+    "moderate": {
+      "drivers": 100,
+      "rides": 100,
+      "rate_per_minute": 10,
+      "duration_seconds": 600
+    }
+  },
+  "policy": "User authorized resuming guarded tests if memory sufficient; 2GiB reserve retained; normal binaries, no profiling/compiler during measured workloads; historical evidence preserved."
+}

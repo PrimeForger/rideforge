@@ -1,0 +1,38 @@
+{
+  "scope": "Actual runtime database/group before quiescing application roles for isolated regression fixtures; demand is verified by explicit tests, not this SQL snapshot",
+  "kafka_group": [
+    "GROUP        matching-group",
+    "COORDINATOR  0",
+    "STATE        Stable",
+    "BALANCER     range",
+    "MEMBERS      2",
+    "TOTAL-LAG    0",
+    "",
+    "TOPIC        PARTITION  CURRENT-OFFSET  LOG-START-OFFSET  LOG-END-OFFSET  LAG   MEMBER-ID                                                                                    CLIENT-ID                                               HOST",
+    "ride.events  0          179             0                 179             0     rideforge@6f17675ebf27 (github.com/segmentio/kafka-go)-989a28f3-61d9-4283-b9ca-57110747ade2  rideforge@6f17675ebf27 (github.com/segmentio/kafka-go)  172.23.0.8",
+    "ride.events  1          130             0                 130             0     rideforge@e0506902731d (github.com/segmentio/kafka-go)-6881be48-d330-4569-86ca-04db2c0a337e  rideforge@e0506902731d (github.com/segmentio/kafka-go)  172.23.0.5"
+  ],
+  "dlq_partitions": [
+    "PARTITION  LEADER  EPOCH  REPLICAS  LOG-START-OFFSET  HIGH-WATERMARK",
+    "0          0       1      [0]       0                 0",
+    "1          0       1      [0]       0                 0"
+  ],
+  "date": "2026-12-07",
+  "postgres": {
+    "rides_by_status": {
+      "CANCELLED": 1,
+      "COMPLETED": 15,
+      "MATCHING_FAILED": 2
+    },
+    "conflicting_active_assignments": 0,
+    "over_budget_generations": 0,
+    "pending_outbox": 0,
+    "requested_or_matching": 0
+  },
+  "runtime_images": [
+    "/rideforge-readiness-api-1-1|sha256:82e60d72089bc0b0f0f8cc71604a44bbea1dae8bcfc1a86091c666e4b04cbf94|2026-12-07T13:32:13.538343267Z",
+    "/rideforge-readiness-api-2-1|sha256:82e60d72089bc0b0f0f8cc71604a44bbea1dae8bcfc1a86091c666e4b04cbf94|2026-12-07T13:32:13.541991242Z",
+    "/rideforge-readiness-worker-1-1|sha256:82e60d72089bc0b0f0f8cc71604a44bbea1dae8bcfc1a86091c666e4b04cbf94|2026-12-07T13:32:13.531350285Z",
+    "/rideforge-readiness-worker-2-1|sha256:82e60d72089bc0b0f0f8cc71604a44bbea1dae8bcfc1a86091c666e4b04cbf94|2026-12-07T13:32:13.515431178Z"
+  ]
+}

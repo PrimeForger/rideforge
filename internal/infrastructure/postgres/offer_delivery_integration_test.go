@@ -103,6 +103,75 @@ func TestOfferDeliveryReaderUsesAuthoritativeEligibility(t *testing.T) {
 			if offers, err := reader.ListEligible(ctx, driverID, 10); err != nil || len(offers) != 0 {
 				t.Fatalf("ineligible reconnect = %+v, %v", offers, err)
 			}
+			page, err := reader.ListEligiblePage(ctx, uuid.Nil, uuid.Nil, 128)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, offer := range page {
+				if offer.RideID == rideID {
+					t.Fatal("ineligible connected recovery offer")
+				}
+			}
 		})
+	}
+}
+
+func TestConnectedOfferPageDoesNotSkipDriversOfSameRide(t *testing.T) {
+	db, _, _ := dispatchTestDB(t)
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	rideID := uuid.New()
+	insertDispatchRide(t, db, rideID, ride.StatusMatching, nil)
+	if _, err := db.ExecContext(ctx, `UPDATE rides SET dispatch_attempt=1 WHERE id=$1`, rideID); err != nil {
+		t.Fatal(err)
+	}
+	wanted := make(map[uuid.UUID]bool)
+	for range 3 {
+		id := uuid.New()
+		insertDispatchDriver(t, db, id, "ONLINE")
+		wanted[id] = true
+		if _, err := db.ExecContext(ctx, `INSERT INTO ride_driver_offers(ride_id,driver_id,status,attempt,expires_at) VALUES($1,$2,'OFFERED',1,clock_timestamp()+interval '1 minute')`, rideID, id); err != nil {
+			t.Fatal(err)
+		}
+	}
+	reader := postgres.NewOfferDeliveryRepository(db)
+	seen := make(map[uuid.UUID]bool)
+	afterRide, afterDriver := uuid.Nil, uuid.Nil
+	for pages := 0; pages < 1000; pages++ {
+		page, err := reader.ListEligiblePage(ctx, afterRide, afterDriver, 1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(page) == 0 {
+			break
+		}
+		offer := page[0]
+		if offer.RideID == rideID {
+			if !wanted[offer.DriverID] || seen[offer.DriverID] {
+				t.Fatal("duplicate or foreign page member")
+			}
+			seen[offer.DriverID] = true
+		}
+		afterRide, afterDriver = offer.RideID, offer.DriverID
+	}
+	if len(seen) != 3 {
+		t.Fatalf("paged recovery saw %d of 3 drivers", len(seen))
+	}
+	for _, limit := range []int{0, -1, 129} {
+		if _, err := reader.ListEligiblePage(ctx, uuid.Nil, uuid.Nil, limit); err == nil {
+			t.Fatal("unbounded page accepted")
+		}
+	}
+	if _, err := db.ExecContext(ctx, `UPDATE rides SET matching_deadline_at=clock_timestamp()-interval '1 second' WHERE id=$1`, rideID); err != nil {
+		t.Fatal(err)
+	}
+	page, err := reader.ListEligiblePage(ctx, uuid.Nil, uuid.Nil, 128)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, offer := range page {
+		if offer.RideID == rideID {
+			t.Fatal("overall-deadline-expired ride recovered")
+		}
 	}
 }

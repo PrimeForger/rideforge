@@ -1,0 +1,18 @@
+﻿{
+    "mode":  "smoke",
+    "seed":  4201,
+    "guard":  "host_available_memory_below_2GiB",
+    "drivers":  1,
+    "rides":  3,
+    "sampler_completion":  {
+                               "status":  "completed",
+                               "samples":  10,
+                               "ended_utc":  "2026-12-07T12:41:39.190372+00:00"
+                           },
+    "fresh_volumes":  true,
+    "warmup":  "3s",
+    "resources":  "docs\\audit_reports\\stage_8_5b_3_readiness_smoke_resources.jsonl",
+    "result":  "docs\\audit_reports\\stage_8_5b_3_readiness_smoke_raw.json",
+    "exit_code":  -1,
+    "duration":  "60s"
+}

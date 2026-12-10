@@ -116,7 +116,8 @@ func (r *EventRouter) Handle(ctx context.Context, envelope appevents.Envelope) e
 	switch envelope.Type {
 	case "ride.requested", "matching.started", "matching.retry",
 		"driver.accepted", "driver.rejected",
-		"ride.accepted", "driver.online", "driver.offline", "driver.offered",
+		"ride.accepted", "ride.matching_failed", "driver.online", "driver.offline", "driver.offered",
+		"ride.arrived", "ride.started", "ride.completed",
 		"driver.offer.acked", "driver.rejected.processed", "driver.timeout.processed",
 		"driver.push_token.updated":
 	default:
@@ -147,7 +148,7 @@ func (r *EventRouter) Handle(ctx context.Context, envelope appevents.Envelope) e
 		return fail(err, "handler_error")
 	}
 
-	if envelope.Type == "ride.requested" || envelope.Type == "ride.accepted" {
+	if envelope.Type == "ride.requested" || envelope.Type == "ride.accepted" || envelope.Type == "ride.matching_failed" || envelope.Type == "ride.completed" {
 		if err := demand.ProcessProjection(ctx, envelope, r.demandService, r.processedEventRepo); err != nil {
 			return fail(err, "demand_projection_failed")
 		}
@@ -189,6 +190,10 @@ func (r *EventRouter) handleTransactional(
 	ctx context.Context,
 	envelope appevents.Envelope,
 ) error {
+	started := time.Now()
+	defer func() {
+		observability.EventTransactionDurationSeconds.WithLabelValues(envelope.Type).Observe(time.Since(started).Seconds())
+	}()
 	ctx, span := eventRouterTracer.Start(ctx, "EventRouter.handleTransactional")
 	defer span.End()
 
@@ -197,7 +202,9 @@ func (r *EventRouter) handleTransactional(
 		attribute.String("event.type", envelope.Type),
 	)
 
-	return r.txManager.WithinTx(ctx, func(tx *sql.Tx) error {
+	var cleanup []func(context.Context)
+	ctx = context.WithValue(ctx, reservationCleanupKey{}, &cleanup)
+	err := r.txManager.WithinTx(ctx, func(tx *sql.Tx) error {
 
 		eventID, err := uuid.Parse(envelope.ID)
 		if err != nil {
@@ -241,6 +248,14 @@ func (r *EventRouter) handleTransactional(
 		span.SetStatus(codes.Ok, "transactional processed")
 		return nil
 	})
+	if err != nil && !errors.Is(err, ports.ErrTransactionOutcomeUnknown) {
+		cleanupCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 2*time.Second)
+		defer cancel()
+		for _, release := range cleanup {
+			release(cleanupCtx)
+		}
+	}
+	return err
 }
 
 func (r *EventRouter) dispatchTransactional(
@@ -388,7 +403,7 @@ func (r *EventRouter) dispatchSideEffect(
 	envelope appevents.Envelope,
 ) error {
 	switch envelope.Type {
-	case "ride.accepted":
+	case "ride.accepted", "ride.matching_failed", "ride.arrived", "ride.started", "ride.completed":
 		return nil
 
 	case "driver.online":
@@ -441,7 +456,9 @@ func (r *EventRouter) dispatchSideEffect(
 			return err
 		}
 
-		return r.driverLocker.ForceRelease(ctx, driverID)
+		// Offline delivery is replayable and can race a newer reservation.
+		// TTL reclaims advisory reservations; never delete an unknown owner.
+		return nil
 
 	case "driver.offered":
 		var data struct {

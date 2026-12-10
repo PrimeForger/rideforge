@@ -79,17 +79,38 @@ func TestAtomicLocationOrderingAndEligibility(t *testing.T) {
 		t.Fatal(err)
 	}
 	got, err := cacheB.ApplyLocation(ctx, id, session, 102, 12, 78, 5, 0, 0, "cell-c", 90)
-	if err != nil || got != LocationIneligible {
+	if err != nil || got != LocationAccepted {
 		t.Fatalf("busy update = %v, %v", got, err)
 	}
 	if n := clientA.GetRaw().SIsMember(ctx, h3CellDriversKey("cell-c"), id.String()).Val(); n {
 		t.Fatal("busy driver indexed")
+	}
+	if clientA.GetRaw().ZScore(ctx, driverGeoKey, id.String()).Err() != goredis.Nil || clientA.GetRaw().SIsMember(ctx, "drivers:online", id.String()).Val() {
+		t.Fatal("busy tracking restored available supply")
+	}
+	if seq := clientA.GetRaw().HGet(ctx, "driver:"+id.String(), "location_seq").Val(); seq != "102" {
+		t.Fatal("busy tracking did not retain sequence")
 	}
 	if applied, err := cacheA.ApplyStatus(ctx, id, "ONLINE", 1); err != nil || applied {
 		t.Fatalf("stale ONLINE projection applied=%t err=%v", applied, err)
 	}
 	if got, err := clientA.GetRaw().HGet(ctx, "driver:"+id.String(), "status").Result(); err != nil || got != "BUSY" {
 		t.Fatalf("status after stale projection=%q err=%v", got, err)
+	}
+	if _, err := cacheA.ApplyStatus(ctx, id, "ONLINE", 3); err != nil {
+		t.Fatal(err)
+	}
+	if clientA.GetRaw().SIsMember(ctx, "drivers:online", id.String()).Val() || clientA.GetRaw().Exists(ctx, "driver:heartbeat:"+id.String()).Val() != 0 {
+		t.Fatal("completion manufactured freshness")
+	}
+	if got, err := cacheB.ApplyLocation(ctx, id, session, 103, 12, 78, 5, 0, 0, "cell-c", 90); err != nil || got != LocationAccepted {
+		t.Fatalf("fresh post-completion GPS %v %v", got, err)
+	}
+	if !clientA.GetRaw().SIsMember(ctx, "drivers:online", id.String()).Val() {
+		t.Fatal("fresh post-completion GPS did not restore supply")
+	}
+	if _, err := cacheA.ApplyStatus(ctx, id, "OFFLINE", 4); err != nil {
+		t.Fatal(err)
 	}
 	if _, err := clientA.GetRaw().Del(ctx, "driver:"+id.String(), driverLocationSessionKey(id), driverH3CellKey(id), "driver:heartbeat:"+id.String()).Result(); err != nil {
 		t.Fatal(err)

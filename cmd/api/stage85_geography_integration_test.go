@@ -103,7 +103,16 @@ func TestStage85TwoMarkets(t *testing.T) {
 		cleanupCtx, done := context.WithTimeout(context.Background(), 10*time.Second)
 		defer done()
 		for _, id := range []uuid.UUID{markets[0].driver, markets[1].driver, unauthorized} {
-			_, _ = stage84PostJSON(cleanupCtx, api1+"/driver/offline", map[string]any{"driver_id": id}, "")
+			status, _ := stage84PostJSON(cleanupCtx, api1+"/driver/offline", map[string]any{"driver_id": id}, "")
+			if status == http.StatusAccepted {
+				if err := stage84Eventually(cleanupCtx, func() (bool, error) {
+					var handled bool
+					err := db.QueryRowContext(cleanupCtx, `SELECT EXISTS(SELECT 1 FROM outbox_events WHERE aggregate_id=$1 AND event_type='driver.offline') AND NOT EXISTS(SELECT 1 FROM outbox_events e WHERE e.aggregate_id=$1 AND e.event_type='driver.offline' AND (NOT e.published OR NOT EXISTS(SELECT 1 FROM processed_events p WHERE p.event_id=(e.payload->>'id')::uuid AND p.consumer_name='matching-service')))`, id).Scan(&handled)
+					return handled, err
+				}); err != nil {
+					t.Errorf("offline fixture event did not drain before deletion: %v", err)
+				}
+			}
 			cell, _ := rdb.Get(cleanupCtx, "driver:h3_cell:"+id.String()).Result()
 			if cell != "" {
 				_ = rdb.SRem(cleanupCtx, "drivers:h3:"+cell, id.String()).Err()
@@ -262,7 +271,7 @@ func TestStage85TwoMarkets(t *testing.T) {
 		if offerCount != 1 || unauthorizedCount != 0 {
 			t.Fatalf("market %d authoritative offers: eligible=%d unauthorized=%d", i, offerCount, unauthorizedCount)
 		}
-		if status, body := stage84PostJSON(ctx, []string{api1, api2}[i]+"/driver/rides/accept", map[string]any{"ride_id": m.ride, "driver_id": m.driver.String()}, ""); status != http.StatusAccepted {
+		if status, body := stage84PostJSON(ctx, []string{api1, api2}[i]+"/driver/rides/accept", map[string]any{"ride_id": m.ride, "driver_id": m.driver.String()}, stage84ScopedToken(m.driver, secret, "rideforge-driver-lifecycle")); status != http.StatusAccepted {
 			t.Fatalf("market %d accept: %d %s", i, status, body)
 		}
 		if err := stage84Eventually(ctx, func() (bool, error) {
@@ -277,6 +286,50 @@ func TestStage85TwoMarkets(t *testing.T) {
 	if markets[0].demandCell == markets[1].demandCell {
 		t.Fatal("separated markets shared a demand cell")
 	}
+	if os.Getenv("STAGE853_COMPLETE_GEOGRAPHY") == "1" {
+		// Both assignments already exist. Advance each operation concurrently,
+		// with a barrier between stages, proving overlapping STARTED trips.
+		for _, operation := range []string{"arrive", "start", "complete"} {
+			errors := make(chan error, len(markets))
+			var commands sync.WaitGroup
+			for i, m := range markets {
+				commands.Add(1)
+				go func(i int, m *market) {
+					defer commands.Done()
+					status, _ := stage84PostJSON(ctx, []string{api2, api1}[i]+"/driver/rides/"+operation, map[string]any{"ride_id": m.ride}, stage84ScopedToken(m.driver, secret, "rideforge-driver-lifecycle"))
+					if status != 200 {
+						errors <- fmt.Errorf("market %d %s status %d", i, operation, status)
+					}
+				}(i, m)
+			}
+			commands.Wait()
+			close(errors)
+			for err := range errors {
+				t.Fatal(err)
+			}
+			if operation == "start" {
+				var n int
+				if err := db.QueryRowContext(ctx, `SELECT count(*) FROM rides WHERE id IN ($1::uuid,$2::uuid) AND status='STARTED'`, markets[0].ride, markets[1].ride).Scan(&n); err != nil || n != 2 {
+					t.Fatalf("simultaneous started trips %d %v", n, err)
+				}
+			}
+		}
+		for _, m := range markets {
+			if err := stage84Eventually(ctx, func() (bool, error) {
+				var drained bool
+				err := db.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM outbox_events e WHERE aggregate_id=$1 AND event_type='ride.completed' AND published AND EXISTS(SELECT 1 FROM processed_events p WHERE p.event_id=(e.payload->>'id')::uuid AND p.consumer_name='matching-service') AND EXISTS(SELECT 1 FROM processed_events p WHERE p.event_id=(e.payload->>'id')::uuid AND p.consumer_name='demand-projection'))`, m.ride).Scan(&drained)
+				return drained, err
+			}); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if path := os.Getenv("STAGE853_CONCURRENT_RESULT"); path != "" {
+			data, _ := json.MarshalIndent(map[string]any{"completed": 2, "markets": 2, "simultaneously_started": 2, "cross_api_commands": true}, "", "  ")
+			if err := os.WriteFile(path, data, 0600); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
 	for i, m := range markets {
 		if err := stage84Eventually(ctx, func() (bool, error) {
 			active, err := rdb.HGet(ctx, "demand:ride:"+m.ride, "active").Result()
@@ -284,6 +337,12 @@ func TestStage85TwoMarkets(t *testing.T) {
 		}); err != nil {
 			t.Fatalf("market %d terminal demand: %v", i, err)
 		}
+	}
+	if os.Getenv("STAGE85C_MOVEMENT") == "1" {
+		if os.Getenv("STAGE853_COMPLETE_GEOGRAPHY") != "1" {
+			t.Fatal("movement requires completed initial rides")
+		}
+		verifyStage85cMovement(t, ctx, db, rdb, stage85cMovementFixture{api1: api1, api2: api2, secret: secret, driver: markets[0].driver, otherDriver: markets[1].driver, destinationRegion: markets[1].region, lat: markets[1].lat, lng: markets[1].lng})
 	}
 	unsupportedRider := uuid.New()
 	if status, _ := stage84PostJSON(ctx, api1+"/rides", map[string]any{"rider_id": unsupportedRider, "pickup_latitude": 70, "pickup_longitude": 70, "destination_latitude": 70, "destination_longitude": 70}, ""); status != http.StatusUnprocessableEntity {

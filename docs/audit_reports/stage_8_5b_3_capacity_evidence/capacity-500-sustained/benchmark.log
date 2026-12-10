@@ -1,0 +1,4 @@
+=== RUN   TestStage85BBaseline
+    stage85b_benchmark_integration_test.go:468: readiness generation/outcomes incomplete: failures=46 missed rides=46 GPS=9 drops=0
+--- FAIL: TestStage85BBaseline (1852.68s)
+FAIL

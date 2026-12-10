@@ -1,0 +1,5 @@
+﻿{
+    "method":  "Brief real worker pause/resume with established consumer group; queued HTTP requests",
+    "result":  "docs/audit_reports/stage_8_5b_2e_cross_worker_raw.json",
+    "queued_requests":  6
+}

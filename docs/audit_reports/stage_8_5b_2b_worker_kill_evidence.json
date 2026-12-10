@@ -1,0 +1,24 @@
+﻿{
+    "killed_workers":  2,
+    "signal":  "SIGKILL",
+    "observed_future_retries":  1,
+    "before":  {
+                   "ride_id":  "119c2e95-3076-4500-af5a-749bf5223a70",
+                   "attempt":  3,
+                   "deadline":  "2026-12-06T01:48:44.818399+00:00",
+                   "max_attempts":  5,
+                   "retry_ms":  10000,
+                   "due":  "2026-12-06T01:47:15.121585+00:00"
+               },
+    "restart_requested_utc":  "2026-12-06T01:47:12.2922198Z",
+    "after":  {
+                  "status":  "MATCHING_FAILED",
+                  "attempts":  5,
+                  "max_attempts":  5,
+                  "retry_ms":  10000,
+                  "deadline":  "2026-12-06T01:48:44.818399+00:00",
+                  "offers":  0,
+                  "pending_events":  0
+              },
+    "demand_active_after":  "0"
+}

@@ -14,6 +14,8 @@ type Event struct {
 	CreatedAt   time.Time
 	Published   bool
 	ProcessedAt *time.Time
+	// Delay defers first publication using the database clock; zero publishes normally.
+	Delay time.Duration
 }
 
 func NewEvent(aggregateID uuid.UUID, eventType string, payload []byte) *Event {

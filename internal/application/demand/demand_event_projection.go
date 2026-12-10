@@ -58,7 +58,7 @@ func ProcessProjection(
 		if err := demandService.ProjectRide(ctx, rideID); err != nil {
 			return fmt.Errorf("project ride.requested demand: %w", err)
 		}
-	case "ride.accepted":
+	case "ride.accepted", "ride.matching_failed", "ride.completed":
 		var data struct {
 			RideID string `json:"ride_id"`
 		}

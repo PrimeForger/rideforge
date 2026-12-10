@@ -18,7 +18,7 @@ FROM ride_driver_offers o
 JOIN rides r ON r.id = o.ride_id
 WHERE o.ride_id = $1 AND o.driver_id = $2
   AND o.status = 'OFFERED' AND o.expires_at > clock_timestamp()
-  AND r.status = 'MATCHING' AND r.driver_id IS NULL
+  AND r.status = 'MATCHING' AND r.driver_id IS NULL AND r.matching_deadline_at > clock_timestamp()
   AND r.dispatch_attempt = o.attempt
 `
 
@@ -52,7 +52,7 @@ FROM ride_driver_offers o
 JOIN rides r ON r.id = o.ride_id
 WHERE o.driver_id = $1
   AND o.status = 'OFFERED' AND o.expires_at > clock_timestamp()
-  AND r.status = 'MATCHING' AND r.driver_id IS NULL
+  AND r.status = 'MATCHING' AND r.driver_id IS NULL AND r.matching_deadline_at > clock_timestamp()
   AND r.dispatch_attempt = o.attempt
 ORDER BY o.expires_at, o.ride_id
 LIMIT $2
@@ -79,6 +79,59 @@ func (q *Queries) OfferListEligible(ctx context.Context, arg OfferListEligiblePa
 	var items []OfferListEligibleRow
 	for rows.Next() {
 		var i OfferListEligibleRow
+		if err := rows.Scan(
+			&i.RideID,
+			&i.DriverID,
+			&i.Attempt,
+			&i.ExpiresAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const offerListEligiblePage = `-- name: OfferListEligiblePage :many
+SELECT o.ride_id, o.driver_id, o.attempt, o.expires_at
+FROM ride_driver_offers o
+JOIN rides r ON r.id = o.ride_id
+WHERE o.status = 'OFFERED' AND o.expires_at > clock_timestamp()
+  AND r.status = 'MATCHING' AND r.driver_id IS NULL
+  AND r.matching_deadline_at > clock_timestamp() AND r.dispatch_attempt = o.attempt
+  AND (o.ride_id, o.driver_id) > ($1::uuid, $2::uuid)
+ORDER BY o.ride_id, o.driver_id
+LIMIT $3
+`
+
+type OfferListEligiblePageParams struct {
+	AfterRideID   uuid.UUID
+	AfterDriverID uuid.UUID
+	BatchLimit    int32
+}
+
+type OfferListEligiblePageRow struct {
+	RideID    uuid.UUID
+	DriverID  uuid.UUID
+	Attempt   int32
+	ExpiresAt time.Time
+}
+
+func (q *Queries) OfferListEligiblePage(ctx context.Context, arg OfferListEligiblePageParams) ([]OfferListEligiblePageRow, error) {
+	rows, err := q.db.QueryContext(ctx, offerListEligiblePage, arg.AfterRideID, arg.AfterDriverID, arg.BatchLimit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []OfferListEligiblePageRow
+	for rows.Next() {
+		var i OfferListEligiblePageRow
 		if err := rows.Scan(
 			&i.RideID,
 			&i.DriverID,

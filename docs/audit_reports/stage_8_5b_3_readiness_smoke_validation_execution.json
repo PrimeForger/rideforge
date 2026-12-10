@@ -1,0 +1,18 @@
+﻿{
+    "mode":  "smoke",
+    "seed":  4201,
+    "guard":  null,
+    "drivers":  1,
+    "rides":  3,
+    "sampler_completion":  {
+                               "status":  "completed",
+                               "samples":  1,
+                               "ended_utc":  "2026-12-07T12:39:09.068531+00:00"
+                           },
+    "fresh_volumes":  true,
+    "warmup":  "3s",
+    "resources":  "docs\\audit_reports\\stage_8_5b_3_readiness_smoke_resources.jsonl",
+    "result":  "docs\\audit_reports\\stage_8_5b_3_readiness_smoke_raw.json",
+    "exit_code":  1,
+    "duration":  "60s"
+}

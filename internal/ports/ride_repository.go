@@ -3,10 +3,13 @@ package ports
 import (
 	"context"
 	"database/sql"
+	"errors"
 
 	"github.com/ashadashraf/ride-hail-app/internal/domain/ride"
 	"github.com/google/uuid"
 )
+
+var ErrRideNotFound = errors.New("ride not found")
 
 type RideRepository interface {
 	Save(ctx context.Context, r *ride.Ride) error

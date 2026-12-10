@@ -1,9 +1,12 @@
--- Reference snapshot of the schema after root migrations/000006.
+-- Reference snapshot of the schema after root migrations/000008.
 -- Apply migrations/ with golang-migrate; this file is not an installation script.
 CREATE EXTENSION IF NOT EXISTS postgis;
 CREATE EXTENSION IF NOT EXISTS btree_gist;
 
 CREATE TABLE IF NOT EXISTS rides (
+    matching_max_attempts INTEGER NOT NULL DEFAULT 5 CHECK (matching_max_attempts BETWEEN 1 AND 5),
+    matching_retry_interval_ms BIGINT NOT NULL DEFAULT 10000 CHECK (matching_retry_interval_ms BETWEEN 1 AND 60000),
+    matching_deadline_at TIMESTAMPTZ NOT NULL DEFAULT (clock_timestamp() + interval '120 seconds'),
     id UUID PRIMARY KEY,
     rider_id UUID NOT NULL,
     driver_id UUID,
@@ -52,6 +55,7 @@ CREATE TABLE ride_driver_offers (
     attempt INT NOT NULL,
     created_at TIMESTAMP DEFAULT NOW(),
     expires_at TIMESTAMPTZ NOT NULL,
+    reservation_owner UUID,
 
     PRIMARY KEY (ride_id, driver_id)
 );
@@ -244,3 +248,5 @@ CREATE TABLE IF NOT EXISTS surge_policy_tiers (
     multiplier DOUBLE PRECISION NOT NULL CHECK (multiplier >= 1.0 AND multiplier <= 1.75),
     PRIMARY KEY (policy_id, min_imbalance_ratio)
 );
+
+CREATE INDEX idx_rides_matching_deadline ON rides (matching_deadline_at,id) WHERE status IN ('REQUESTED','MATCHING');

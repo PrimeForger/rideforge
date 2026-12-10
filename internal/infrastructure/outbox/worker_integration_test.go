@@ -129,7 +129,7 @@ func TestOutboxWorkerReplaysAfterAcknowledgementAndFinalizationFailure(t *testin
 	eventID := relayInsert(t, db, aggregate, payload)
 	repo := &failFinalizeOnce{OutboxRepository: postgres.NewOutboxRepository(db)}
 	producer := &recordingPublisher{}
-	if err := relay.NewWorker(repo, producer).RunOnce(ctx); err == nil {
+	if err := relay.NewWorker(repo, producer, 100*time.Millisecond).RunOnce(ctx); err == nil {
 		t.Fatal("expected finalization failure")
 	}
 	var published bool
@@ -139,7 +139,7 @@ func TestOutboxWorkerReplaysAfterAcknowledgementAndFinalizationFailure(t *testin
 	if _, err := db.ExecContext(ctx, `UPDATE outbox_events SET claimed_until = clock_timestamp() - interval '1 second' WHERE id = $1`, eventID); err != nil {
 		t.Fatal(err)
 	}
-	if err := relay.NewWorker(repo, producer).RunOnce(ctx); err != nil {
+	if err := relay.NewWorker(repo, producer, 100*time.Millisecond).RunOnce(ctx); err != nil {
 		t.Fatal(err)
 	}
 	if len(producer.messages) != 2 || producer.messages[0] != producer.messages[1] || producer.messages[0].key != aggregate.String() {
@@ -179,7 +179,7 @@ func TestOutboxWorkerPublishesWithoutHoldingRowLockAcrossNetwork(t *testing.T) {
 		var id uuid.UUID
 		return tx.QueryRowContext(ctx, `SELECT id FROM outbox_events WHERE id = $1 FOR UPDATE`, eventID).Scan(&id)
 	}}
-	if err := relay.NewWorker(postgres.NewOutboxRepository(db), producer).RunOnce(ctx); err != nil {
+	if err := relay.NewWorker(postgres.NewOutboxRepository(db), producer, 100*time.Millisecond).RunOnce(ctx); err != nil {
 		t.Fatal(err)
 	}
 }
@@ -195,7 +195,7 @@ func TestOutboxWorkerFailureDoesNotBlockAnotherAggregate(t *testing.T) {
 	badID := relayInsert(t, db, badRide, []byte(`{"type":"ride.requested"}`))
 	goodID := relayInsert(t, db, goodRide, []byte(`{"type":"ride.requested"}`))
 	producer := &recordingPublisher{failureKey: badRide.String()}
-	if err := relay.NewWorker(postgres.NewOutboxRepository(db), producer).RunOnce(ctx); err == nil {
+	if err := relay.NewWorker(postgres.NewOutboxRepository(db), producer, 100*time.Millisecond).RunOnce(ctx); err == nil {
 		t.Fatal("expected Kafka failure")
 	}
 	var badPublished, goodPublished bool

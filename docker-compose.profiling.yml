@@ -1,0 +1,28 @@
+# Disposable diagnostics only. No profiling port is published to the host.
+services:
+  postgres:
+    command: ["postgres", "-c", "shared_preload_libraries=pg_stat_statements", "-c", "pg_stat_statements.track=all", "-c", "track_io_timing=on"]
+  api-1:
+    environment:
+      PROFILING_ENABLED: "true"
+      PROFILING_ADDR: "127.0.0.1:6060"
+      PROFILING_MUTEX_FRACTION: "10"
+      PROFILING_BLOCK_RATE: "1000000"
+  api-2:
+    environment:
+      PROFILING_ENABLED: "true"
+      PROFILING_ADDR: "127.0.0.1:6060"
+      PROFILING_MUTEX_FRACTION: "10"
+      PROFILING_BLOCK_RATE: "1000000"
+  worker-1:
+    environment:
+      PROFILING_ENABLED: "true"
+      PROFILING_ADDR: "127.0.0.1:6060"
+      PROFILING_MUTEX_FRACTION: "10"
+      PROFILING_BLOCK_RATE: "1000000"
+  worker-2:
+    environment:
+      PROFILING_ENABLED: "true"
+      PROFILING_ADDR: "127.0.0.1:6060"
+      PROFILING_MUTEX_FRACTION: "10"
+      PROFILING_BLOCK_RATE: "1000000"

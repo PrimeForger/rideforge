@@ -13,6 +13,7 @@ import (
 )
 
 type Server struct {
+	lifecycleHandler *handlers.RideLifecycleHandler
 	rideHandler      *handlers.RideHandler
 	driverHandler    *handlers.DriverHandler
 	webSocketHandler *handlers.WebSocketHandler
@@ -37,7 +38,8 @@ func NewServer(
 ) *Server {
 
 	return &Server{
-		rideHandler: handlers.NewRideHandler(rideService),
+		lifecycleHandler: handlers.NewRideLifecycleHandler(rideService, jwtSecret),
+		rideHandler:      handlers.NewRideHandler(rideService),
 		driverHandler: handlers.NewDriverHandler(
 			driverService,
 			driverResponseCommandService,

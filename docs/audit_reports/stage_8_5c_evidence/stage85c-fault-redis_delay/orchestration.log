@@ -1,0 +1,7 @@
+Readiness workload did not pass; preserve diagnostics and do not claim capacity
+At C:\Users\user\projects\WorkSpace\rideforge\scripts\stage853-readiness-run.ps1:133 char:38
++ ... Code -ne 0){throw 'Readiness workload did not pass; preserve diagnost ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Readiness workl... claim capacity:String) [], RuntimeException
+    + FullyQualifiedErrorId : Readiness workload did not pass; preserve diagnostics and do not claim capacity
+ 

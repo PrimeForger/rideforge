@@ -1,0 +1,33 @@
+﻿{
+    "sampler_completion":  {
+                               "status":  "completed",
+                               "samples":  30,
+                               "ended_utc":  "2026-12-08T08:02:44.149104+00:00"
+                           },
+    "rides":  30,
+    "drivers":  500,
+    "resources":  ".tmp\\capacity-sparse\\stage_8_5b_3_readiness_capacity_resources.jsonl",
+    "distributed":  false,
+    "scenario":  "sparse",
+    "guard_error":  null,
+    "pickup_time":  "1s",
+    "gps_slot_wait":  "1s",
+    "seed":  4501,
+    "trip_time":  "6s",
+    "duration":  "120s",
+    "api_count":  2,
+    "fresh_volumes":  true,
+    "profiling":  false,
+    "command_workers":  32,
+    "moving":  false,
+    "exit_code":  0,
+    "guard":  null,
+    "balanced":  true,
+    "worker_count":  2,
+    "minimum_available_memory_bytes":  1073741824,
+    "mode":  "capacity",
+    "result":  ".tmp\\capacity-sparse\\stage_8_5b_3_readiness_capacity_raw.json",
+    "warmup":  "10s",
+    "kind":  "accelerated",
+    "gps_workers":  64
+}

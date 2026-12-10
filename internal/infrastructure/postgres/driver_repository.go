@@ -164,7 +164,7 @@ func (d *DriverRepository) GetByID(ctx context.Context, id uuid.UUID) (*driver.D
 
 func (d *DriverRepository) GetByIDTx(ctx context.Context, tx *sql.Tx, id uuid.UUID) (*driver.Driver, error) {
 
-	query := driverGetByID
+	query := driverGetByIDForUpdateTx
 
 	row := tx.QueryRowContext(ctx, query, id)
 
@@ -311,10 +311,49 @@ func (r *DriverRepository) CountRideAttemptsTx(
 	return count, err
 }
 
+func (r *DriverRepository) SaveOfferReservationTx(ctx context.Context, tx *sql.Tx, rideID, driverID, owner uuid.UUID) error {
+	res, err := tx.ExecContext(ctx, driverSaveOfferReservationTx, rideID, driverID, owner)
+	if err != nil {
+		return fmt.Errorf("save offer reservation owner: %w", err)
+	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return fmt.Errorf("count saved offer reservation owners: %w", err)
+	}
+	if n != 1 {
+		return ports.ErrOfferUnavailable
+	}
+	return nil
+}
+func (r *DriverRepository) GetOfferReservationTx(ctx context.Context, tx *sql.Tx, rideID, driverID uuid.UUID) (uuid.UUID, error) {
+	var owner uuid.UUID
+	err := tx.QueryRowContext(ctx, driverGetOfferReservationTx, rideID, driverID).Scan(&owner)
+	if err != nil {
+		return uuid.Nil, fmt.Errorf("load offer reservation owner: %w", err)
+	}
+	return owner, nil
+}
+func (r *DriverRepository) FailMatchingTx(ctx context.Context, tx *sql.Tx, rideID uuid.UUID, generation int) error {
+	result, err := tx.ExecContext(ctx, rideFailMatchingTx, rideID, generation)
+	if err != nil {
+		return fmt.Errorf("fail matching: %w", err)
+	}
+	n, err := result.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if n != 1 {
+		return ports.ErrMatchingAttemptUnavailable
+	}
+	return nil
+}
+
 func (r *DriverRepository) ClaimMatchingAttemptTx(ctx context.Context, tx *sql.Tx, rideID uuid.UUID, expectedGeneration ...int) (int, error) {
 	var status string
 	var currentGeneration int
-	if err := tx.QueryRowContext(ctx, rideLockMatchingAttemptTx, rideID).Scan(&status, &currentGeneration); err != nil {
+	var maximum int
+	var expired bool
+	if err := tx.QueryRowContext(ctx, rideLockMatchingAttemptTx, rideID).Scan(&status, &currentGeneration, &maximum, &expired); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return 0, ports.ErrMatchingAttemptUnavailable
 		}
@@ -333,6 +372,9 @@ func (r *DriverRepository) ClaimMatchingAttemptTx(ctx context.Context, tx *sql.T
 	if hasPendingOffers {
 		return 0, ports.ErrMatchingAttemptUnavailable
 	}
+	if expired || currentGeneration >= maximum {
+		return currentGeneration, ports.ErrMatchingBudgetExhausted
+	}
 	var generation int
 	err := tx.QueryRowContext(ctx, rideIncrementMatchingAttemptTx, rideID).Scan(&generation)
 	if errors.Is(err, sql.ErrNoRows) {
@@ -342,6 +384,17 @@ func (r *DriverRepository) ClaimMatchingAttemptTx(ctx context.Context, tx *sql.T
 		return 0, err
 	}
 	return generation, nil
+}
+
+func (r *DriverRepository) MatchingPolicyTx(ctx context.Context, tx *sql.Tx, id uuid.UUID) (ports.MatchingPolicy, error) {
+	var p ports.MatchingPolicy
+	var ms int64
+	err := tx.QueryRowContext(ctx, rideMatchingPolicyTx, id).Scan(&p.MaxAttempts, &ms, &p.Expired)
+	p.RetryDelay = time.Duration(ms) * time.Millisecond
+	if err != nil {
+		return p, fmt.Errorf("read persisted matching policy: %w", err)
+	}
+	return p, nil
 }
 
 func (r *DriverRepository) UpdateOfferStatusTx(
@@ -414,4 +467,10 @@ func (r *DriverRepository) MarkDriverBusyTx(
 		return ports.ErrDriverUnavailable
 	}
 	return nil
+}
+
+func (d *DriverRepository) HasActiveAssignmentTx(ctx context.Context, tx *sql.Tx, id uuid.UUID) (bool, error) {
+	var active bool
+	err := tx.QueryRowContext(ctx, driverHasActiveAssignmentTx, id).Scan(&active)
+	return active, err
 }

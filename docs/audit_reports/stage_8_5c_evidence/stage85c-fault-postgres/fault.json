@@ -1,0 +1,29 @@
+{
+  "events": [
+    {
+      "fault": "postgres",
+      "injection_started_utc": "2026-12-09T05:07:10.537857+00:00",
+      "targets": [
+        "rideforge-readiness-postgres-1"
+      ],
+      "stop_result": {
+        "exit_code": 0,
+        "stdout": "rideforge-readiness-postgres-1",
+        "stderr": ""
+      },
+      "fault_established_utc": "2026-12-09T05:07:12.880615+00:00",
+      "restore_result": {
+        "exit_code": 0,
+        "stdout": "rideforge-readiness-postgres-1",
+        "stderr": ""
+      },
+      "restoration_step_completed_utc": "2026-12-09T05:07:21.810464+00:00"
+    }
+  ],
+  "injection_attempted": true,
+  "cleanup_restore_result": null,
+  "benchmark_controller_exit_code": 1,
+  "injected": true,
+  "restored": true,
+  "finished_utc": "2026-12-09T05:09:09.061730+00:00"
+}

@@ -3223,3 +3223,22 @@ Hard-code the configuration hierarchy into failure handling.
 
 The failure/degradation layer must preserve the effective dispatch strategy and only broaden, retry, or degrade execution according to explicitly defined business rules.
 
+## Implementation evidence — Stage 8.5C, 2026-12-09
+
+Failure testing reproduced lost offer notification on an already connected socket
+when its Pub/Sub instruction was absent. The existing authoritative offer reader
+now supports bounded keyset paging for an API-local recovery sweep, sharing the
+existing delivery queue/workers. Current PostgreSQL generation/deadline/ride
+eligibility and Redis session ownership are revalidated before writing. A validated
+ACK suppresses further recovery on that connection; transport duplicates remain
+possible. No new business state, scheduler, reservation protocol or geographic
+owner is introduced. Full-pipeline suppression recovered a real matched offer
+before subscriptions were restored. Session-registration interleavings separately
+reproduced torn Redis owners and late local replacement; atomic predecessor-fenced
+registration plus a bounded local install gate correct those paths.
+
+These implementation findings do not change the ADR's dispatch/fallback policy.
+See the [Stage C audit](../audit_reports/stage_8_5c_audit_report.md) and
+[failure runbook](../runbooks/stage_8_failure_recovery.md) for bounds, rollout,
+evidence qualifications and remaining operational acceptance work.
+

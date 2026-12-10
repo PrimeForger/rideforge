@@ -7,9 +7,9 @@ import (
 )
 
 type DriverLocker interface {
-	Reserve(ctx context.Context, driverID uuid.UUID, rideID uuid.UUID) (bool, error)
-	// ReserveTx(ctx context.Context, tx *sql.Tx, driverID uuid.UUID, rideID uuid.UUID) (bool, error)
-	Release(ctx context.Context, driverID uuid.UUID, rideID uuid.UUID) (bool, error)
-	// ReleaseTx(ctx context.Context, tx *sql.Tx, driverID uuid.UUID, rideID uuid.UUID) (bool, error)
+	// Reserve returns false, nil for ordinary contention; a non-nil error
+	// indicates an execution or dependency failure, never a lost reservation race.
+	Reserve(ctx context.Context, driverID uuid.UUID, ownerID uuid.UUID) (bool, error)
+	Release(ctx context.Context, driverID uuid.UUID, ownerID uuid.UUID) (bool, error)
 	ForceRelease(ctx context.Context, driverID uuid.UUID) error
 }

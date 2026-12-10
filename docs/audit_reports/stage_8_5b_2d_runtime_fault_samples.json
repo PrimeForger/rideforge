@@ -1,0 +1,209 @@
+﻿{
+    "samples":  [
+                    {
+                        "postgres":  {
+                                         "idle_in_transaction":  0,
+                                         "blocked_backends":  0,
+                                         "max_transaction_age_ms":  0
+                                     },
+                        "utc":  "2026-12-07T07:33:32.0559163Z",
+                        "roles":  {
+                                      "28084":  {
+                                                    "postgres_pool_wait_duration_seconds":  0,
+                                                    "postgres_pool_open_connections":  1,
+                                                    "postgres_pool_wait_count":  0,
+                                                    "postgres_pool_in_use_connections":  0
+                                                },
+                                      "28082":  {
+                                                    "postgres_pool_wait_duration_seconds":  0,
+                                                    "postgres_pool_open_connections":  2,
+                                                    "postgres_pool_wait_count":  0,
+                                                    "postgres_pool_in_use_connections":  0
+                                                },
+                                      "28085":  {
+                                                    "postgres_pool_wait_duration_seconds":  0,
+                                                    "postgres_pool_open_connections":  4,
+                                                    "postgres_pool_wait_count":  0,
+                                                    "postgres_pool_in_use_connections":  0
+                                                },
+                                      "28086":  {
+                                                    "postgres_pool_wait_duration_seconds":  0,
+                                                    "postgres_pool_open_connections":  4,
+                                                    "postgres_pool_wait_count":  0,
+                                                    "postgres_pool_in_use_connections":  0
+                                                }
+                                  }
+                    },
+                    {
+                        "postgres":  {
+                                         "idle_in_transaction":  0,
+                                         "blocked_backends":  0,
+                                         "max_transaction_age_ms":  0
+                                     },
+                        "utc":  "2026-12-07T07:33:33.2298677Z",
+                        "roles":  {
+                                      "28084":  {
+                                                    "postgres_pool_wait_duration_seconds":  0,
+                                                    "postgres_pool_open_connections":  1,
+                                                    "postgres_pool_wait_count":  0,
+                                                    "postgres_pool_in_use_connections":  0
+                                                },
+                                      "28082":  {
+                                                    "postgres_pool_wait_duration_seconds":  0,
+                                                    "postgres_pool_open_connections":  2,
+                                                    "postgres_pool_wait_count":  0,
+                                                    "postgres_pool_in_use_connections":  0
+                                                },
+                                      "28085":  {
+                                                    "postgres_pool_wait_duration_seconds":  0,
+                                                    "postgres_pool_open_connections":  4,
+                                                    "postgres_pool_wait_count":  0,
+                                                    "postgres_pool_in_use_connections":  0
+                                                },
+                                      "28086":  {
+                                                    "postgres_pool_wait_duration_seconds":  0,
+                                                    "postgres_pool_open_connections":  4,
+                                                    "postgres_pool_wait_count":  0,
+                                                    "postgres_pool_in_use_connections":  0
+                                                }
+                                  }
+                    },
+                    {
+                        "postgres":  {
+                                         "idle_in_transaction":  0,
+                                         "blocked_backends":  0,
+                                         "max_transaction_age_ms":  0
+                                     },
+                        "utc":  "2026-12-07T07:33:34.8194286Z",
+                        "roles":  {
+                                      "28084":  {
+                                                    "postgres_pool_wait_duration_seconds":  0,
+                                                    "postgres_pool_open_connections":  1,
+                                                    "postgres_pool_wait_count":  0,
+                                                    "postgres_pool_in_use_connections":  0
+                                                },
+                                      "28082":  {
+                                                    "postgres_pool_wait_duration_seconds":  0,
+                                                    "postgres_pool_open_connections":  2,
+                                                    "postgres_pool_wait_count":  0,
+                                                    "postgres_pool_in_use_connections":  0
+                                                },
+                                      "28085":  {
+                                                    "postgres_pool_wait_duration_seconds":  0,
+                                                    "postgres_pool_open_connections":  4,
+                                                    "postgres_pool_wait_count":  0,
+                                                    "postgres_pool_in_use_connections":  0
+                                                },
+                                      "28086":  {
+                                                    "postgres_pool_wait_duration_seconds":  0,
+                                                    "postgres_pool_open_connections":  4,
+                                                    "postgres_pool_wait_count":  0,
+                                                    "postgres_pool_in_use_connections":  0
+                                                }
+                                  }
+                    },
+                    {
+                        "postgres":  {
+                                         "idle_in_transaction":  0,
+                                         "blocked_backends":  0,
+                                         "max_transaction_age_ms":  0
+                                     },
+                        "utc":  "2026-12-07T07:33:36.3763095Z",
+                        "roles":  {
+                                      "28084":  {
+                                                    "postgres_pool_wait_duration_seconds":  0,
+                                                    "postgres_pool_open_connections":  1,
+                                                    "postgres_pool_wait_count":  0,
+                                                    "postgres_pool_in_use_connections":  0
+                                                },
+                                      "28082":  {
+                                                    "postgres_pool_wait_duration_seconds":  0,
+                                                    "postgres_pool_open_connections":  2,
+                                                    "postgres_pool_wait_count":  0,
+                                                    "postgres_pool_in_use_connections":  0
+                                                },
+                                      "28085":  {
+                                                    "postgres_pool_wait_duration_seconds":  0,
+                                                    "postgres_pool_open_connections":  4,
+                                                    "postgres_pool_wait_count":  0,
+                                                    "postgres_pool_in_use_connections":  0
+                                                },
+                                      "28086":  {
+                                                    "postgres_pool_wait_duration_seconds":  0,
+                                                    "postgres_pool_open_connections":  4,
+                                                    "postgres_pool_wait_count":  0,
+                                                    "postgres_pool_in_use_connections":  0
+                                                }
+                                  }
+                    },
+                    {
+                        "postgres":  {
+                                         "idle_in_transaction":  0,
+                                         "blocked_backends":  0,
+                                         "max_transaction_age_ms":  0
+                                     },
+                        "utc":  "2026-12-07T07:33:38.7146583Z",
+                        "roles":  {
+                                      "28084":  {
+                                                    "postgres_pool_wait_duration_seconds":  0,
+                                                    "postgres_pool_open_connections":  1,
+                                                    "postgres_pool_wait_count":  0,
+                                                    "postgres_pool_in_use_connections":  0
+                                                },
+                                      "28082":  {
+                                                    "postgres_pool_wait_duration_seconds":  0,
+                                                    "postgres_pool_open_connections":  2,
+                                                    "postgres_pool_wait_count":  0,
+                                                    "postgres_pool_in_use_connections":  0
+                                                },
+                                      "28085":  {
+                                                    "postgres_pool_wait_duration_seconds":  0,
+                                                    "postgres_pool_open_connections":  4,
+                                                    "postgres_pool_wait_count":  0,
+                                                    "postgres_pool_in_use_connections":  0
+                                                },
+                                      "28086":  {
+                                                    "postgres_pool_wait_duration_seconds":  0,
+                                                    "postgres_pool_open_connections":  4,
+                                                    "postgres_pool_wait_count":  0,
+                                                    "postgres_pool_in_use_connections":  0
+                                                }
+                                  }
+                    },
+                    {
+                        "postgres":  {
+                                         "idle_in_transaction":  0,
+                                         "blocked_backends":  0,
+                                         "max_transaction_age_ms":  0
+                                     },
+                        "utc":  "2026-12-07T07:33:41.2317267Z",
+                        "roles":  {
+                                      "28084":  {
+                                                    "postgres_pool_wait_duration_seconds":  0,
+                                                    "postgres_pool_open_connections":  1,
+                                                    "postgres_pool_wait_count":  0,
+                                                    "postgres_pool_in_use_connections":  0
+                                                },
+                                      "28082":  {
+                                                    "postgres_pool_wait_duration_seconds":  0,
+                                                    "postgres_pool_open_connections":  2,
+                                                    "postgres_pool_wait_count":  0,
+                                                    "postgres_pool_in_use_connections":  0
+                                                },
+                                      "28085":  {
+                                                    "postgres_pool_wait_duration_seconds":  0,
+                                                    "postgres_pool_open_connections":  4,
+                                                    "postgres_pool_wait_count":  0,
+                                                    "postgres_pool_in_use_connections":  0
+                                                },
+                                      "28086":  {
+                                                    "postgres_pool_wait_duration_seconds":  0,
+                                                    "postgres_pool_open_connections":  4,
+                                                    "postgres_pool_wait_count":  0,
+                                                    "postgres_pool_in_use_connections":  0
+                                                }
+                                  }
+                    }
+                ],
+    "method":  "Finite real Redis CLIENT PAUSE 3000 ALL during actual HTTP/event/WebSocket workload; sequential metrics/SQL snapshots, not continuous peaks"
+}

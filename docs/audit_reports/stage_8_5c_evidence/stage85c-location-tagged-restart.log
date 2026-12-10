@@ -1,0 +1,4 @@
+﻿=== RUN   TestLocationAfterActualRedisRestart
+--- PASS: TestLocationAfterActualRedisRestart (1.16s)
+PASS
+ok  	github.com/ashadashraf/ride-hail-app/internal/infrastructure/redis	1.552s

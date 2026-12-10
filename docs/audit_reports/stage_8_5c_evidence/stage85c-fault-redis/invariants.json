@@ -1,0 +1,48 @@
+{
+  "observed_at": "2026-12-09T05:06:05.822966+00:00",
+  "ride_states": {
+    "COMPLETED": 40
+  },
+  "conflicting_active_drivers": 0,
+  "busy_without_assignment": 0,
+  "over_budget": 0,
+  "unauthorized_offers": 0,
+  "invalid_routes": 0,
+  "offers_beyond_deadline": 0,
+  "stale_active_offers": 0,
+  "missing_reservation_owners": 0,
+  "pending_outbox": 0,
+  "processed_markers": 607,
+  "relations": [
+    {
+      "relname": "processed_events",
+      "heap_bytes": 98304,
+      "index_bytes": 65536,
+      "total_bytes": 188416
+    },
+    {
+      "relname": "ride_driver_offers",
+      "heap_bytes": 24576,
+      "index_bytes": 65536,
+      "total_bytes": 122880
+    },
+    {
+      "relname": "outbox_events",
+      "heap_bytes": 262144,
+      "index_bytes": 122880,
+      "total_bytes": 425984
+    },
+    {
+      "relname": "drivers",
+      "heap_bytes": 8192,
+      "index_bytes": 32768,
+      "total_bytes": 73728
+    },
+    {
+      "relname": "rides",
+      "heap_bytes": 16384,
+      "index_bytes": 81920,
+      "total_bytes": 131072
+    }
+  ]
+}

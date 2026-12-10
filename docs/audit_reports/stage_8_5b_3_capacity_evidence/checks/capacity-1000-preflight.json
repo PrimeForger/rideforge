@@ -1,0 +1,18 @@
+{
+  "host": {
+    "memory_total_bytes": 21205123072,
+    "memory_available_bytes": 3335335936,
+    "host_idle_cpu_seconds": 4440371.28125,
+    "host_total_cpu_seconds": 5157382.40625
+  },
+  "host_cpu_percent_1s": 22.113502935420744,
+  "host_disk_free_bytes": 20216864768,
+  "generator_proposal": {
+    "drivers": 1000,
+    "measurement_seconds": 300,
+    "rides_per_minute": 100,
+    "command_workers": 32,
+    "gps_workers": 64,
+    "minimum_available_memory_bytes": 1073741824
+  }
+}

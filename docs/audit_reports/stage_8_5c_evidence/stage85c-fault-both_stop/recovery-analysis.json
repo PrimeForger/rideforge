@@ -1,0 +1,21 @@
+{
+  "method": "Role readiness and group observations are sampled; group bounds use collection start/end. Client receive times reconstructed from saved schedule, observed slip and direct offer latency. kafka-go v0.4.50 Hash uses FNV1a, signed int32 remainder and absolute value; two main partitions unchanged.",
+  "fault": "both_stop",
+  "restoration_step_completed_utc": "2026-12-09T05:01:16.227411+00:00",
+  "first_all_role_ready_sample_seconds": 2.3e-05,
+  "first_stable_two_member_group_interval_seconds": [
+    13.997664,
+    20.283076
+  ],
+  "first_stable_zero_lag_interval_seconds": [
+    13.997664,
+    20.283076
+  ],
+  "worker1_pre_fault_partition": null,
+  "queued_affected_assigned_ride_count": 4,
+  "first_queued_affected_offer_after_restoration_seconds": 17.633906,
+  "first_any_offer_after_restoration_seconds": 17.633906,
+  "observed_claimed_unpublished_max_near_fault": 0,
+  "requested": 40,
+  "completed": 40
+}

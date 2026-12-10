@@ -1,0 +1,7 @@
+﻿{
+    "fault":  "owned disposable Redis subscriptions denied and current PubSub clients disconnected; application sockets retained",
+    "suppressed_utc":  "2026-12-08T20:19:50.6611905Z",
+    "restored_utc":  "2026-12-08T20:19:51.8658602Z",
+    "received_before_subscription_restore":  true,
+    "exit_code":  1
+}

@@ -1,0 +1,22 @@
+[
+  {
+    "ride_id": "9aad68da-a7bf-4761-9f06-fbd68d81c794",
+    "outcome": "MATCHING_FAILED",
+    "attempt_before": 1,
+    "attempt_after": 1,
+    "retry_due": "2026-12-07T09:27:51.988567Z",
+    "original_deadline": "2026-12-07T09:29:41.787626Z",
+    "offers": 0,
+    "failed_before_retry_due": true
+  },
+  {
+    "ride_id": "1476813a-0fdc-4f35-b097-a9d915651215",
+    "outcome": "CANCELLED",
+    "attempt_before": 1,
+    "attempt_after": 1,
+    "retry_due": "2026-12-07T09:28:02.136522Z",
+    "original_deadline": "2026-12-07T09:29:52.063738Z",
+    "offers": 0,
+    "failed_before_retry_due": false
+  }
+]

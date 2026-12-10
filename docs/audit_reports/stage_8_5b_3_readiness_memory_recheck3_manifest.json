@@ -1,0 +1,28 @@
+{
+  "initial_available_bytes": 3372969984,
+  "guard_bytes": 2147483648,
+  "small": "passed600s50/50completions",
+  "moderate": "passed600s100/100completions",
+  "source_changes": "none; verification/documents only",
+  "capacity_certification": "not begun",
+  "files_sha256": {
+    "stage_8_5b_3_readiness_memory_recheck3_final_dlq.txt": "a8993a57e5ca440013fdd226bae877e4605ef30349d8af845353b2911024a238",
+    "stage_8_5b_3_readiness_memory_recheck3_final_group.txt": "e2b0257e231eb5a1e6eee1ee58cec3506aee4f9722bfebfec89dee0645a23f9f",
+    "stage_8_5b_3_readiness_memory_recheck3_moderate_authority.txt": "2bb4a8ebc596d447c72457a0000f45b9cb95090010eecb34033a49d0b57120c7",
+    "stage_8_5b_3_readiness_memory_recheck3_moderate_summary.json": "5a75309fa682d5a6dd9dbfe2c2aa337da8e2a1ee30230508987ecce2c889654b",
+    "stage_8_5b_3_readiness_memory_recheck3_small_authority.txt": "346c62ca8de80fb6495018d0182b76853fea4261e6dffdb62b1ea3e269954612",
+    "stage_8_5b_3_readiness_memory_recheck3_small_summary.json": "f55284794c03c3c64d7a628eaf826592e97b5d52c6c9eeaaaac1fb88fe362b9d",
+    "stage_8_5b_3_readiness_memory_recheck3_moderate_execution.json": "7a0c81edd438cbca105be8b05e437a579a3772242b17ddbe02c16aaea3b438af",
+    "stage_8_5b_3_readiness_memory_recheck3_moderate_raw.json": "1f8b28630ba82be83ab2f276b687cbae6132e90167f6c4e23cc0a89e775a0c1d",
+    "stage_8_5b_3_readiness_memory_recheck3_moderate_resources.jsonl": "bf24cb2bf2a2fa15227fb0762cac155d9a4ac64ce56de4452497d171a1f117e7",
+    "stage_8_5b_3_readiness_memory_recheck3_small_execution.json": "35b31a6d8570e123cd89d1d0fafab281cd3c43f71a759e3a507be1e80195ea48",
+    "stage_8_5b_3_readiness_memory_recheck3_small_raw.json": "0709400e8bab7de53ee8adfeb1abd09ca3021b248e2901be547017d78bc63906",
+    "stage_8_5b_3_readiness_memory_recheck3_small_resources.jsonl": "ce5543ee6278cadb7393c14487f6847ca85d8432fea5e7ec608b5a8d7d597a76",
+    "stage_8_5b_3_readiness_before_successful_retry.md": "28da0362a44ccba33ca627104759116aa8405121d9e2fc244d425c0aba3e1351"
+  },
+  "binary_sha256": "57ed53432f70087e9d96d243fcb2db275fefe7b2d5817c55d9d542eabf6c3706",
+  "historical_b1_b2_artifacts_checked": 152,
+  "historical_drift": [],
+  "diff_check": "passed",
+  "cleanup": "disposable readiness project and labeled volumes removed; other projects retained"
+}

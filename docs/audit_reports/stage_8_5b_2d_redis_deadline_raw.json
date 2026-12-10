@@ -1,0 +1,9 @@
+{
+  "date": "2026-12-07",
+  "method": "Real disposable Redis CLIENT PAUSE 1200 ALL followed by PING with a 100 ms caller deadline",
+  "test": "TestClientSocketHonorsCallerDeadline",
+  "before": {"elapsed_ms": 1283.421, "error": null, "test_result": "failed"},
+  "after": {"elapsed_ms": 100.615, "error": "context deadline exceeded", "test_result": "passed"},
+  "change": "Enable the pinned go-redis client's existing ContextTimeoutEnabled option",
+  "limits": "One reproduction and one corrected observation; server-side response delay, not a network proxy or production capacity test. Finite pause drained before subsequent fixtures."
+}

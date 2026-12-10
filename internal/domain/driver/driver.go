@@ -48,7 +48,3 @@ func (d *Driver) AssignRide() error {
 	d.Status = StatusBusy
 	return nil
 }
-
-func (d *Driver) CompleteRide() {
-	d.Status = StatusOnline
-}

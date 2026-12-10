@@ -16,11 +16,14 @@ type OutboxClaim struct {
 	Attempts         int
 	ClaimedUntil     time.Time
 	Recovered        bool
+	DueAgeSeconds    float64
 }
 
 type OutboxBacklog struct {
-	Pending          int64
-	OldestAgeSeconds float64
+	Pending                  int64
+	OldestAgeSeconds         float64
+	EligiblePending          int64
+	OldestEligibleAgeSeconds float64
 }
 
 type OutboxRepository interface {

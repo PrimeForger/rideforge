@@ -183,7 +183,11 @@ func (s *DriverResponseService) HandleDriverAccepted(
 
 	// Release other reserved drivers.
 	for _, otherDriverID := range otherDrivers {
-		ok, err := s.locker.Release(ctx, otherDriverID, rideID)
+		owner, err := s.driverRepo.GetOfferReservationTx(ctx, tx, rideID, otherDriverID)
+		if err != nil {
+			return fail(err, "reservation_owner_fetch_failed")
+		}
+		ok, err := s.locker.Release(ctx, otherDriverID, owner)
 		if err != nil {
 			s.logger.Error("failed to release loser driver lock",
 				zap.String("ride_id", rideID.String()),
@@ -291,7 +295,11 @@ func (s *DriverResponseService) HandleDriverRejected(
 	}
 
 	// Release driver lock
-	ok, err := s.locker.Release(ctx, driverID, rideID)
+	owner, err := s.driverRepo.GetOfferReservationTx(ctx, tx, rideID, driverID)
+	if err != nil {
+		return fail(err, "reservation_owner_fetch_failed")
+	}
+	ok, err := s.locker.Release(ctx, driverID, owner)
 	if err != nil {
 		s.logger.Error("failed to release rejected driver lock",
 			zap.String("ride_id", rideID.String()),

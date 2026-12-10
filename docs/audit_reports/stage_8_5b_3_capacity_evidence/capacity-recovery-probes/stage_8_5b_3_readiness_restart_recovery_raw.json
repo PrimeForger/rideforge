@@ -1,0 +1,179 @@
+{
+  "busy_excluded_from_supply": true,
+  "busy_gps_accepted": true,
+  "completion_event_count": 1,
+  "driver_id": "0026808e-99ee-5969-868c-cc305fece7b4",
+  "duplicate_arrival_preserved_version": true,
+  "fresh_replacement_session_restored_supply": true,
+  "old_completion_preserved_revision": true,
+  "request_observations": [
+    {
+      "kind": "/driver/online",
+      "started_utc": "2026-12-08T08:30:19.4003565Z",
+      "completed_utc": "2026-12-08T08:30:19.4073572Z",
+      "latency_ms": 7.0007,
+      "http_status": 202
+    },
+    {
+      "kind": "/driver/location",
+      "started_utc": "2026-12-08T08:30:19.4192854Z",
+      "completed_utc": "2026-12-08T08:30:19.4203526Z",
+      "latency_ms": 1.0672,
+      "http_status": 202
+    },
+    {
+      "kind": "accept",
+      "started_utc": "2026-12-08T08:30:29.7630904Z",
+      "completed_utc": "2026-12-08T08:30:29.7630904Z",
+      "latency_ms": 0,
+      "http_status": 202
+    },
+    {
+      "kind": "/driver/online",
+      "started_utc": "2026-12-08T08:30:29.9802446Z",
+      "completed_utc": "2026-12-08T08:30:29.9834653Z",
+      "latency_ms": 3.2207,
+      "http_status": 409,
+      "error_category": "invalid_lifecycle_transition"
+    },
+    {
+      "kind": "complete",
+      "started_utc": "2026-12-08T08:30:29.9834653Z",
+      "completed_utc": "2026-12-08T08:30:29.9867819Z",
+      "latency_ms": 3.3166,
+      "http_status": 409,
+      "error_category": "invalid_lifecycle_transition"
+    },
+    {
+      "kind": "start",
+      "started_utc": "2026-12-08T08:30:29.9867819Z",
+      "completed_utc": "2026-12-08T08:30:29.9883554Z",
+      "latency_ms": 1.5735,
+      "http_status": 409,
+      "error_category": "invalid_lifecycle_transition"
+    },
+    {
+      "kind": "arrive",
+      "started_utc": "2026-12-08T08:30:29.9883554Z",
+      "completed_utc": "2026-12-08T08:30:29.9888764Z",
+      "latency_ms": 0.521,
+      "http_status": 401,
+      "error_category": "authentication_rejection"
+    },
+    {
+      "kind": "arrive",
+      "started_utc": "2026-12-08T08:30:29.9888764Z",
+      "completed_utc": "2026-12-08T08:30:29.989909Z",
+      "latency_ms": 1.0326,
+      "http_status": 401,
+      "error_category": "authentication_rejection"
+    },
+    {
+      "kind": "arrive",
+      "started_utc": "2026-12-08T08:30:29.989909Z",
+      "completed_utc": "2026-12-08T08:30:29.990949Z",
+      "latency_ms": 1.04,
+      "http_status": 403,
+      "error_category": "authentication_rejection"
+    },
+    {
+      "kind": "complete",
+      "started_utc": "2026-12-08T08:30:29.9919924Z",
+      "completed_utc": "2026-12-08T08:30:29.9946328Z",
+      "latency_ms": 2.6404,
+      "http_status": 200
+    },
+    {
+      "kind": "arrive",
+      "started_utc": "2026-12-08T08:30:29.9956782Z",
+      "completed_utc": "2026-12-08T08:30:29.9994475Z",
+      "latency_ms": 3.7693,
+      "http_status": 200
+    },
+    {
+      "kind": "arrive",
+      "started_utc": "2026-12-08T08:30:30.0004826Z",
+      "completed_utc": "2026-12-08T08:30:30.0031203Z",
+      "latency_ms": 2.6377,
+      "http_status": 200
+    },
+    {
+      "kind": "start",
+      "started_utc": "2026-12-08T08:30:30.0041623Z",
+      "completed_utc": "2026-12-08T08:30:30.0073359Z",
+      "latency_ms": 3.1736,
+      "http_status": 200
+    },
+    {
+      "kind": "/driver/location",
+      "started_utc": "2026-12-08T08:30:30.0089363Z",
+      "completed_utc": "2026-12-08T08:30:30.0094625Z",
+      "latency_ms": 0.5262,
+      "http_status": 202
+    },
+    {
+      "kind": "/driver/location",
+      "started_utc": "2026-12-08T08:30:30.012618Z",
+      "completed_utc": "2026-12-08T08:30:30.0136687Z",
+      "latency_ms": 1.0507,
+      "http_status": 409,
+      "error_category": "invalid_lifecycle_transition"
+    },
+    {
+      "kind": "/driver/location",
+      "started_utc": "2026-12-08T08:30:30.0136687Z",
+      "completed_utc": "2026-12-08T08:30:30.0141935Z",
+      "latency_ms": 0.5248,
+      "http_status": 202
+    },
+    {
+      "kind": "complete",
+      "started_utc": "2026-12-08T08:30:30.1164544Z",
+      "completed_utc": "2026-12-08T08:30:30.117088Z",
+      "latency_ms": 0.6336,
+      "http_status": 200
+    },
+    {
+      "kind": "/driver/location",
+      "started_utc": "2026-12-08T08:30:34.7625348Z",
+      "completed_utc": "2026-12-08T08:30:34.7636213Z",
+      "latency_ms": 1.0865,
+      "http_status": 409,
+      "error_category": "invalid_lifecycle_transition"
+    },
+    {
+      "kind": "/driver/location",
+      "started_utc": "2026-12-08T08:30:34.7647249Z",
+      "completed_utc": "2026-12-08T08:30:34.7652524Z",
+      "latency_ms": 0.5275,
+      "http_status": 202
+    },
+    {
+      "kind": "complete",
+      "started_utc": "2026-12-08T08:30:34.7657862Z",
+      "completed_utc": "2026-12-08T08:30:34.7695415Z",
+      "latency_ms": 3.7553,
+      "http_status": 200
+    },
+    {
+      "kind": "arrive",
+      "started_utc": "2026-12-08T08:30:34.7695415Z",
+      "completed_utc": "2026-12-08T08:30:34.7706226Z",
+      "latency_ms": 1.0811,
+      "http_status": 409,
+      "error_category": "invalid_lifecycle_transition"
+    },
+    {
+      "kind": "start",
+      "started_utc": "2026-12-08T08:30:34.7706226Z",
+      "completed_utc": "2026-12-08T08:30:34.7722331Z",
+      "latency_ms": 1.6105,
+      "http_status": 409,
+      "error_category": "invalid_lifecycle_transition"
+    }
+  ],
+  "ride_id": "f66b785b-b416-4577-80b9-6cb31e007059",
+  "same_driver_total_completed": 9,
+  "terminal": "COMPLETED",
+  "trip_reconnect_verified": true
+}

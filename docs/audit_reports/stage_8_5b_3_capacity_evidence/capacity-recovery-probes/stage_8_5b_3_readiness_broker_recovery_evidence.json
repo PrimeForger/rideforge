@@ -1,0 +1,14 @@
+﻿{
+    "method":  "actual container interruption",
+    "ended_utc":  "2026-12-08T08:30:19.2412143Z",
+    "started_utc":  "2026-12-08T08:29:58.0629373Z",
+    "stopped_utc":  "2026-12-08T08:30:09.9792405Z",
+    "during":  [
+                   "COMPLETED",
+                   "1"
+               ],
+    "restored_utc":  "2026-12-08T08:30:11.2431055Z",
+    "exit_code":  0,
+    "result":  ".tmp\\capacity-recovery-probes\\stage_8_5b_3_readiness_broker_recovery_raw.json",
+    "fault":  "broker"
+}

@@ -21,6 +21,9 @@ func NewProducer(brokers []string, topic string) *Producer {
 			Balancer:     &kafka.Hash{},
 			RequiredAcks: kafka.RequireAll,
 			Async:        false,
+			// The relay awaits one event at a time. Fill the batch immediately
+			// instead of waiting for kafka-go's incomplete-batch flush timer.
+			BatchSize:    1,
 			WriteTimeout: 10 * time.Second,
 		},
 	}

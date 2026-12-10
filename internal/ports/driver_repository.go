@@ -15,11 +15,17 @@ var (
 	ErrOfferUnavailable           = errors.New("driver offer is not pending")
 	ErrDriverUnavailable          = errors.New("driver is not available")
 	ErrMatchingAttemptUnavailable = errors.New("matching attempt unavailable")
+	ErrMatchingBudgetExhausted    = errors.New("persisted matching budget exhausted")
 	ErrRideNotMatchable           = errors.New("ride is not in matching state")
 	ErrRideAlreadyAssigned        = errors.New("ride is already assigned to another driver")
 )
 
 type DriverRepository interface {
+	HasActiveAssignmentTx(context.Context, *sql.Tx, uuid.UUID) (bool, error)
+	MatchingPolicyTx(context.Context, *sql.Tx, uuid.UUID) (MatchingPolicy, error)
+	FailMatchingTx(context.Context, *sql.Tx, uuid.UUID, int) error
+	SaveOfferReservationTx(context.Context, *sql.Tx, uuid.UUID, uuid.UUID, uuid.UUID) error
+	GetOfferReservationTx(context.Context, *sql.Tx, uuid.UUID, uuid.UUID) (uuid.UUID, error)
 	MarkOfflineIfOnlineTx(ctx context.Context, tx *sql.Tx, driverID uuid.UUID) (bool, error)
 	GetAvailableDrivers(ctx context.Context) ([]*driver.Driver, error)
 	GetAvailableDriversExcludingTx(ctx context.Context, tx *sql.Tx, rideID uuid.UUID) ([]*driver.Driver, error)
@@ -38,4 +44,10 @@ type DriverRepository interface {
 	GetActiveOfferDriversTx(ctx context.Context, tx *sql.Tx, rideID uuid.UUID, excludeDriverID uuid.UUID) ([]uuid.UUID, error)
 	ExpireOtherOffersTx(ctx context.Context, tx *sql.Tx, rideID uuid.UUID, acceptedDriverID uuid.UUID) error
 	MarkDriverBusyTx(ctx context.Context, tx *sql.Tx, driverID uuid.UUID) error
+}
+
+type MatchingPolicy struct {
+	MaxAttempts int
+	RetryDelay  time.Duration
+	Expired     bool
 }

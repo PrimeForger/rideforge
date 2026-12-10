@@ -1,0 +1,30 @@
+# Disposable scaling fixtures. Reuse the exact already-built reference binaries.
+services:
+  api-3:
+    extends:
+      file: docker-compose.stage84.yml
+      service: api-2
+    image: rideforge-readiness-api-2
+    pull_policy: never
+    ports: !override ["28090:8080", "28091:8082"]
+  api-4:
+    extends:
+      file: docker-compose.stage84.yml
+      service: api-2
+    image: rideforge-readiness-api-2
+    pull_policy: never
+    ports: !override ["28092:8080", "28093:8082"]
+  worker-3:
+    extends:
+      file: docker-compose.stage84.yml
+      service: worker-2
+    image: rideforge-readiness-worker-2
+    pull_policy: never
+    ports: !override ["28087:8082"]
+  worker-4:
+    extends:
+      file: docker-compose.stage84.yml
+      service: worker-2
+    image: rideforge-readiness-worker-2
+    pull_policy: never
+    ports: !override ["28088:8082"]

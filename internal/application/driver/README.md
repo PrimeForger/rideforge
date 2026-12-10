@@ -13,12 +13,17 @@ Coordinates driver lifecycle, device, response, metrics, and driver-facing ride 
 `internal/application/events`, `internal/application/location`, `internal/domain`, `internal/infrastructure`, `internal/ports`, Zap, and UUID.
 
 ## Invariants & Gotchas
+Response cleanup reads the persisted offer acquisition owner before compare/delete; ride identity alone does not authorize releasing a Redis reservation.
 `DriverService.GoOfflineIfOnline` is used by concurrent heartbeat recovery workers. Only the worker that changes an ONLINE row emits the offline event and revision; BUSY and already-OFFLINE rows remain unchanged.
 
 
 State changes use repository transactions and outbox events. Driver location orchestration is provided by the location application package. `DriverResponseService` handles acceptance and rejection; `matching.OfferExpirationWorker` owns deadline expiration and its timeout outbox event.
 The driver services use `ports.TransactionManager`; the metrics cache is injected through its required method contract. Location sessions still use a Redis-owned type through `DriverLocationService`.
 `DriverService.UpdateLocation` requires a server-issued location session and positive sequence. Completion applies the committed PostgreSQL status revision to Redis before a fresh GPS packet can populate spatial supply.
+
+Stage 8.5B.3 readiness contract:
+
+DriverService no longer exposes driver-only completion. GoOnline locks the driver and rejects any active assignment; GoOffline and completion serialize at the same driver row. The assigned ride is completed only through RideService. Existing driver/location concrete-adapter contract exceptions remain; this task adds no new application SQL or infrastructure dependency.
 
 ## Human-Approval Required
 

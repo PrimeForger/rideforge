@@ -1,0 +1,60 @@
+﻿docker : time="2026-12-09T01:35:54+05:30" level=warning msg="Found orphan containers 
+([rideforge-readiness-redis-tests-1]) for this project. If you removed or renamed this service in your compose file, 
+you can run this command with the --remove-orphans flag to clean it up."
+At line:2 char:2485
++ ... og -Tail 4; docker compose --env-file .tmp/stage85b.env -p rideforge- ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (time="2026-12-0...o clean it up.":String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ Container rideforge-readiness-redis-1  Running
+ Container rideforge-readiness-postgres-1  Running
+ Container rideforge-readiness-redpanda-1  Running
+ Container rideforge-readiness-worker-1-1  Recreate
+ Container rideforge-readiness-worker-2-1  Recreate
+ Container rideforge-readiness-api-2-1  Recreate
+ Container rideforge-readiness-api-1-1  Recreate
+ Container rideforge-readiness-api-1-1  Recreated
+ Container rideforge-readiness-api-2-1  Recreated
+ Container rideforge-readiness-worker-1-1  Recreated
+ Container rideforge-readiness-worker-2-1  Recreated
+ Container rideforge-readiness-redpanda-1  Waiting
+ Container rideforge-readiness-postgres-1  Waiting
+ Container rideforge-readiness-postgres-1  Healthy
+ Container rideforge-readiness-migrate-1  Starting
+ Container rideforge-readiness-redpanda-1  Healthy
+ Container rideforge-readiness-kafka-init-1  Starting
+ Container rideforge-readiness-kafka-init-1  Started
+ Container rideforge-readiness-migrate-1  Started
+ Container rideforge-readiness-redis-1  Waiting
+ Container rideforge-readiness-redis-1  Waiting
+ Container rideforge-readiness-kafka-init-1  Waiting
+ Container rideforge-readiness-kafka-init-1  Waiting
+ Container rideforge-readiness-migrate-1  Waiting
+ Container rideforge-readiness-migrate-1  Waiting
+ Container rideforge-readiness-redis-1  Waiting
+ Container rideforge-readiness-migrate-1  Waiting
+ Container rideforge-readiness-kafka-init-1  Waiting
+ Container rideforge-readiness-redis-1  Waiting
+ Container rideforge-readiness-migrate-1  Waiting
+ Container rideforge-readiness-kafka-init-1  Waiting
+ Container rideforge-readiness-redis-1  Healthy
+ Container rideforge-readiness-redis-1  Healthy
+ Container rideforge-readiness-redis-1  Healthy
+ Container rideforge-readiness-redis-1  Healthy
+ Container rideforge-readiness-migrate-1  Exited
+ Container rideforge-readiness-migrate-1  Exited
+ Container rideforge-readiness-migrate-1  Exited
+ Container rideforge-readiness-migrate-1  Exited
+ Container rideforge-readiness-kafka-init-1  Exited
+ Container rideforge-readiness-worker-1-1  Starting
+ Container rideforge-readiness-kafka-init-1  Exited
+ Container rideforge-readiness-api-1-1  Starting
+ Container rideforge-readiness-kafka-init-1  Exited
+ Container rideforge-readiness-api-2-1  Starting
+ Container rideforge-readiness-kafka-init-1  Exited
+ Container rideforge-readiness-worker-2-1  Starting
+ Container rideforge-readiness-worker-2-1  Started
+ Container rideforge-readiness-api-2-1  Started
+ Container rideforge-readiness-api-1-1  Started
+ Container rideforge-readiness-worker-1-1  Started

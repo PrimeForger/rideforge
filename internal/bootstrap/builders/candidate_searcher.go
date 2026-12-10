@@ -70,16 +70,13 @@ func BuildCandidateSearcher(
 
 	budgetFactory := search.NewDefaultBudgetFactory(h3Service.MaxSearchRing())
 
-	h3Strategy := strategy.NewH3Strategy(h3Service, ringExpander, budgetFactory, geoRefiner)
+	h3Strategy := strategy.NewH3Strategy(h3Service, ringExpander, budgetFactory)
 	geoStrategy := strategy.NewGeoStrategy(geoService)
 
 	var candidateSearcher strategy.CandidateSearcher
 
 	if cfg.H3.Enabled {
 		candidateSearcher = h3Strategy
-	} else {
-		candidateSearcher = geoStrategy
 	}
-
-	return candidateSearcher
+	return strategy.NewFallbackStrategy(candidateSearcher, geoStrategy, geoRefiner, search.Limits{MaxRaw: cfg.Matching.DiscoveryMaxRaw, Timeout: cfg.Matching.DiscoveryTimeout})
 }

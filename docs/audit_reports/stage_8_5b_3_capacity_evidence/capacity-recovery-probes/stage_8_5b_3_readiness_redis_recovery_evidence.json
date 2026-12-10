@@ -1,0 +1,15 @@
+﻿{
+    "method":  "actual container interruption",
+    "ended_utc":  "2026-12-08T08:29:57.9330763Z",
+    "started_utc":  "2026-12-08T08:29:45.5388156Z",
+    "stopped_utc":  "2026-12-08T08:29:47.5836245Z",
+    "during":  [
+                   "COMPLETED",
+                   "0"
+               ],
+    "exit_code":  0,
+    "restored_utc":  "2026-12-08T08:29:48.9226665Z",
+    "startup_reconciliation":  true,
+    "result":  ".tmp\\capacity-recovery-probes\\stage_8_5b_3_readiness_redis_recovery_raw.json",
+    "fault":  "redis"
+}

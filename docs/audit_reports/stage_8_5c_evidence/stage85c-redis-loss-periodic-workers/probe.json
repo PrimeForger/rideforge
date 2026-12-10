@@ -1,0 +1,194 @@
+{
+  "busy_excluded_from_supply": true,
+  "busy_gps_accepted": true,
+  "completion_event_count": 1,
+  "driver_id": "22718ecb-8b1b-5663-ab6a-32969df00c53",
+  "duplicate_arrival_preserved_version": true,
+  "fresh_replacement_session_restored_supply": true,
+  "old_completion_preserved_revision": true,
+  "request_observations": [
+    {
+      "kind": "/driver/online",
+      "started_utc": "2026-12-09T05:20:35.8139181Z",
+      "completed_utc": "2026-12-09T05:20:35.9020849Z",
+      "latency_ms": 88.1668,
+      "http_status": 202
+    },
+    {
+      "kind": "/driver/location",
+      "started_utc": "2026-12-09T05:20:36.1089349Z",
+      "completed_utc": "2026-12-09T05:20:36.1195657Z",
+      "latency_ms": 10.6308,
+      "http_status": 202
+    },
+    {
+      "kind": "accept",
+      "started_utc": "2026-12-09T05:20:46.2278699Z",
+      "completed_utc": "2026-12-09T05:20:46.2404212Z",
+      "latency_ms": 12.5513,
+      "http_status": 202
+    },
+    {
+      "kind": "/driver/online",
+      "started_utc": "2026-12-09T05:20:46.45501Z",
+      "completed_utc": "2026-12-09T05:20:46.4598027Z",
+      "latency_ms": 4.7927,
+      "http_status": 409,
+      "error_category": "invalid_lifecycle_transition"
+    },
+    {
+      "kind": "complete",
+      "started_utc": "2026-12-09T05:20:46.4598027Z",
+      "completed_utc": "2026-12-09T05:20:46.4647576Z",
+      "latency_ms": 4.9549,
+      "http_status": 409,
+      "error_category": "invalid_lifecycle_transition"
+    },
+    {
+      "kind": "start",
+      "started_utc": "2026-12-09T05:20:46.4647576Z",
+      "completed_utc": "2026-12-09T05:20:46.4680543Z",
+      "latency_ms": 3.2967,
+      "http_status": 409,
+      "error_category": "invalid_lifecycle_transition"
+    },
+    {
+      "kind": "arrive",
+      "started_utc": "2026-12-09T05:20:46.4680543Z",
+      "completed_utc": "2026-12-09T05:20:46.4692924Z",
+      "latency_ms": 1.2381,
+      "http_status": 401,
+      "error_category": "authentication_rejection"
+    },
+    {
+      "kind": "arrive",
+      "started_utc": "2026-12-09T05:20:46.4692924Z",
+      "completed_utc": "2026-12-09T05:20:46.470901Z",
+      "latency_ms": 1.6086,
+      "http_status": 401,
+      "error_category": "authentication_rejection"
+    },
+    {
+      "kind": "arrive",
+      "started_utc": "2026-12-09T05:20:46.470901Z",
+      "completed_utc": "2026-12-09T05:20:46.4736218Z",
+      "latency_ms": 2.7208,
+      "http_status": 403,
+      "error_category": "authentication_rejection"
+    },
+    {
+      "kind": "complete",
+      "started_utc": "2026-12-09T05:20:46.4757932Z",
+      "completed_utc": "2026-12-09T05:20:46.4807744Z",
+      "latency_ms": 4.9812,
+      "http_status": 200
+    },
+    {
+      "kind": "arrive",
+      "started_utc": "2026-12-09T05:20:46.4829347Z",
+      "completed_utc": "2026-12-09T05:20:46.4904603Z",
+      "latency_ms": 7.5256,
+      "http_status": 200
+    },
+    {
+      "kind": "arrive",
+      "started_utc": "2026-12-09T05:20:46.4926217Z",
+      "completed_utc": "2026-12-09T05:20:46.4969928Z",
+      "latency_ms": 4.3711,
+      "http_status": 200
+    },
+    {
+      "kind": "start",
+      "started_utc": "2026-12-09T05:20:46.499296Z",
+      "completed_utc": "2026-12-09T05:20:46.5076746Z",
+      "latency_ms": 8.3786,
+      "http_status": 200
+    },
+    {
+      "kind": "/driver/location",
+      "started_utc": "2026-12-09T05:20:46.509876Z",
+      "completed_utc": "2026-12-09T05:20:46.5115365Z",
+      "latency_ms": 1.6605,
+      "http_status": 202
+    },
+    {
+      "kind": "/driver/location",
+      "started_utc": "2026-12-09T05:20:46.5180659Z",
+      "completed_utc": "2026-12-09T05:20:46.5203116Z",
+      "latency_ms": 2.2457,
+      "http_status": 409,
+      "error_category": "invalid_lifecycle_transition"
+    },
+    {
+      "kind": "/driver/location",
+      "started_utc": "2026-12-09T05:20:46.5203116Z",
+      "completed_utc": "2026-12-09T05:20:46.5226252Z",
+      "latency_ms": 2.3136,
+      "http_status": 202
+    },
+    {
+      "kind": "/driver/location",
+      "started_utc": "2026-12-09T05:24:14.1275896Z",
+      "completed_utc": "2026-12-09T05:24:14.1305131Z",
+      "latency_ms": 2.9235,
+      "http_status": 409,
+      "error_category": "invalid_lifecycle_transition"
+    },
+    {
+      "kind": "/driver/location",
+      "started_utc": "2026-12-09T05:24:14.1305131Z",
+      "completed_utc": "2026-12-09T05:24:14.1326487Z",
+      "latency_ms": 2.1356,
+      "http_status": 202
+    },
+    {
+      "kind": "complete",
+      "started_utc": "2026-12-09T05:24:14.135908Z",
+      "completed_utc": "2026-12-09T05:24:14.1462632Z",
+      "latency_ms": 10.3552,
+      "http_status": 200
+    },
+    {
+      "kind": "/driver/location",
+      "started_utc": "2026-12-09T05:24:14.1510592Z",
+      "completed_utc": "2026-12-09T05:24:14.1526271Z",
+      "latency_ms": 1.5679,
+      "http_status": 409,
+      "error_category": "invalid_lifecycle_transition"
+    },
+    {
+      "kind": "/driver/location",
+      "started_utc": "2026-12-09T05:24:14.2555436Z",
+      "completed_utc": "2026-12-09T05:24:14.2583645Z",
+      "latency_ms": 2.8209,
+      "http_status": 202
+    },
+    {
+      "kind": "complete",
+      "started_utc": "2026-12-09T05:24:14.2595854Z",
+      "completed_utc": "2026-12-09T05:24:14.2670917Z",
+      "latency_ms": 7.5063,
+      "http_status": 200
+    },
+    {
+      "kind": "arrive",
+      "started_utc": "2026-12-09T05:24:14.2670917Z",
+      "completed_utc": "2026-12-09T05:24:14.2692835Z",
+      "latency_ms": 2.1918,
+      "http_status": 409,
+      "error_category": "invalid_lifecycle_transition"
+    },
+    {
+      "kind": "start",
+      "started_utc": "2026-12-09T05:24:14.2692835Z",
+      "completed_utc": "2026-12-09T05:24:14.2723592Z",
+      "latency_ms": 3.0757,
+      "http_status": 409,
+      "error_category": "invalid_lifecycle_transition"
+    }
+  ],
+  "ride_id": "e745488d-d7a8-4090-8107-f820495fecfb",
+  "same_driver_total_completed": 4,
+  "terminal": "COMPLETED",
+  "trip_reconnect_verified": true
+}

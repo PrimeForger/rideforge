@@ -5,7 +5,7 @@
 > **Document Type:** Architecture Decision Record Index  
 > **Scope:** Complete RideForge Architecture Decision Record catalog  
 > **Owner:** RideForge Architecture / Engineering  
-> **ADR Range:** `0001`–`0029`  
+> **ADR Range:** `0001`–`0031`
 > **Purpose:** Central navigation, status tracking, dependency mapping, and lifecycle reference for all RideForge ADRs
 
 ---
@@ -213,6 +213,7 @@ ADR-0030 → Accepted
 | 0028 | `COST_OPTIMIZATION_STRATEGY` | Cost optimization | Accepted |
 | 0029 | `ARCHITECTURE_EVOLUTION_AND_MIGRATION` | Architecture evolution | Accepted |
 | 0030 | `ADR_INDEX` | ADR index / governance | Accepted |
+| 0031 | `BOUNDED_UNSUCCESSFUL_MATCHING` | Provisional prelaunch retry and terminal outcome | Accepted for prelaunch |
 
 ---
 

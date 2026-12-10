@@ -2,11 +2,12 @@ package events
 
 import "github.com/google/uuid"
 
-// Driver Online
+// DriverOnlineEvent publishes availability intent. Optional coordinates never
+// establish accepted GPS freshness or matching membership.
 type DriverOnlineEvent struct {
 	DriverID uuid.UUID `json:"driver_id"`
-	Lat      float64   `json:"lat"`
-	Lng      float64   `json:"lng"`
+	Lat      *float64  `json:"lat,omitempty"`
+	Lng      *float64  `json:"lng,omitempty"`
 }
 
 func (e DriverOnlineEvent) Name() string {

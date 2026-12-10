@@ -1,0 +1,276 @@
+{
+  "started_utc": "2026-12-09T05:18:39.568524+00:00",
+  "before": [
+    {
+      "id": "09895690-448c-4834-a72f-3600c0947390",
+      "driver_id": "19f3edb8-be10-5bdf-9b56-4f6fbdaff281",
+      "status": "ACCEPTED"
+    },
+    {
+      "id": "2e67e232-83e3-422f-9438-b9a1863c0d45",
+      "driver_id": "22bd7774-35cb-521e-bc98-9e874c3f0c50",
+      "status": "ACCEPTED"
+    },
+    {
+      "id": "68d59744-6a1b-458c-b5bf-13114abcfd1b",
+      "driver_id": "06506c60-b847-5dce-a209-02088c19da75",
+      "status": "ACCEPTED"
+    },
+    {
+      "id": "80085fd1-f855-4b9e-9371-aa16d906f10f",
+      "driver_id": "00db6fb7-9ea0-5bbb-9b0b-d478d32ded6a",
+      "status": "ACCEPTED"
+    },
+    {
+      "id": "91b3874d-3d1b-45d4-bcd0-79340d7756d7",
+      "driver_id": "16c13b52-c29e-528b-a232-e45023c84fc5",
+      "status": "ACCEPTED"
+    },
+    {
+      "id": "91e669ec-1ee1-4845-86c1-ea19925c99f6",
+      "driver_id": "18d655b6-d69a-5346-95ff-9b5f2ad0d11f",
+      "status": "ACCEPTED"
+    },
+    {
+      "id": "cc2f84f4-f456-49af-800b-d49cb03251ec",
+      "driver_id": "ffe730d7-2843-5f92-b9cd-babe09e62487",
+      "status": "STARTED"
+    },
+    {
+      "id": "ce250b54-ec3e-45e9-8c31-367475efb8ee",
+      "driver_id": "1db41a97-3b39-58d5-8a3d-ba65e68c5bfb",
+      "status": "ACCEPTED"
+    },
+    {
+      "id": "d2b5c952-a80a-463c-9717-e71d3af0df64",
+      "driver_id": "f8c26db5-a867-5f7c-ba42-d0db037de10c",
+      "status": "STARTED"
+    },
+    {
+      "id": "f89d46a0-d165-46b2-8c17-e2bf60a43541",
+      "driver_id": "15184d40-e834-504b-83af-01b784dbd593",
+      "status": "ACCEPTED"
+    }
+  ],
+  "commands": [
+    {
+      "ride_id": "09895690-448c-4834-a72f-3600c0947390",
+      "operation": "arrive",
+      "status": 200,
+      "elapsed_ms": 51.409
+    },
+    {
+      "ride_id": "09895690-448c-4834-a72f-3600c0947390",
+      "operation": "start",
+      "status": 200,
+      "elapsed_ms": 30.246
+    },
+    {
+      "ride_id": "09895690-448c-4834-a72f-3600c0947390",
+      "operation": "complete",
+      "status": 200,
+      "elapsed_ms": 34.231
+    },
+    {
+      "ride_id": "09895690-448c-4834-a72f-3600c0947390",
+      "operation": "complete",
+      "status": 200,
+      "elapsed_ms": 4.618
+    },
+    {
+      "ride_id": "2e67e232-83e3-422f-9438-b9a1863c0d45",
+      "operation": "arrive",
+      "status": 200,
+      "elapsed_ms": 7.77
+    },
+    {
+      "ride_id": "2e67e232-83e3-422f-9438-b9a1863c0d45",
+      "operation": "start",
+      "status": 200,
+      "elapsed_ms": 7.394
+    },
+    {
+      "ride_id": "2e67e232-83e3-422f-9438-b9a1863c0d45",
+      "operation": "complete",
+      "status": 200,
+      "elapsed_ms": 9.754
+    },
+    {
+      "ride_id": "2e67e232-83e3-422f-9438-b9a1863c0d45",
+      "operation": "complete",
+      "status": 200,
+      "elapsed_ms": 6.515
+    },
+    {
+      "ride_id": "68d59744-6a1b-458c-b5bf-13114abcfd1b",
+      "operation": "arrive",
+      "status": 200,
+      "elapsed_ms": 9.134
+    },
+    {
+      "ride_id": "68d59744-6a1b-458c-b5bf-13114abcfd1b",
+      "operation": "start",
+      "status": 200,
+      "elapsed_ms": 6.75
+    },
+    {
+      "ride_id": "68d59744-6a1b-458c-b5bf-13114abcfd1b",
+      "operation": "complete",
+      "status": 200,
+      "elapsed_ms": 12.89
+    },
+    {
+      "ride_id": "68d59744-6a1b-458c-b5bf-13114abcfd1b",
+      "operation": "complete",
+      "status": 200,
+      "elapsed_ms": 6.181
+    },
+    {
+      "ride_id": "80085fd1-f855-4b9e-9371-aa16d906f10f",
+      "operation": "arrive",
+      "status": 200,
+      "elapsed_ms": 8.262
+    },
+    {
+      "ride_id": "80085fd1-f855-4b9e-9371-aa16d906f10f",
+      "operation": "start",
+      "status": 200,
+      "elapsed_ms": 8.689
+    },
+    {
+      "ride_id": "80085fd1-f855-4b9e-9371-aa16d906f10f",
+      "operation": "complete",
+      "status": 200,
+      "elapsed_ms": 11.105
+    },
+    {
+      "ride_id": "80085fd1-f855-4b9e-9371-aa16d906f10f",
+      "operation": "complete",
+      "status": 200,
+      "elapsed_ms": 6.937
+    },
+    {
+      "ride_id": "91b3874d-3d1b-45d4-bcd0-79340d7756d7",
+      "operation": "arrive",
+      "status": 200,
+      "elapsed_ms": 11.411
+    },
+    {
+      "ride_id": "91b3874d-3d1b-45d4-bcd0-79340d7756d7",
+      "operation": "start",
+      "status": 200,
+      "elapsed_ms": 9.743
+    },
+    {
+      "ride_id": "91b3874d-3d1b-45d4-bcd0-79340d7756d7",
+      "operation": "complete",
+      "status": 200,
+      "elapsed_ms": 10.804
+    },
+    {
+      "ride_id": "91b3874d-3d1b-45d4-bcd0-79340d7756d7",
+      "operation": "complete",
+      "status": 200,
+      "elapsed_ms": 13.81
+    },
+    {
+      "ride_id": "91e669ec-1ee1-4845-86c1-ea19925c99f6",
+      "operation": "arrive",
+      "status": 200,
+      "elapsed_ms": 12.479
+    },
+    {
+      "ride_id": "91e669ec-1ee1-4845-86c1-ea19925c99f6",
+      "operation": "start",
+      "status": 200,
+      "elapsed_ms": 11.446
+    },
+    {
+      "ride_id": "91e669ec-1ee1-4845-86c1-ea19925c99f6",
+      "operation": "complete",
+      "status": 200,
+      "elapsed_ms": 11.673
+    },
+    {
+      "ride_id": "91e669ec-1ee1-4845-86c1-ea19925c99f6",
+      "operation": "complete",
+      "status": 200,
+      "elapsed_ms": 21.336
+    },
+    {
+      "ride_id": "cc2f84f4-f456-49af-800b-d49cb03251ec",
+      "operation": "complete",
+      "status": 200,
+      "elapsed_ms": 10.915
+    },
+    {
+      "ride_id": "cc2f84f4-f456-49af-800b-d49cb03251ec",
+      "operation": "complete",
+      "status": 200,
+      "elapsed_ms": 5.36
+    },
+    {
+      "ride_id": "ce250b54-ec3e-45e9-8c31-367475efb8ee",
+      "operation": "arrive",
+      "status": 200,
+      "elapsed_ms": 8.391
+    },
+    {
+      "ride_id": "ce250b54-ec3e-45e9-8c31-367475efb8ee",
+      "operation": "start",
+      "status": 200,
+      "elapsed_ms": 7.385
+    },
+    {
+      "ride_id": "ce250b54-ec3e-45e9-8c31-367475efb8ee",
+      "operation": "complete",
+      "status": 200,
+      "elapsed_ms": 10.063
+    },
+    {
+      "ride_id": "ce250b54-ec3e-45e9-8c31-367475efb8ee",
+      "operation": "complete",
+      "status": 200,
+      "elapsed_ms": 5.575
+    },
+    {
+      "ride_id": "d2b5c952-a80a-463c-9717-e71d3af0df64",
+      "operation": "complete",
+      "status": 200,
+      "elapsed_ms": 10.184
+    },
+    {
+      "ride_id": "d2b5c952-a80a-463c-9717-e71d3af0df64",
+      "operation": "complete",
+      "status": 200,
+      "elapsed_ms": 6.645
+    },
+    {
+      "ride_id": "f89d46a0-d165-46b2-8c17-e2bf60a43541",
+      "operation": "arrive",
+      "status": 200,
+      "elapsed_ms": 8.139
+    },
+    {
+      "ride_id": "f89d46a0-d165-46b2-8c17-e2bf60a43541",
+      "operation": "start",
+      "status": 200,
+      "elapsed_ms": 7.859
+    },
+    {
+      "ride_id": "f89d46a0-d165-46b2-8c17-e2bf60a43541",
+      "operation": "complete",
+      "status": 200,
+      "elapsed_ms": 10.181
+    },
+    {
+      "ride_id": "f89d46a0-d165-46b2-8c17-e2bf60a43541",
+      "operation": "complete",
+      "status": 200,
+      "elapsed_ms": 5.544
+    }
+  ],
+  "after": [],
+  "passed": true,
+  "finished_utc": "2026-12-09T05:18:40.621620+00:00"
+}

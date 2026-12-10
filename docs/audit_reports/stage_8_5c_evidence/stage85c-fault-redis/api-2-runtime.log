@@ -1,0 +1,2 @@
+{"level":"info","ts":1796792618.514343,"caller":"api/main.go:208","msg":"runtime ready","role":"api","probe_addr":":8082"}
+2026/12/09 05:04:08 offer route subscriber failed: EOF

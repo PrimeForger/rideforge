@@ -1,0 +1,4 @@
+﻿=== RUN   TestStage83CRedisRestartPhased
+--- PASS: TestStage83CRedisRestartPhased (0.05s)
+PASS
+ok  	github.com/ashadashraf/ride-hail-app/internal/infrastructure/postgres	0.633s

@@ -35,14 +35,27 @@ func (r *DensityRule) Apply(
 	builder *profile.Builder,
 ) error {
 
-	driverCount, err := r.densityProvider.DriverCountInRing(
+	limit := 150 - state.CellsVisited
+	if state.Budget.MaxCells > 0 {
+		limit = min(limit, state.Budget.RemainingCells)
+	}
+	driverCount, cells, err := r.densityProvider.DriverCountInRing(
 		ctx,
 		state.CenterCell,
 		state.CurrentRing,
+		max(0, limit),
 	)
 
 	if err != nil {
 		return err
+	}
+	state.VisitCells(cells)
+	if state.Work != nil {
+		state.Work.Stats.Cells += cells
+		state.Work.Stats.DensityCells += cells
+		if cells > 0 {
+			state.Work.Stats.DensityBatches++
+		}
 	}
 
 	density := r.classifier.Classify(driverCount)

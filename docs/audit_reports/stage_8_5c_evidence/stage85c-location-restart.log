@@ -1,0 +1,3 @@
+﻿testing: warning: no tests to run
+PASS
+ok  	github.com/ashadashraf/ride-hail-app/internal/infrastructure/redis	0.455s [no tests to run]

@@ -12,6 +12,8 @@ Defines expansion policies and search budget constraints governing spatial searc
 ## Invariants & Gotchas
 `PolicyInput` is decoupled from runtime search state so that retry-aware or regional budget rules can be added without altering search algorithms.
 
+DensityRule passes the remaining cell allowance to its provider, then preserves that consumed work when selecting the next profile. Density SCARD operations and membership operations each consume spatial capacity, even when they address the same cell. Tightening a profile below work already consumed stops subsequent work rather than erasing that history.
+
 ## Human-Approval Required
 Yes. Search budget parameters control system fan-out and resource consumption.
 

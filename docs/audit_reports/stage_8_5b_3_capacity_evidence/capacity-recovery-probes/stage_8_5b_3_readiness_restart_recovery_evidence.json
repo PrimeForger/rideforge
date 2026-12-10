@@ -1,0 +1,12 @@
+﻿{
+    "method":  "actual container interruption",
+    "ended_utc":  "2026-12-08T08:30:34.8007028Z",
+    "started_utc":  "2026-12-08T08:30:19.2688440Z",
+    "during":  [
+                   "COMPLETED",
+                   "0"
+               ],
+    "exit_code":  0,
+    "result":  ".tmp\\capacity-recovery-probes\\stage_8_5b_3_readiness_restart_recovery_raw.json",
+    "fault":  "restart"
+}

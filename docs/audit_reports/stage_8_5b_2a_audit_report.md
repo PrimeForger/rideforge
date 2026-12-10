@@ -1,0 +1,20 @@
+# Stage 8.5B.2A repository audit
+
+The worktree already contained Stage 8.5B.1 instrumentation, tooling and raw results. Those changes are preserved. References below identify the audited methods rather than unstable line numbers.
+
+| Audit question | Audited behavior and correction |
+| --- | --- |
+| Acquisition contract and NX reply | ports.DriverLocker already returns bool/error. RedisDriverLocker.Reserve returned redis.Nil from SetArgs NX; the real two-client test reproduced that failure. Normalize that reply alone to false/nil. Unexpected replies and execution errors remain errors. |
+| Ownership and TTL | Previously ride UUID plus created_at, with DRIVER_LOCK_TTL_SECONDS default 20. Ride-only compare/delete allowed old same-ride cleanup to remove a later acquisition. Each new application acquisition now has a unique UUID persisted in ride_driver_offers.reservation_owner. |
+| Release paths | Matching insertion/outbox failures, rejection, loser acceptance, and offer expiration perform compare/delete. Delayed offline ForceRelease was unconditional; that runtime call is removed and TTL handles abandoned offline reservations. |
+| Rollback and partial errors | Earlier successful reservations survived later candidate failure. EventRouter now collects exact-owner cleanup and invokes it after transaction failure, including commit errors, using a bounded context independent of cancelled requests. A crash still relies on TTL. Partial normal misses retain valid offers. |
+| Candidate continuation and budgets | MatchingEngine already loops over ranked candidates when offerCandidate returns false/nil. Adapter correction enables this existing path. No search/ranking budget or offer batch is expanded. |
+| Empty, unauthorized, stale or budget-limited candidates | Previously all zero-offer paths returned no drivers reserved; the marker and generation rolled back, Kafka retried and reached DLQ. No broad absence-of-supply claim is justified by a bounded search. New behavior schedules a bounded retry or durable failure. |
+| No-offer database state | dispatch_attempt records claimed generations but only commits with the event transaction. No offer means no expiration deadline. Before this correction a ride could remain MATCHING indefinitely after DLQ. |
+| Generations and retry triggers | ClaimMatchingAttemptTx locks the ride, requires MATCHING, checks optional expected generation and absence of pending offers, then increments dispatch_attempt/version. Rejection and last-offer expiration publish matching.retry. Empty attempts now do so with an initial outbox delay. |
+| Processed-event markers and Kafka | EventRouter.handleTransactional inserts the matching-service marker inside the same transaction as dispatch. Consumer success is followed by source offset commit. Errors roll back, preserving retries and acknowledged DLQ handoff. Duplicate event IDs skip; different IDs with stale generation cannot claim. |
+| Existing policy | MAX_DRIVER_ATTEMPTS bounded prior offer count, not empty attempts. No rider deadline, unsuccessful state, or zero-offer scheduler existed. User approved MATCHING_FAILED and a documented provisional bounded policy in this session. |
+| Terminal lifecycle and demand | MATCHING_FAILED is terminal and distinct from cancellation. ride.matching_failed invokes ProcessProjection, which reads current PostgreSQL state and writes a version-fenced inactive membership. Existing reconciliation repairs missed projections. |
+| Cancellation and acceptance races | Ride-row serialization plus conditional generation/status and pending-offer checks prevent terminal/retry decisions from overriding accepted/cancelled rides or active offers. Infrastructure failures never become no-supply decisions. |
+
+PostGIS boundary resolution, service-area policy, grant authorization, Redis proximity and PostgreSQL assignment remain separate. The matching engine contains no market-specific branch. SQL stays in query sources and generated query files, with repository methods owning persistence. No H3/GEO recall, pool, polling, producer or CompleteRide optimization is included.

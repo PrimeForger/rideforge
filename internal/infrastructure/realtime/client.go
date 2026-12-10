@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"log"
-	"strconv"
 	"sync"
 	"time"
 
@@ -46,6 +45,8 @@ type Client struct {
 	locationResults chan OutgoingMessage
 	done            chan struct{}
 	closeOnce       sync.Once
+	recoveryMu      sync.Mutex
+	recovery        map[offerIdentity]offerRecoveryState
 
 	maxAccuracyMeters float64
 	minLocationGap    time.Duration
@@ -55,8 +56,10 @@ type Client struct {
 }
 
 type offerWrite struct {
-	offer  ports.EligibleOffer
-	result chan bool
+	ctx      context.Context
+	offer    ports.EligibleOffer
+	result   chan bool
+	enqueued time.Time
 }
 
 func NewClient(
@@ -93,12 +96,10 @@ func NewClient(
 }
 
 func (c *Client) Start(ctx context.Context) error {
-	if err := c.registry.Register(ctx, c.driverID, c.session); err != nil {
-		c.Close()
-		return err
-	}
-	if err := c.registry.RegisterLocation(ctx, c.driverID, c.session); err != nil {
-		_, _ = c.registry.Remove(ctx, c.driverID, c.session)
+	registrationCtx, cancelRegistration := context.WithTimeout(ctx, 5*time.Second)
+	err := c.hub.install(registrationCtx, c)
+	cancelRegistration()
+	if err != nil {
 		c.Close()
 		return err
 	}
@@ -106,12 +107,14 @@ func (c *Client) Start(ctx context.Context) error {
 	if err := c.conn.WriteJSON(OutgoingMessage{Type: "driver.location.session", Data: map[string]string{
 		"instance_id": c.session.InstanceID.String(), "session_id": c.session.SessionID.String(),
 	}}); err != nil {
-		_, _ = c.registry.Remove(ctx, c.driverID, c.session)
-		_, _ = c.registry.RemoveLocation(ctx, c.driverID, c.session)
+		cleanupCtx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+		_, _ = c.registry.Remove(cleanupCtx, c.driverID, c.session)
+		_, _ = c.registry.RemoveLocation(cleanupCtx, c.driverID, c.session)
+		cancel()
+		c.hub.Unregister(c.driverID, c)
 		c.Close()
 		return err
 	}
-	c.hub.Register(c.driverID, c)
 	go c.writePump(ctx)
 	if err := c.recoverOffers(ctx); err != nil {
 		cleanupCtx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
@@ -134,7 +137,7 @@ func (c *Client) Close() {
 }
 
 func (c *Client) SendOffer(ctx context.Context, offer ports.EligibleOffer) bool {
-	write := offerWrite{offer: offer, result: make(chan bool, 1)}
+	write := offerWrite{ctx: ctx, offer: offer, result: make(chan bool, 1), enqueued: time.Now()}
 	select {
 	case <-c.done:
 		return false
@@ -246,28 +249,9 @@ func (c *Client) writePump(ctx context.Context) {
 			if !ok {
 				return
 			}
-			current, err := c.registry.Refresh(ctx, c.driverID, c.session)
-			if err != nil || !current {
-				write.result <- false
+			if !c.writeOffer(ctx, write) {
 				return
 			}
-			offer, err := c.offers.GetEligible(ctx, write.offer.RideID, c.driverID)
-			if err != nil || offer == nil || offer.Generation != write.offer.Generation {
-				write.result <- false
-				continue
-			}
-			_ = c.conn.SetWriteDeadline(time.Now().Add(writeWait))
-			msg := OutgoingMessage{Type: "ride.offer.received", Data: map[string]string{
-				"ride_id": offer.RideID.String(), "driver_id": c.driverID.String(),
-				"matching_generation": strconv.Itoa(offer.Generation),
-				"expires_at":          offer.ExpiresAt.UTC().Format(time.RFC3339Nano),
-				"ack_required":        "true",
-			}}
-			if err := c.conn.WriteJSON(msg); err != nil {
-				write.result <- false
-				return
-			}
-			write.result <- true
 
 		case msg := <-c.locationResults:
 			_ = c.conn.SetWriteDeadline(time.Now().Add(writeWait))
@@ -430,6 +414,7 @@ func (c *Client) handleOfferAck(ctx context.Context, msg IncomingMessage) error 
 	if offer == nil || msg.MatchingGeneration <= 0 || msg.MatchingGeneration != offer.Generation {
 		return nil // stale or unauthorized acknowledgement
 	}
+	c.acknowledgeOffer(*offer)
 	first, err := c.telemetry.RecordClientAck(ctx, rideID, c.driverID, offer.Generation)
 	if err == nil && first {
 		observability.OfferRouteEventsTotal.WithLabelValues("client_acked").Inc()

@@ -1,0 +1,10 @@
+﻿docker :  Container rideforge-readiness-redis-tests-1  Creating
+At line:13 char:87
++ ... fmt -w $_}; docker compose --env-file .tmp/stage85b.env -p rideforge- ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ( Container ride...sts-1  Creating:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ Container rideforge-readiness-redis-tests-1  Created
+ Container rideforge-readiness-redis-tests-1  Starting
+ Container rideforge-readiness-redis-tests-1  Started

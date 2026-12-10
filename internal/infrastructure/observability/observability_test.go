@@ -2,11 +2,13 @@ package observability_test
 
 import (
 	"context"
+	"database/sql"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/ashadashraf/ride-hail-app/internal/infrastructure/observability"
+	_ "github.com/lib/pq"
 	"github.com/prometheus/client_golang/prometheus"
 )
 
@@ -20,6 +22,10 @@ func TestMetricsRegistration(t *testing.T) {
 	observability.DriverResponsesTotal.WithLabelValues("accepted").Inc()
 	observability.DriverTimeoutsTotal.WithLabelValues("deadline_expired").Inc()
 	observability.MatchingDurationSeconds.Observe(0.045)
+	observability.RideCreationDurationSeconds.WithLabelValues("success").Observe(0.01)
+	observability.PostgresTransactionDurationSeconds.WithLabelValues("committed").Observe(0.008)
+	observability.OutboxClaimAgeSeconds.Observe(0.2)
+	observability.KafkaHandlerDurationSeconds.WithLabelValues("ride.requested").Observe(0.01)
 
 	observability.H3CellUpdatesTotal.WithLabelValues("success").Inc()
 	observability.H3DriverRemovalsTotal.WithLabelValues("success").Inc()
@@ -74,6 +80,16 @@ func TestMetricsRegistration(t *testing.T) {
 		"candidate_pipeline_count":                   false,
 		"candidate_retrieval_outcome_total":          false,
 		"dispatch_density_classifications_total":     false,
+		"ride_creation_duration_seconds":             false,
+		"postgres_transaction_duration_seconds":      false,
+		"outbox_claim_age_seconds":                   false,
+		"outbox_due_age_seconds":                     false,
+		"outbox_polls_total":                         false,
+		"outbox_empty_claims_total":                  false,
+		"outbox_claimed_total":                       false,
+		"outbox_eligible_pending":                    false,
+		"outbox_oldest_eligible_age_seconds":         false,
+		"kafka_handler_duration_seconds":             false,
 	}
 
 	for _, mf := range metricFamilies {
@@ -88,6 +104,30 @@ func TestMetricsRegistration(t *testing.T) {
 			t.Errorf("expected metric family %q to be gathered", name)
 		}
 	}
+}
+
+func TestDatabasePoolMetrics(t *testing.T) {
+	reg := prometheus.NewRegistry()
+	db, err := sql.Open("postgres", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	db.SetMaxOpenConns(7)
+	observability.RegisterDatabasePool(reg, db)
+	families, err := reg.Gather()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, family := range families {
+		if family.GetName() == "postgres_pool_max_open_connections" {
+			if got := family.GetMetric()[0].GetGauge().GetValue(); got != 7 {
+				t.Fatalf("pool cap=%v, want 7", got)
+			}
+			return
+		}
+	}
+	t.Fatal("missing PostgreSQL pool metric")
 }
 
 func TestMetricCardinalityPolicy(t *testing.T) {

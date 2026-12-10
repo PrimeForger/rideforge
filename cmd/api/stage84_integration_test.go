@@ -115,6 +115,14 @@ func TestStage84RealAPIWorkerOfferFlow(t *testing.T) {
 	if !rdb.SIsMember(ctx, "drivers:h3:"+cell, id.String()).Val() {
 		t.Fatal("driver missing from H3 cell")
 	}
+	if ready := os.Getenv("STAGE85C_ROUTE_READY"); ready != "" {
+		if err := os.WriteFile(ready, []byte("connected before request"), 0600); err != nil {
+			t.Fatal(err)
+		}
+		if err := stage84Eventually(ctx, func() (bool, error) { _, err := os.Stat(os.Getenv("STAGE85C_ROUTE_RELEASE")); return err == nil, nil }); err != nil {
+			t.Fatal(err)
+		}
+	}
 	rideRequestStarted := time.Now()
 	status, body := stage84PostJSON(ctx, api1+"/rides", map[string]any{
 		"rider_id": uuid.New(), "pickup_latitude": 17.385, "pickup_longitude": 78.4867,
@@ -148,6 +156,23 @@ func TestStage84RealAPIWorkerOfferFlow(t *testing.T) {
 		t.Fatalf("offer=%+v", offer)
 	}
 	t.Logf("ride request to cross-API WebSocket offer: %s", time.Since(rideRequestStarted))
+	if path := os.Getenv("STAGE85C_ROUTE_RECEIVED"); path != "" {
+		if time.Since(rideRequestStarted) > 5*time.Second {
+			t.Fatal("connected recovery exceeded five-second fixture budget")
+		}
+		data, _ := json.Marshal(map[string]any{"ride_id": created.RideID, "received_utc": time.Now().UTC(), "request_to_offer_ms": float64(time.Since(rideRequestStarted)) / float64(time.Millisecond)})
+		if err := os.WriteFile(path, data, 0600); err != nil {
+			t.Fatal(err)
+		}
+		// The ordinary regression continues with a new connection. Wait for
+		// subscriber readiness restoration after proving existing-socket recovery.
+		if err := stage84Eventually(ctx, func() (bool, error) {
+			_, err := os.Stat(os.Getenv("STAGE85C_ROUTE_RELEASE") + ".restored")
+			return err == nil, nil
+		}); err != nil {
+			t.Fatal(err)
+		}
+	}
 	if os.Getenv("STAGE84_EXPECT_API2_STOP") == "1" {
 		probeURL, marker := os.Getenv("STAGE84_API2_PROBE_URL"), os.Getenv("STAGE84_OFFER_READY_FILE")
 		if probeURL == "" || marker == "" {
@@ -221,7 +246,7 @@ func TestStage84RealAPIWorkerOfferFlow(t *testing.T) {
 		"driver_id": id.String(), "matching_generation": generation}); err != nil {
 		t.Fatal(err)
 	}
-	status, body = stage84PostJSON(ctx, api1+"/driver/rides/accept", map[string]any{"ride_id": created.RideID, "driver_id": id.String()}, "")
+	status, body = stage84PostJSON(ctx, api1+"/driver/rides/accept", map[string]any{"ride_id": created.RideID, "driver_id": id.String()}, stage84ScopedToken(id, secret, "rideforge-driver-lifecycle"))
 	if status != http.StatusAccepted {
 		t.Fatalf("accept command status=%d body=%s", status, body)
 	}
@@ -273,8 +298,12 @@ func stage84Eventually(ctx context.Context, check func() (bool, error)) error {
 }
 
 func stage84Token(id uuid.UUID, secret string) string {
+	return stage84ScopedToken(id, secret, "rideforge-driver-ws")
+}
+
+func stage84ScopedToken(id uuid.UUID, secret, audience string) string {
 	header := base64.RawURLEncoding.EncodeToString([]byte(`{"alg":"HS256","typ":"JWT"}`))
-	claims, _ := json.Marshal(map[string]any{"sub": id.String(), "aud": "rideforge-driver-ws", "exp": time.Now().Add(time.Minute).Unix()})
+	claims, _ := json.Marshal(map[string]any{"sub": id.String(), "aud": audience, "exp": time.Now().Add(time.Minute).Unix()})
 	payload := base64.RawURLEncoding.EncodeToString(claims)
 	unsigned := header + "." + payload
 	mac := hmac.New(sha256.New, []byte(secret))

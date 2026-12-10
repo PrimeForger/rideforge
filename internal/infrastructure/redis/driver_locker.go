@@ -11,7 +11,7 @@ import (
 )
 
 type driverLock struct {
-	RideID    uuid.UUID `json:"ride_id"`
+	OwnerID   uuid.UUID `json:"owner"`
 	CreatedAt int64     `json:"created_at"`
 }
 
@@ -41,11 +41,14 @@ func driverLockKey(driverID uuid.UUID) string {
 func (l *RedisDriverLocker) Reserve(
 	ctx context.Context,
 	driverID uuid.UUID,
-	rideID uuid.UUID,
+	ownerID uuid.UUID,
 ) (bool, error) {
+	if driverID == uuid.Nil || ownerID == uuid.Nil || l.options.LockTTL <= 0 {
+		return false, errors.New("reservation requires driver, acquisition owner and positive TTL")
+	}
 	key := driverLockKey(driverID)
 	lock := driverLock{
-		RideID:    rideID,
+		OwnerID:   ownerID,
 		CreatedAt: time.Now().Unix(),
 	}
 
@@ -64,11 +67,17 @@ func (l *RedisDriverLocker) Reserve(
 		},
 	).Result()
 
+	if errors.Is(err, goredis.Nil) {
+		return false, nil
+	}
 	if err != nil {
 		return false, err
 	}
 
-	return res == "OK", nil
+	if res != "OK" {
+		return false, errors.New("unexpected redis driver reservation result")
+	}
+	return true, nil
 }
 
 var releaseDriverLockScript = goredis.NewScript(`
@@ -80,7 +89,7 @@ end
 
 local decoded = cjson.decode(current)
 
-if decoded["ride_id"] ~= ARGV[1] then
+if decoded["owner"] ~= ARGV[1] then
 	return -1
 end
 
@@ -91,7 +100,7 @@ return 1
 func (l *RedisDriverLocker) Release(
 	ctx context.Context,
 	driverID uuid.UUID,
-	rideID uuid.UUID,
+	ownerID uuid.UUID,
 ) (bool, error) {
 	key := driverLockKey(driverID)
 
@@ -99,7 +108,7 @@ func (l *RedisDriverLocker) Release(
 		ctx,
 		l.client.GetRaw(),
 		[]string{key},
-		rideID.String(),
+		ownerID.String(),
 	).Int()
 
 	if err != nil {

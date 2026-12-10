@@ -14,7 +14,8 @@ type Client struct {
 func NewClient(addr string) (*Client, error) {
 
 	rdb := redis.NewClient(&redis.Options{
-		Addr: addr,
+		Addr:                  addr,
+		ContextTimeoutEnabled: true,
 	})
 
 	// health check

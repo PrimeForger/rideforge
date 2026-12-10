@@ -1,0 +1,432 @@
+﻿{
+    "scope":  "Final moderate_run3 fresh-volume dataset; post-measurement readback only",
+    "counts":  {
+                   "conflicting_active_assignments":  0,
+                   "unauthorized_offer_rows":  0,
+                   "retry_rows":  0,
+                   "pending_outbox":  0
+               },
+    "rows":  [
+                 {
+                     "demand_active":  "0",
+                     "telemetry":  {
+                                       "routing_at":  "2026-12-07T09:07:14.141041713Z",
+                                       "client_acked_at":  "2026-12-07T09:07:14.152676326Z",
+                                       "ws_sent_at":  "2026-12-07T09:07:14.143065723Z"
+                                   },
+                     "route_attempt_to_ws_write_ms":  2.024,
+                     "ride":  {
+                                  "id":  "f06f07a9-cc41-42d8-8271-88a85cdefa6e",
+                                  "driver_id":  "015124cb-5836-5e15-abde-dabd1195e0a6",
+                                  "status":  "ACCEPTED",
+                                  "dispatch_attempt":  1,
+                                  "version":  3,
+                                  "matching_deadline_at":  "2026-12-07T09:09:13.964331+00:00",
+                                  "matching_max_attempts":  5,
+                                  "matching_retry_interval_ms":  10000,
+                                  "offers":  3,
+                                  "matching_markers":  1
+                              }
+                 },
+                 {
+                     "demand_active":  "0",
+                     "telemetry":  {
+                                       "routing_at":  "2026-12-07T09:07:20.308013051Z",
+                                       "client_acked_at":  "2026-12-07T09:07:20.312193518Z",
+                                       "ws_sent_at":  "2026-12-07T09:07:20.309939805Z"
+                                   },
+                     "route_attempt_to_ws_write_ms":  1.9267,
+                     "ride":  {
+                                  "id":  "0fbf1e0e-4abb-481d-a7e2-d43ddf11493c",
+                                  "driver_id":  "045b29b8-f586-5aa7-be37-8570b10fec5c",
+                                  "status":  "ACCEPTED",
+                                  "dispatch_attempt":  1,
+                                  "version":  3,
+                                  "matching_deadline_at":  "2026-12-07T09:09:20.022974+00:00",
+                                  "matching_max_attempts":  5,
+                                  "matching_retry_interval_ms":  10000,
+                                  "offers":  3,
+                                  "matching_markers":  1
+                              }
+                 },
+                 {
+                     "demand_active":  "0",
+                     "telemetry":  {
+                                       "routing_at":  "2026-12-07T09:07:26.020336849Z",
+                                       "client_acked_at":  "2026-12-07T09:07:26.024481447Z",
+                                       "ws_sent_at":  "2026-12-07T09:07:26.022428085Z"
+                                   },
+                     "route_attempt_to_ws_write_ms":  2.0913,
+                     "ride":  {
+                                  "id":  "529bcccd-90fd-48c8-8297-c12c25ee11e5",
+                                  "driver_id":  "03cb4e1d-4f9c-5ce8-bd90-66e5fe624252",
+                                  "status":  "ACCEPTED",
+                                  "dispatch_attempt":  1,
+                                  "version":  3,
+                                  "matching_deadline_at":  "2026-12-07T09:09:25.878967+00:00",
+                                  "matching_max_attempts":  5,
+                                  "matching_retry_interval_ms":  10000,
+                                  "offers":  3,
+                                  "matching_markers":  1
+                              }
+                 },
+                 {
+                     "demand_active":  "0",
+                     "telemetry":  {
+                                       "routing_at":  "2026-12-07T09:07:31.99159757Z",
+                                       "client_acked_at":  "2026-12-07T09:07:31.995156833Z",
+                                       "ws_sent_at":  "2026-12-07T09:07:31.993267602Z"
+                                   },
+                     "route_attempt_to_ws_write_ms":  1.6700000000000002,
+                     "ride":  {
+                                  "id":  "d623e38c-325c-4f37-9971-95662279dadd",
+                                  "driver_id":  "07f087a1-ed96-56c6-9e69-d2b07c735238",
+                                  "status":  "ACCEPTED",
+                                  "dispatch_attempt":  1,
+                                  "version":  3,
+                                  "matching_deadline_at":  "2026-12-07T09:09:31.864178+00:00",
+                                  "matching_max_attempts":  5,
+                                  "matching_retry_interval_ms":  10000,
+                                  "offers":  3,
+                                  "matching_markers":  1
+                              }
+                 },
+                 {
+                     "demand_active":  "0",
+                     "telemetry":  {
+                                       "routing_at":  "2026-12-07T09:07:38.162585484Z",
+                                       "client_acked_at":  "2026-12-07T09:07:38.166562677Z",
+                                       "ws_sent_at":  "2026-12-07T09:07:38.164539013Z"
+                                   },
+                     "route_attempt_to_ws_write_ms":  1.9535,
+                     "ride":  {
+                                  "id":  "d2d21015-2c53-4673-a84a-5b337a524b98",
+                                  "driver_id":  "0b9d21cf-8d49-5238-8f8c-34b84fc0b6b6",
+                                  "status":  "ACCEPTED",
+                                  "dispatch_attempt":  1,
+                                  "version":  3,
+                                  "matching_deadline_at":  "2026-12-07T09:09:37.895335+00:00",
+                                  "matching_max_attempts":  5,
+                                  "matching_retry_interval_ms":  10000,
+                                  "offers":  3,
+                                  "matching_markers":  1
+                              }
+                 },
+                 {
+                     "demand_active":  "0",
+                     "telemetry":  {
+                                       "routing_at":  "2026-12-07T09:07:44.228166907Z",
+                                       "client_acked_at":  "2026-12-07T09:07:44.232385545Z",
+                                       "ws_sent_at":  "2026-12-07T09:07:44.230115841Z"
+                                   },
+                     "route_attempt_to_ws_write_ms":  1.9489,
+                     "ride":  {
+                                  "id":  "efb9773f-4fd2-43af-a6a3-d326148d4f60",
+                                  "driver_id":  "0fe19946-9d99-5032-875f-7aa0a2439b16",
+                                  "status":  "ACCEPTED",
+                                  "dispatch_attempt":  1,
+                                  "version":  3,
+                                  "matching_deadline_at":  "2026-12-07T09:09:43.951747+00:00",
+                                  "matching_max_attempts":  5,
+                                  "matching_retry_interval_ms":  10000,
+                                  "offers":  3,
+                                  "matching_markers":  1
+                              }
+                 },
+                 {
+                     "demand_active":  "0",
+                     "telemetry":  {
+                                       "routing_at":  "2026-12-07T09:07:50.27841076Z",
+                                       "client_acked_at":  "2026-12-07T09:07:50.283365992Z",
+                                       "ws_sent_at":  "2026-12-07T09:07:50.280720259Z"
+                                   },
+                     "route_attempt_to_ws_write_ms":  2.3095000000000003,
+                     "ride":  {
+                                  "id":  "00cc327f-97b3-4beb-904c-ccdb3afb4544",
+                                  "driver_id":  "0ea14ff4-f80a-5f71-b702-9222847709ec",
+                                  "status":  "ACCEPTED",
+                                  "dispatch_attempt":  1,
+                                  "version":  3,
+                                  "matching_deadline_at":  "2026-12-07T09:09:50.016377+00:00",
+                                  "matching_max_attempts":  5,
+                                  "matching_retry_interval_ms":  10000,
+                                  "offers":  3,
+                                  "matching_markers":  1
+                              }
+                 },
+                 {
+                     "demand_active":  "0",
+                     "telemetry":  {
+                                       "routing_at":  "2026-12-07T09:07:56.151634432Z",
+                                       "client_acked_at":  "2026-12-07T09:07:56.157110209Z",
+                                       "ws_sent_at":  "2026-12-07T09:07:56.153805121Z"
+                                   },
+                     "route_attempt_to_ws_write_ms":  2.1707,
+                     "ride":  {
+                                  "id":  "d81dbce0-8e7c-42a2-8a3d-0810e44a6990",
+                                  "driver_id":  "129464d1-fd21-5c54-a8cd-53e2c8d55af4",
+                                  "status":  "ACCEPTED",
+                                  "dispatch_attempt":  1,
+                                  "version":  3,
+                                  "matching_deadline_at":  "2026-12-07T09:09:55.883639+00:00",
+                                  "matching_max_attempts":  5,
+                                  "matching_retry_interval_ms":  10000,
+                                  "offers":  3,
+                                  "matching_markers":  1
+                              }
+                 },
+                 {
+                     "demand_active":  "0",
+                     "telemetry":  {
+                                       "routing_at":  "2026-12-07T09:08:02.111486173Z",
+                                       "client_acked_at":  "2026-12-07T09:08:02.115885265Z",
+                                       "ws_sent_at":  "2026-12-07T09:08:02.113736463Z"
+                                   },
+                     "route_attempt_to_ws_write_ms":  2.2503,
+                     "ride":  {
+                                  "id":  "3b792272-10a9-401d-8ad2-4b87320fa9d0",
+                                  "driver_id":  "1c02b655-3e7e-5bf5-bed9-b50b08326573",
+                                  "status":  "ACCEPTED",
+                                  "dispatch_attempt":  1,
+                                  "version":  3,
+                                  "matching_deadline_at":  "2026-12-07T09:10:01.867763+00:00",
+                                  "matching_max_attempts":  5,
+                                  "matching_retry_interval_ms":  10000,
+                                  "offers":  3,
+                                  "matching_markers":  1
+                              }
+                 },
+                 {
+                     "demand_active":  "0",
+                     "telemetry":  {
+                                       "routing_at":  "2026-12-07T09:08:08.060529589Z",
+                                       "client_acked_at":  "2026-12-07T09:08:08.064816911Z",
+                                       "ws_sent_at":  "2026-12-07T09:08:08.062576139Z"
+                                   },
+                     "route_attempt_to_ws_write_ms":  2.0465,
+                     "ride":  {
+                                  "id":  "0e392e5d-f3ab-43cf-80b0-af7f0362d394",
+                                  "driver_id":  "16015e59-aa86-5467-b362-75c773d3882c",
+                                  "status":  "ACCEPTED",
+                                  "dispatch_attempt":  1,
+                                  "version":  3,
+                                  "matching_deadline_at":  "2026-12-07T09:10:07.898693+00:00",
+                                  "matching_max_attempts":  5,
+                                  "matching_retry_interval_ms":  10000,
+                                  "offers":  3,
+                                  "matching_markers":  1
+                              }
+                 },
+                 {
+                     "demand_active":  "0",
+                     "telemetry":  {
+                                       "routing_at":  "2026-12-07T09:08:14.228794375Z",
+                                       "client_acked_at":  "2026-12-07T09:08:14.233429375Z",
+                                       "ws_sent_at":  "2026-12-07T09:08:14.230911217Z"
+                                   },
+                     "route_attempt_to_ws_write_ms":  2.1168,
+                     "ride":  {
+                                  "id":  "3a860c02-b1d2-42a8-9c4d-a45547c0d16c",
+                                  "driver_id":  "2e4e591c-7a36-56d4-a430-a082dcff659f",
+                                  "status":  "ACCEPTED",
+                                  "dispatch_attempt":  1,
+                                  "version":  3,
+                                  "matching_deadline_at":  "2026-12-07T09:10:13.955934+00:00",
+                                  "matching_max_attempts":  5,
+                                  "matching_retry_interval_ms":  10000,
+                                  "offers":  3,
+                                  "matching_markers":  1
+                              }
+                 },
+                 {
+                     "demand_active":  "0",
+                     "telemetry":  {
+                                       "routing_at":  "2026-12-07T09:08:20.28438197Z",
+                                       "client_acked_at":  "2026-12-07T09:08:20.289724986Z",
+                                       "ws_sent_at":  "2026-12-07T09:08:20.287180578Z"
+                                   },
+                     "route_attempt_to_ws_write_ms":  2.7986,
+                     "ride":  {
+                                  "id":  "ec2672ae-30d3-438a-a8c1-9d2317dc3d0b",
+                                  "driver_id":  "1aa7aba6-ea67-51fa-a82a-706e798dd24e",
+                                  "status":  "ACCEPTED",
+                                  "dispatch_attempt":  1,
+                                  "version":  3,
+                                  "matching_deadline_at":  "2026-12-07T09:10:20.020425+00:00",
+                                  "matching_max_attempts":  5,
+                                  "matching_retry_interval_ms":  10000,
+                                  "offers":  3,
+                                  "matching_markers":  1
+                              }
+                 },
+                 {
+                     "demand_active":  "0",
+                     "telemetry":  {
+                                       "routing_at":  "2026-12-07T09:08:26.104139595Z",
+                                       "client_acked_at":  "2026-12-07T09:08:26.108692247Z",
+                                       "ws_sent_at":  "2026-12-07T09:08:26.106481866Z"
+                                   },
+                     "route_attempt_to_ws_write_ms":  2.3423000000000003,
+                     "ride":  {
+                                  "id":  "0fba9010-9843-4ef7-afab-56468764b3b3",
+                                  "driver_id":  "344d0297-f094-59c6-a388-9943e19f67fc",
+                                  "status":  "ACCEPTED",
+                                  "dispatch_attempt":  1,
+                                  "version":  3,
+                                  "matching_deadline_at":  "2026-12-07T09:10:25.880899+00:00",
+                                  "matching_max_attempts":  5,
+                                  "matching_retry_interval_ms":  10000,
+                                  "offers":  3,
+                                  "matching_markers":  1
+                              }
+                 },
+                 {
+                     "demand_active":  "0",
+                     "telemetry":  {
+                                       "routing_at":  "2026-12-07T09:08:32.180652848Z",
+                                       "client_acked_at":  "2026-12-07T09:08:32.200888619Z",
+                                       "ws_sent_at":  "2026-12-07T09:08:32.186639193Z"
+                                   },
+                     "route_attempt_to_ws_write_ms":  5.9864000000000006,
+                     "ride":  {
+                                  "id":  "b43d3df1-0e12-414c-9b83-b6bf16b53d8c",
+                                  "driver_id":  "1acf0d71-2ab1-5f53-99a3-6ddd0e971cb7",
+                                  "status":  "ACCEPTED",
+                                  "dispatch_attempt":  1,
+                                  "version":  3,
+                                  "matching_deadline_at":  "2026-12-07T09:10:31.861291+00:00",
+                                  "matching_max_attempts":  5,
+                                  "matching_retry_interval_ms":  10000,
+                                  "offers":  3,
+                                  "matching_markers":  1
+                              }
+                 },
+                 {
+                     "demand_active":  "0",
+                     "telemetry":  {
+                                       "routing_at":  "2026-12-07T09:08:38.033418983Z",
+                                       "client_acked_at":  "2026-12-07T09:08:38.038106412Z",
+                                       "ws_sent_at":  "2026-12-07T09:08:38.035773992Z"
+                                   },
+                     "route_attempt_to_ws_write_ms":  2.355,
+                     "ride":  {
+                                  "id":  "3242dd43-ef74-4a57-922e-d07a5c26bd77",
+                                  "driver_id":  "3cd23ac8-e923-53a5-8168-f58b939d7fa7",
+                                  "status":  "ACCEPTED",
+                                  "dispatch_attempt":  1,
+                                  "version":  3,
+                                  "matching_deadline_at":  "2026-12-07T09:10:37.891962+00:00",
+                                  "matching_max_attempts":  5,
+                                  "matching_retry_interval_ms":  10000,
+                                  "offers":  3,
+                                  "matching_markers":  1
+                              }
+                 },
+                 {
+                     "demand_active":  "0",
+                     "telemetry":  {
+                                       "routing_at":  "2026-12-07T09:08:44.208123529Z",
+                                       "client_acked_at":  "2026-12-07T09:08:44.212501313Z",
+                                       "ws_sent_at":  "2026-12-07T09:08:44.210193506Z"
+                                   },
+                     "route_attempt_to_ws_write_ms":  2.0700000000000003,
+                     "ride":  {
+                                  "id":  "b3425071-de39-4331-a70d-9b5348f0a64b",
+                                  "driver_id":  "235d15e8-bf3c-56b5-a43f-4b3f6de023e8",
+                                  "status":  "ACCEPTED",
+                                  "dispatch_attempt":  1,
+                                  "version":  3,
+                                  "matching_deadline_at":  "2026-12-07T09:10:43.951511+00:00",
+                                  "matching_max_attempts":  5,
+                                  "matching_retry_interval_ms":  10000,
+                                  "offers":  3,
+                                  "matching_markers":  1
+                              }
+                 },
+                 {
+                     "demand_active":  "0",
+                     "telemetry":  {
+                                       "routing_at":  "2026-12-07T09:08:50.265662028Z",
+                                       "client_acked_at":  "2026-12-07T09:08:50.269920239Z",
+                                       "ws_sent_at":  "2026-12-07T09:08:50.26758254Z"
+                                   },
+                     "route_attempt_to_ws_write_ms":  1.9205,
+                     "ride":  {
+                                  "id":  "fdf6d0c8-9265-456d-a23d-469a5fafe481",
+                                  "driver_id":  "4007d8dc-5ac9-5ed6-b92c-5329ed2e56da",
+                                  "status":  "ACCEPTED",
+                                  "dispatch_attempt":  1,
+                                  "version":  3,
+                                  "matching_deadline_at":  "2026-12-07T09:10:50.021428+00:00",
+                                  "matching_max_attempts":  5,
+                                  "matching_retry_interval_ms":  10000,
+                                  "offers":  3,
+                                  "matching_markers":  1
+                              }
+                 },
+                 {
+                     "demand_active":  "0",
+                     "telemetry":  {
+                                       "routing_at":  "2026-12-07T09:08:55.987598992Z",
+                                       "client_acked_at":  "2026-12-07T09:08:55.993292444Z",
+                                       "ws_sent_at":  "2026-12-07T09:08:55.990436587Z"
+                                   },
+                     "route_attempt_to_ws_write_ms":  2.8376,
+                     "ride":  {
+                                  "id":  "59a40b69-fadf-432c-8079-22668bd5df57",
+                                  "driver_id":  "2675507f-8c04-542d-8e4e-2898b987664c",
+                                  "status":  "ACCEPTED",
+                                  "dispatch_attempt":  1,
+                                  "version":  3,
+                                  "matching_deadline_at":  "2026-12-07T09:10:55.866371+00:00",
+                                  "matching_max_attempts":  5,
+                                  "matching_retry_interval_ms":  10000,
+                                  "offers":  3,
+                                  "matching_markers":  1
+                              }
+                 },
+                 {
+                     "demand_active":  "0",
+                     "telemetry":  {
+                                       "routing_at":  "2026-12-07T09:09:02.151106394Z",
+                                       "client_acked_at":  "2026-12-07T09:09:02.156951396Z",
+                                       "ws_sent_at":  "2026-12-07T09:09:02.15385861Z"
+                                   },
+                     "route_attempt_to_ws_write_ms":  2.7522,
+                     "ride":  {
+                                  "id":  "b825b6c4-70df-43b2-9095-838f85b890d5",
+                                  "driver_id":  "4bf2f31d-5ec6-5c1c-9db8-110bce68cdce",
+                                  "status":  "ACCEPTED",
+                                  "dispatch_attempt":  1,
+                                  "version":  3,
+                                  "matching_deadline_at":  "2026-12-07T09:11:01.879034+00:00",
+                                  "matching_max_attempts":  5,
+                                  "matching_retry_interval_ms":  10000,
+                                  "offers":  3,
+                                  "matching_markers":  1
+                              }
+                 },
+                 {
+                     "demand_active":  "0",
+                     "telemetry":  {
+                                       "routing_at":  "2026-12-07T09:09:08.025523778Z",
+                                       "client_acked_at":  "2026-12-07T09:09:08.029809602Z",
+                                       "ws_sent_at":  "2026-12-07T09:09:08.027455812Z"
+                                   },
+                     "route_attempt_to_ws_write_ms":  1.9320000000000002,
+                     "ride":  {
+                                  "id":  "bac82901-09e9-4f11-86a1-d0dc5a7a2201",
+                                  "driver_id":  "34ad6fa8-ecf1-54ea-a8f1-c0b891470c81",
+                                  "status":  "ACCEPTED",
+                                  "dispatch_attempt":  1,
+                                  "version":  3,
+                                  "matching_deadline_at":  "2026-12-07T09:11:07.899283+00:00",
+                                  "matching_max_attempts":  5,
+                                  "matching_retry_interval_ms":  10000,
+                                  "offers":  3,
+                                  "matching_markers":  1
+                              }
+                 }
+             ],
+    "timing_definition":  "routing_at precedes route lookup/publication; ws_sent_at follows successful socket write. Shared Docker VM wall clock; includes dispatch validation/queueing and is not Redis network RTT or client receipt."
+}

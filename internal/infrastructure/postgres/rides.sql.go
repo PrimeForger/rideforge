@@ -13,6 +13,25 @@ import (
 	"github.com/google/uuid"
 )
 
+const rideFailMatchingTx = `-- name: RideFailMatchingTx :execrows
+UPDATE rides SET status = 'MATCHING_FAILED', version = version + 1, updated_at = clock_timestamp()
+WHERE id = $1 AND status = 'MATCHING' AND dispatch_attempt = $2
+AND NOT EXISTS (SELECT 1 FROM ride_driver_offers WHERE ride_id = $1 AND status = 'OFFERED')
+`
+
+type RideFailMatchingTxParams struct {
+	ID              uuid.UUID
+	DispatchAttempt int32
+}
+
+func (q *Queries) RideFailMatchingTx(ctx context.Context, arg RideFailMatchingTxParams) (int64, error) {
+	result, err := q.db.ExecContext(ctx, rideFailMatchingTx, arg.ID, arg.DispatchAttempt)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
+}
+
 const rideGetActiveRides = `-- name: RideGetActiveRides :many
 SELECT id, rider_id, driver_id, pickup_latitude, pickup_longitude, status, version, created_at, updated_at
 	FROM rides
@@ -336,18 +355,42 @@ func (q *Queries) RideListActivePage(ctx context.Context, arg RideListActivePage
 }
 
 const rideLockMatchingAttemptTx = `-- name: RideLockMatchingAttemptTx :one
-SELECT status, dispatch_attempt FROM rides WHERE id = $1 FOR UPDATE
+SELECT status, dispatch_attempt, matching_max_attempts, matching_deadline_at <= clock_timestamp() AS expired FROM rides WHERE id = $1 FOR UPDATE
 `
 
 type RideLockMatchingAttemptTxRow struct {
-	Status          string
-	DispatchAttempt int32
+	Status              string
+	DispatchAttempt     int32
+	MatchingMaxAttempts int32
+	Expired             bool
 }
 
 func (q *Queries) RideLockMatchingAttemptTx(ctx context.Context, id uuid.UUID) (RideLockMatchingAttemptTxRow, error) {
 	row := q.db.QueryRowContext(ctx, rideLockMatchingAttemptTx, id)
 	var i RideLockMatchingAttemptTxRow
-	err := row.Scan(&i.Status, &i.DispatchAttempt)
+	err := row.Scan(
+		&i.Status,
+		&i.DispatchAttempt,
+		&i.MatchingMaxAttempts,
+		&i.Expired,
+	)
+	return i, err
+}
+
+const rideMatchingPolicyTx = `-- name: RideMatchingPolicyTx :one
+SELECT matching_max_attempts, matching_retry_interval_ms, matching_deadline_at <= clock_timestamp() AS expired FROM rides WHERE id=$1
+`
+
+type RideMatchingPolicyTxRow struct {
+	MatchingMaxAttempts     int32
+	MatchingRetryIntervalMs int64
+	Expired                 bool
+}
+
+func (q *Queries) RideMatchingPolicyTx(ctx context.Context, id uuid.UUID) (RideMatchingPolicyTxRow, error) {
+	row := q.db.QueryRowContext(ctx, rideMatchingPolicyTx, id)
+	var i RideMatchingPolicyTxRow
+	err := row.Scan(&i.MatchingMaxAttempts, &i.MatchingRetryIntervalMs, &i.Expired)
 	return i, err
 }
 

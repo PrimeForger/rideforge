@@ -18,7 +18,7 @@ UPDATE ride_driver_offers AS offer
     WHERE offer.ride_id = $1 AND offer.driver_id = $2
       AND offer.status = 'OFFERED'
       AND offer.expires_at > clock_timestamp()
-      AND offer.attempt = (SELECT dispatch_attempt FROM rides WHERE id = $1)
+      AND offer.attempt = (SELECT dispatch_attempt FROM rides WHERE id = $1 AND matching_deadline_at > clock_timestamp())
 `
 
 type DriverAcceptPendingOfferTxParams struct {
@@ -196,6 +196,23 @@ func (q *Queries) DriverGetByID(ctx context.Context, id uuid.UUID) (DriverGetByI
 	return i, err
 }
 
+const driverGetByIDForUpdateTx = `-- name: DriverGetByIDForUpdateTx :one
+SELECT id, status, status_revision FROM drivers WHERE id=$1 FOR UPDATE
+`
+
+type DriverGetByIDForUpdateTxRow struct {
+	ID             uuid.UUID
+	Status         string
+	StatusRevision int64
+}
+
+func (q *Queries) DriverGetByIDForUpdateTx(ctx context.Context, id uuid.UUID) (DriverGetByIDForUpdateTxRow, error) {
+	row := q.db.QueryRowContext(ctx, driverGetByIDForUpdateTx, id)
+	var i DriverGetByIDForUpdateTxRow
+	err := row.Scan(&i.ID, &i.Status, &i.StatusRevision)
+	return i, err
+}
+
 const driverGetByIDs = `-- name: DriverGetByIDs :many
 SELECT id, status FROM drivers WHERE id = ANY($1)
 `
@@ -300,6 +317,22 @@ func (q *Queries) DriverGetEligibleDriversTx(ctx context.Context, arg DriverGetE
 	return items, nil
 }
 
+const driverGetOfferReservationTx = `-- name: DriverGetOfferReservationTx :one
+SELECT COALESCE(reservation_owner, '00000000-0000-0000-0000-000000000000'::uuid) FROM ride_driver_offers WHERE ride_id = $1 AND driver_id = $2
+`
+
+type DriverGetOfferReservationTxParams struct {
+	RideID   uuid.UUID
+	DriverID uuid.UUID
+}
+
+func (q *Queries) DriverGetOfferReservationTx(ctx context.Context, arg DriverGetOfferReservationTxParams) (uuid.NullUUID, error) {
+	row := q.db.QueryRowContext(ctx, driverGetOfferReservationTx, arg.RideID, arg.DriverID)
+	var reservation_owner uuid.NullUUID
+	err := row.Scan(&reservation_owner)
+	return reservation_owner, err
+}
+
 const driverGetStatusRevision = `-- name: DriverGetStatusRevision :one
 SELECT status_revision FROM drivers WHERE id = $1
 `
@@ -311,10 +344,21 @@ func (q *Queries) DriverGetStatusRevision(ctx context.Context, id uuid.UUID) (in
 	return status_revision, err
 }
 
+const driverHasActiveAssignmentTx = `-- name: DriverHasActiveAssignmentTx :one
+SELECT EXISTS(SELECT 1 FROM rides WHERE driver_id=$1 AND status IN ('ACCEPTED','ARRIVED','STARTED'))
+`
+
+func (q *Queries) DriverHasActiveAssignmentTx(ctx context.Context, driverID uuid.NullUUID) (bool, error) {
+	row := q.db.QueryRowContext(ctx, driverHasActiveAssignmentTx, driverID)
+	var exists bool
+	err := row.Scan(&exists)
+	return exists, err
+}
+
 const driverInsertRideOfferTx = `-- name: DriverInsertRideOfferTx :execrows
 INSERT INTO ride_driver_offers (ride_id, driver_id, status, attempt, expires_at)
-	SELECT $1, $2, $3, $4, clock_timestamp() + ($6::bigint * interval '1 millisecond') FROM rides
-	WHERE id = $1 AND status = 'MATCHING' AND dispatch_attempt = $5
+	SELECT $1, $2, $3, $4, LEAST(matching_deadline_at, clock_timestamp() + ($6::bigint * interval '1 millisecond')) FROM rides
+	WHERE id = $1 AND status = 'MATCHING' AND dispatch_attempt = $5 AND matching_deadline_at > clock_timestamp()
 	FOR UPDATE
 `
 
@@ -498,6 +542,24 @@ func (q *Queries) DriverSave(ctx context.Context, arg DriverSaveParams) (int64, 
 		arg.Lat,
 		arg.Lng,
 	)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
+}
+
+const driverSaveOfferReservationTx = `-- name: DriverSaveOfferReservationTx :execrows
+UPDATE ride_driver_offers SET reservation_owner = $3 WHERE ride_id = $1 AND driver_id = $2 AND status = 'OFFERED'
+`
+
+type DriverSaveOfferReservationTxParams struct {
+	RideID           uuid.UUID
+	DriverID         uuid.UUID
+	ReservationOwner uuid.NullUUID
+}
+
+func (q *Queries) DriverSaveOfferReservationTx(ctx context.Context, arg DriverSaveOfferReservationTxParams) (int64, error) {
+	result, err := q.db.ExecContext(ctx, driverSaveOfferReservationTx, arg.RideID, arg.DriverID, arg.ReservationOwner)
 	if err != nil {
 		return 0, err
 	}

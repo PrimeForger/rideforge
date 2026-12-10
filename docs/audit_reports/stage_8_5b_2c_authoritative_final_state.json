@@ -1,0 +1,184 @@
+﻿[
+    {
+        "ride_id":  "9b56bcbf-b5c9-4b99-a834-f1fb5e8550c9",
+        "demand_active":  "0",
+        "file":  "stage_8_5b_2c_after_dense_final_raw.json",
+        "state":  {
+                      "status":  "ACCEPTED",
+                      "generation":  1,
+                      "max_attempts":  5,
+                      "retry_ms":  10000,
+                      "assigned":  true,
+                      "offers":  3,
+                      "pending_events":  0
+                  }
+    },
+    {
+        "ride_id":  "07509ce8-0a28-4962-bf62-5bf0911b0808",
+        "demand_active":  "0",
+        "file":  "stage_8_5b_2c_after_dense_final_raw.json",
+        "state":  {
+                      "status":  "ACCEPTED",
+                      "generation":  1,
+                      "max_attempts":  5,
+                      "retry_ms":  10000,
+                      "assigned":  true,
+                      "offers":  3,
+                      "pending_events":  0
+                  }
+    },
+    {
+        "ride_id":  "e4ce3f53-738b-41d7-8873-f88fb7e9f516",
+        "demand_active":  "0",
+        "file":  "stage_8_5b_2c_after_dense_final_raw.json",
+        "state":  {
+                      "status":  "ACCEPTED",
+                      "generation":  1,
+                      "max_attempts":  5,
+                      "retry_ms":  10000,
+                      "assigned":  true,
+                      "offers":  3,
+                      "pending_events":  0
+                  }
+    },
+    {
+        "ride_id":  "9ca74f2d-ebd6-4504-8f4f-5bd9dbd9bdd5",
+        "demand_active":  "0",
+        "file":  "stage_8_5b_2c_after_dense_final_raw.json",
+        "state":  {
+                      "status":  "ACCEPTED",
+                      "generation":  1,
+                      "max_attempts":  5,
+                      "retry_ms":  10000,
+                      "assigned":  true,
+                      "offers":  3,
+                      "pending_events":  0
+                  }
+    },
+    {
+        "ride_id":  "561ac10c-e4d7-4332-9a56-dfc780e67ec0",
+        "demand_active":  "0",
+        "file":  "stage_8_5b_2c_after_dense_final_raw.json",
+        "state":  {
+                      "status":  "ACCEPTED",
+                      "generation":  1,
+                      "max_attempts":  5,
+                      "retry_ms":  10000,
+                      "assigned":  true,
+                      "offers":  3,
+                      "pending_events":  0
+                  }
+    },
+    {
+        "ride_id":  "64c01c19-b581-4a64-91de-ab022adc654e",
+        "demand_active":  "0",
+        "file":  "stage_8_5b_2c_after_mixed_final_raw.json",
+        "state":  {
+                      "status":  "ACCEPTED",
+                      "generation":  1,
+                      "max_attempts":  5,
+                      "retry_ms":  10000,
+                      "assigned":  true,
+                      "offers":  3,
+                      "pending_events":  0
+                  }
+    },
+    {
+        "ride_id":  "3e78931e-f4b0-4e4c-a8dd-29f0222c908f",
+        "demand_active":  "0",
+        "file":  "stage_8_5b_2c_after_mixed_final_raw.json",
+        "state":  {
+                      "status":  "ACCEPTED",
+                      "generation":  1,
+                      "max_attempts":  5,
+                      "retry_ms":  10000,
+                      "assigned":  true,
+                      "offers":  3,
+                      "pending_events":  0
+                  }
+    },
+    {
+        "ride_id":  "d6d9efc7-1e48-486c-b1b4-e27dd3d05531",
+        "demand_active":  "0",
+        "file":  "stage_8_5b_2c_after_no_supply_final_raw.json",
+        "state":  {
+                      "status":  "MATCHING_FAILED",
+                      "generation":  5,
+                      "max_attempts":  5,
+                      "retry_ms":  10000,
+                      "assigned":  false,
+                      "offers":  0,
+                      "pending_events":  0
+                  }
+    },
+    {
+        "ride_id":  "03c6e571-c363-436a-b2bd-4524374e03f2",
+        "demand_active":  "0",
+        "file":  "stage_8_5b_2c_after_overlap_final_raw.json",
+        "state":  {
+                      "status":  "ACCEPTED",
+                      "generation":  1,
+                      "max_attempts":  5,
+                      "retry_ms":  10000,
+                      "assigned":  true,
+                      "offers":  3,
+                      "pending_events":  0
+                  }
+    },
+    {
+        "ride_id":  "b6b142c8-d0b9-4cbe-b0be-975e5aef42a6",
+        "demand_active":  "0",
+        "file":  "stage_8_5b_2c_after_overlap_final_raw.json",
+        "state":  {
+                      "status":  "ACCEPTED",
+                      "generation":  1,
+                      "max_attempts":  5,
+                      "retry_ms":  10000,
+                      "assigned":  true,
+                      "offers":  3,
+                      "pending_events":  0
+                  }
+    },
+    {
+        "ride_id":  "11d2880d-a8ae-4b51-8652-30413ee38a3f",
+        "demand_active":  "0",
+        "file":  "stage_8_5b_2c_after_rank51_final_raw.json",
+        "state":  {
+                      "status":  "ACCEPTED",
+                      "generation":  1,
+                      "max_attempts":  5,
+                      "retry_ms":  10000,
+                      "assigned":  true,
+                      "offers":  1,
+                      "pending_events":  0
+                  }
+    },
+    {
+        "ride_id":  "94d4341b-e1c3-43cd-bbd3-16222fc07b2c",
+        "demand_active":  "0",
+        "file":  "stage_8_5b_2c_after_sparse_final_raw.json",
+        "state":  {
+                      "status":  "ACCEPTED",
+                      "generation":  1,
+                      "max_attempts":  5,
+                      "retry_ms":  10000,
+                      "assigned":  true,
+                      "offers":  3,
+                      "pending_events":  0
+                  }
+    },
+    {
+        "ride_id":  "029e8a16-3a4f-495b-9cce-5a2a8bdb18b9",
+        "demand_active":  "0",
+        "file":  "stage_8_5b_2c_after_sparse_final_raw.json",
+        "state":  {
+                      "status":  "ACCEPTED",
+                      "generation":  1,
+                      "max_attempts":  5,
+                      "retry_ms":  10000,
+                      "assigned":  true,
+                      "offers":  3,
+                      "pending_events":  0
+                  }
+    }
+]

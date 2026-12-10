@@ -31,7 +31,7 @@ func TestEventRouterReplayDoesNotDuplicateAuthoritativeWrites(t *testing.T) {
 	rides := postgres.NewRideRepository(db)
 	txManager := postgres.NewTxManager(db)
 	geography := postgres.NewPostGISResolver(db)
-	service := NewRideService(rides, txManager, postgres.NewOutboxRepository(db), geography, postgres.NewServiceAreaPolicyRepository(geography))
+	service := NewRideService(rides, txManager, postgres.NewOutboxRepository(db), geography, postgres.NewServiceAreaPolicyRepository(geography), postgres.NewDriverRepository(db))
 	lat, lng := 12.5, 75.1
 	setupSyntheticRideArea(t, db, lat, lng)
 	rideID, err := service.CreateRide(ctx, CreateRideRequest{

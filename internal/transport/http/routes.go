@@ -3,6 +3,9 @@ package httptransport
 import "net/http"
 
 func (s *Server) RegisterRoutes(mux *http.ServeMux) {
+	mux.HandleFunc("/driver/rides/arrive", s.lifecycleHandler.Arrive)
+	mux.HandleFunc("/driver/rides/start", s.lifecycleHandler.Start)
+	mux.HandleFunc("/driver/rides/complete", s.lifecycleHandler.Complete)
 	mux.HandleFunc("/ws/driver", s.webSocketHandler.DriverSocket)
 	mux.HandleFunc("/rides", s.rideHandler.CreateRide)
 	mux.HandleFunc("/driver/online", s.driverHandler.GoOnline)

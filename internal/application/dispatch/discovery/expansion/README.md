@@ -15,6 +15,8 @@ When matching supplies an eligibility callback, each ring's spatial IDs are filt
 Adaptive policy selection may change limits between rings, but cannot reset consumed budget or continue beyond the selected maximum ring.
 A clamped next-ring result at the maximum advances past that ring so it is not searched twice.
 
+`RingExpander` charges each distinct cell before calling Redis and truncates work at the remaining profile/global cell budget. It visits intervening rings instead of skipping them with RingStep, deduplicates examined raw IDs before refinement, and caps H3 generation at ring 20. Raw transfer/inspection and between-operation time limits reserve capacity for GEO. Per-ring policy/refinement batches do not consume business matching attempts. No SSCAN-until-eligible loop exists in the production path.
+
 ## Human-Approval Required
 Yes. Governs spatial search radius and candidate discovery breadth.
 

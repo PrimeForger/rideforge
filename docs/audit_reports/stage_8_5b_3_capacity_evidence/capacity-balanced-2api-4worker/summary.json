@@ -1,0 +1,1408 @@
+{
+  "kind": "accelerated",
+  "config": {
+    "scenario": "dense",
+    "seed": 4501,
+    "drivers": 1000,
+    "rides": 500,
+    "markets": 2,
+    "ride_rate_per_min": 100,
+    "gps_interval": "5s",
+    "warmup": "10s",
+    "duration": "5m0s"
+  },
+  "expected_occupied_drivers": 20.168333333333337,
+  "setup_ms": 19227.8135,
+  "setup_workers": 8,
+  "setup_failures": 0,
+  "command_workers": 32,
+  "gps_workers": 64,
+  "gps_burst": false,
+  "drain_ms": 9200.0374,
+  "requested": 500,
+  "assigned": 500,
+  "arrivals": 500,
+  "starts": 500,
+  "completed": 500,
+  "unique_drivers_used": 73,
+  "reused_drivers": 63,
+  "max_rides_per_driver": 14,
+  "missed_ride_schedules": 0,
+  "missed_gps_schedules": 0,
+  "observation_drops": 0,
+  "failures": null,
+  "measured_seconds": 300.0,
+  "completed_per_minute": 97.0245678243246,
+  "completed_arrival_cohort_per_minute": 100.0,
+  "interfaces": {
+    "acceptance": {
+      "attempts": 500,
+      "successes": 500,
+      "successes_per_second": 1.6666666666666667,
+      "successful_latency_ms": {
+        "n": 500,
+        "mean": 8.2524,
+        "p50": 4.92,
+        "p95": 28.156,
+        "observed_max": 76.4515
+      },
+      "failures": {},
+      "schedule_slip_ms": {
+        "n": 500,
+        "mean": 0,
+        "p50": 0.0,
+        "p95": 0.0,
+        "observed_max": 0
+      }
+    },
+    "arrive": {
+      "attempts": 498,
+      "successes": 498,
+      "successes_per_second": 1.66,
+      "successful_latency_ms": {
+        "n": 498,
+        "mean": 10.1873,
+        "p50": 6.227,
+        "p95": 31.999,
+        "observed_max": 95.3504
+      },
+      "failures": {},
+      "schedule_slip_ms": {
+        "n": 498,
+        "mean": 0,
+        "p50": 0.0,
+        "p95": 0.0,
+        "observed_max": 0
+      }
+    },
+    "complete": {
+      "attempts": 488,
+      "successes": 488,
+      "successes_per_second": 1.6266666666666667,
+      "successful_latency_ms": {
+        "n": 488,
+        "mean": 13.5162,
+        "p50": 9.597,
+        "p95": 33.762,
+        "observed_max": 133.6082
+      },
+      "failures": {},
+      "schedule_slip_ms": {
+        "n": 488,
+        "mean": 0,
+        "p50": 0.0,
+        "p95": 0.0,
+        "observed_max": 0
+      }
+    },
+    "gps_available": {
+      "attempts": 59289,
+      "successes": 59289,
+      "successes_per_second": 197.63,
+      "successful_latency_ms": {
+        "n": 59289,
+        "mean": 3.0099,
+        "p50": 1.619,
+        "p95": 10.361,
+        "observed_max": 153.4998
+      },
+      "failures": {},
+      "schedule_slip_ms": {
+        "n": 59289,
+        "mean": 0.5584,
+        "p50": 0.403,
+        "p95": 1.135,
+        "observed_max": 65.9537
+      }
+    },
+    "gps_busy": {
+      "attempts": 711,
+      "successes": 711,
+      "successes_per_second": 2.37,
+      "successful_latency_ms": {
+        "n": 711,
+        "mean": 6.809,
+        "p50": 2.143,
+        "p95": 27.217,
+        "observed_max": 179.3928
+      },
+      "failures": {},
+      "schedule_slip_ms": {
+        "n": 711,
+        "mean": 1.1953,
+        "p50": 0.467,
+        "p95": 4.702,
+        "observed_max": 37.5225
+      }
+    },
+    "ride_creation": {
+      "attempts": 500,
+      "successes": 500,
+      "successes_per_second": 1.6666666666666667,
+      "successful_latency_ms": {
+        "n": 500,
+        "mean": 15.748,
+        "p50": 12.037,
+        "p95": 37.533,
+        "observed_max": 129.7102
+      },
+      "failures": {},
+      "schedule_slip_ms": {
+        "n": 500,
+        "mean": 0.4574,
+        "p50": 0.367,
+        "p95": 0.873,
+        "observed_max": 6.8439
+      }
+    },
+    "start": {
+      "attempts": 498,
+      "successes": 498,
+      "successes_per_second": 1.66,
+      "successful_latency_ms": {
+        "n": 498,
+        "mean": 9.029,
+        "p50": 5.98,
+        "p95": 24.949,
+        "observed_max": 94.3449
+      },
+      "failures": {},
+      "schedule_slip_ms": {
+        "n": 498,
+        "mean": 0,
+        "p50": 0.0,
+        "p95": 0.0,
+        "observed_max": 0
+      }
+    }
+  },
+  "offer_ms": {
+    "n": 500,
+    "mean": 209.0387,
+    "p50": 197.206,
+    "p95": 326.976,
+    "observed_max": 687.584
+  },
+  "ack_write_ms": {
+    "n": 500,
+    "mean": 0.0982,
+    "p50": 0.0,
+    "p95": 0.545,
+    "observed_max": 2.0335
+  },
+  "assignment_observation_ms": {
+    "n": 500,
+    "mean": 119.2131,
+    "p50": 109.957,
+    "p95": 163.232,
+    "observed_max": 416.7915
+  },
+  "completion_to_eligible_ms": {
+    "n": 500,
+    "mean": 2696.2373,
+    "p50": 2646.584,
+    "p95": 4907.001,
+    "observed_max": 5106.5309
+  },
+  "generator": {
+    "goroutines": 1020,
+    "heap_alloc_bytes": 31230768,
+    "runtime_sys_bytes": 133974264,
+    "total_alloc_bytes": 651214152,
+    "gc_cycles": 41,
+    "gc_pause_total_ns": 22423700
+  },
+  "stage_snapshots": {
+    "available_intent": {
+      "n": 309,
+      "mean": 988.5987,
+      "p50": 988.0,
+      "p95": 989.0,
+      "observed_max": 1000
+    },
+    "busy": {
+      "n": 309,
+      "mean": 11.4013,
+      "p50": 12.0,
+      "p95": 12.0,
+      "observed_max": 13
+    },
+    "assigned": {
+      "n": 309,
+      "mean": 1.6472,
+      "p50": 2.0,
+      "p95": 2.0,
+      "observed_max": 3
+    },
+    "arrived": {
+      "n": 309,
+      "mean": 0.0194,
+      "p50": 0.0,
+      "p95": 0.0,
+      "observed_max": 1
+    },
+    "started": {
+      "n": 309,
+      "mean": 9.7346,
+      "p50": 10.0,
+      "p95": 11.0,
+      "observed_max": 11
+    },
+    "websockets": {
+      "n": 309,
+      "mean": 1000,
+      "p50": 1000.0,
+      "p95": 1000.0,
+      "observed_max": 1000
+    },
+    "outstanding": {
+      "n": 309,
+      "mean": 16.4434,
+      "p50": 17.0,
+      "p95": 20.0,
+      "observed_max": 21
+    },
+    "queue": {
+      "n": 309,
+      "mean": 0,
+      "p50": 0.0,
+      "p95": 0.0,
+      "observed_max": 0
+    }
+  },
+  "postgres_pool_wait_count_delta": 0,
+  "kafka_consumer_retries_total_delta": 0,
+  "kafka_consumer_dlq_publications_total_delta": 0,
+  "resources": {
+    "samples": 55,
+    "first_utc": "2026-12-08T04:57:01.743716+00:00",
+    "last_utc": "2026-12-08T05:01:49.311389+00:00",
+    "counter_interval_seconds": 287.567673,
+    "collection_seconds": {
+      "n": 55,
+      "mean": 5.2727,
+      "p50": 5.21,
+      "p95": 5.949,
+      "observed_max": 6.469264900078997
+    },
+    "sample_interval_seconds": {
+      "n": 54,
+      "mean": 5.3253,
+      "p50": 5.199,
+      "p95": 5.95,
+      "observed_max": 6.470338
+    },
+    "containers": {
+      "api-1": {
+        "cpu_core_percent": {
+          "n": 55,
+          "mean": 11.9893,
+          "p50": 11.54,
+          "p95": 17.893,
+          "observed_max": 20.01
+        },
+        "docker_memory_bytes": {
+          "n": 55,
+          "mean": 74331455.488,
+          "p50": 75078041.6,
+          "p95": 75320262.656,
+          "observed_max": 75507957.76
+        }
+      },
+      "api-2": {
+        "cpu_core_percent": {
+          "n": 55,
+          "mean": 12.2473,
+          "p50": 11.54,
+          "p95": 18.428,
+          "observed_max": 28.46
+        },
+        "docker_memory_bytes": {
+          "n": 55,
+          "mean": 71998087.9127,
+          "p50": 72089600.0,
+          "p95": 74207723.52,
+          "observed_max": 74281123.84
+        }
+      },
+      "worker-1": {
+        "cpu_core_percent": {
+          "n": 55,
+          "mean": 5.1551,
+          "p50": 2.7,
+          "p95": 14.506,
+          "observed_max": 40.74
+        },
+        "docker_memory_bytes": {
+          "n": 55,
+          "mean": 16780266.4029,
+          "p50": 16693329.92,
+          "p95": 17577279.488,
+          "observed_max": 17878220.8
+        }
+      },
+      "worker-2": {
+        "cpu_core_percent": {
+          "n": 55,
+          "mean": 9.3936,
+          "p50": 7.97,
+          "p95": 19.37,
+          "observed_max": 45.19
+        },
+        "docker_memory_bytes": {
+          "n": 55,
+          "mean": 18227110.6327,
+          "p50": 18371051.52,
+          "p95": 19079888.896,
+          "observed_max": 22796042.24
+        }
+      },
+      "worker-3": {
+        "cpu_core_percent": {
+          "n": 55,
+          "mean": 4.5673,
+          "p50": 2.27,
+          "p95": 13.452,
+          "observed_max": 21.81
+        },
+        "docker_memory_bytes": {
+          "n": 55,
+          "mean": 17775841.6524,
+          "p50": 17815306.24,
+          "p95": 18258853.888,
+          "observed_max": 18517852.16
+        }
+      },
+      "worker-4": {
+        "cpu_core_percent": {
+          "n": 55,
+          "mean": 8.7889,
+          "p50": 8.26,
+          "p95": 18.108,
+          "observed_max": 37.35
+        },
+        "docker_memory_bytes": {
+          "n": 55,
+          "mean": 20736448.3258,
+          "p50": 21086863.36,
+          "p95": 21666725.888,
+          "observed_max": 21999124.48
+        }
+      },
+      "postgres": {
+        "cpu_core_percent": {
+          "n": 55,
+          "mean": 20.6987,
+          "p50": 19.5,
+          "p95": 30.614,
+          "observed_max": 34.27
+        },
+        "docker_memory_bytes": {
+          "n": 55,
+          "mean": 139708453.2364,
+          "p50": 140299468.8,
+          "p95": 142711193.6,
+          "observed_max": 142816051.2
+        }
+      },
+      "redis": {
+        "cpu_core_percent": {
+          "n": 55,
+          "mean": 11.7807,
+          "p50": 7.97,
+          "p95": 29.897,
+          "observed_max": 86.79
+        },
+        "docker_memory_bytes": {
+          "n": 55,
+          "mean": 12668704.5818,
+          "p50": 12708741.12,
+          "p95": 13242466.304,
+          "observed_max": 17039360.0
+        }
+      },
+      "redpanda": {
+        "cpu_core_percent": {
+          "n": 55,
+          "mean": 4.6398,
+          "p50": 3.75,
+          "p95": 10.552,
+          "observed_max": 18.62
+        },
+        "docker_memory_bytes": {
+          "n": 55,
+          "mean": 348702995.5491,
+          "p50": 349490380.8,
+          "p95": 349804953.6,
+          "observed_max": 349909811.2
+        }
+      }
+    },
+    "roles": {
+      "api1": {
+        "deltas": {
+          "demand_reconciliation_duration_seconds_sum": 0.0,
+          "demand_reconciliation_duration_seconds_count": 0.0,
+          "dispatch_candidate_lookup_duration_seconds_sum": 0.0,
+          "dispatch_candidate_lookup_duration_seconds_count": 0.0,
+          "dispatch_ranking_duration_seconds_sum": 0.0,
+          "dispatch_ranking_duration_seconds_count": 0.0,
+          "driver_location_update_duration_seconds_sum{transport=\"http\"}": 17.89683519499996,
+          "driver_location_update_duration_seconds_count{transport=\"http\"}": 28756.0,
+          "driver_location_updates_total{outcome=\"accepted\",transport=\"http\"}": 28756.0,
+          "driver_offers_total{delivery_status=\"ws_sent\"}": 720.0,
+          "go_gc_duration_seconds_sum": 0.006682748,
+          "go_gc_duration_seconds_count": 15.0,
+          "go_memstats_alloc_bytes_total": 387898832.0,
+          "go_memstats_frees_total": 5268267.0,
+          "go_memstats_mallocs_total": 5367561.0,
+          "h3_lookup_cell_count_sum": 0.0,
+          "h3_lookup_cell_count_count": 0.0,
+          "h3_lookup_duration_seconds_sum": 0.0,
+          "h3_lookup_duration_seconds_count": 0.0,
+          "h3_lookup_result_count_sum": 0.0,
+          "h3_lookup_result_count_count": 0.0,
+          "h3_search_rings_visited_sum": 0.0,
+          "h3_search_rings_visited_count": 0.0,
+          "heartbeat_recovery_duration_seconds_sum": 0.0,
+          "heartbeat_recovery_duration_seconds_count": 0.0,
+          "kafka_consumer_offset_commit_failures_total": 0.0,
+          "matching_duration_seconds_sum": 0.0,
+          "matching_duration_seconds_count": 0.0,
+          "offer_expiration_delay_seconds_sum": 0.0,
+          "offer_expiration_delay_seconds_count": 0.0,
+          "outbox_claim_age_seconds_sum": 0.0,
+          "outbox_claim_age_seconds_count": 0.0,
+          "outbox_claim_duration_seconds_sum": 0.0,
+          "outbox_claim_duration_seconds_count": 0.0,
+          "outbox_claimed_total": 0.0,
+          "outbox_due_age_seconds_sum": 0.0,
+          "outbox_due_age_seconds_count": 0.0,
+          "outbox_empty_claims_total": 0.0,
+          "outbox_finalize_duration_seconds_sum": 0.0,
+          "outbox_finalize_duration_seconds_count": 0.0,
+          "outbox_polls_total": 0.0,
+          "outbox_publication_duration_seconds_sum": 0.0,
+          "outbox_publication_duration_seconds_count": 0.0,
+          "outbox_retry_attempts_total": 0.0,
+          "postgres_pool_wait_count": 0.0,
+          "postgres_pool_wait_duration_seconds": 0.0,
+          "postgres_transaction_duration_seconds_sum{outcome=\"committed\"}": 11.304916547999976,
+          "postgres_transaction_duration_seconds_count{outcome=\"committed\"}": 1432.0,
+          "process_cpu_seconds_total": 35.15,
+          "process_network_receive_bytes_total": 26012541.0,
+          "process_network_transmit_bytes_total": 41948688.0,
+          "surge_policy_refreshes_total{result=\"success\"}": 9.0
+        },
+        "sampled_pool_in_use_max": 1.0,
+        "rss_bytes": {
+          "n": 55,
+          "mean": 91744293.2364,
+          "p50": 92532736.0,
+          "p95": 92782592.0,
+          "observed_max": 92782592.0
+        },
+        "heap_alloc_bytes": {
+          "n": 55,
+          "mean": 37358494.6909,
+          "p50": 37966952.0,
+          "p95": 48594838.4,
+          "observed_max": 49556256.0
+        },
+        "goroutines": {
+          "n": 55,
+          "mean": 1032.3818,
+          "p50": 1032.0,
+          "p95": 1033.0,
+          "observed_max": 1034.0
+        },
+        "process_cpu_mean_core_percent": 12.223209804253623
+      },
+      "api2": {
+        "deltas": {
+          "demand_reconciliation_duration_seconds_sum": 0.0,
+          "demand_reconciliation_duration_seconds_count": 0.0,
+          "dispatch_candidate_lookup_duration_seconds_sum": 0.0,
+          "dispatch_candidate_lookup_duration_seconds_count": 0.0,
+          "dispatch_ranking_duration_seconds_sum": 0.0,
+          "dispatch_ranking_duration_seconds_count": 0.0,
+          "driver_location_update_duration_seconds_sum{transport=\"http\"}": 17.496930669000044,
+          "driver_location_update_duration_seconds_count{transport=\"http\"}": 28756.0,
+          "driver_location_updates_total{outcome=\"accepted\",transport=\"http\"}": 28756.0,
+          "driver_offers_total{delivery_status=\"ws_sent\"}": 720.0,
+          "go_gc_duration_seconds_sum": 0.017734416,
+          "go_gc_duration_seconds_count": 15.0,
+          "go_memstats_alloc_bytes_total": 381031344.0,
+          "go_memstats_frees_total": 5164149.0,
+          "go_memstats_mallocs_total": 5268780.0,
+          "h3_lookup_cell_count_sum": 0.0,
+          "h3_lookup_cell_count_count": 0.0,
+          "h3_lookup_duration_seconds_sum": 0.0,
+          "h3_lookup_duration_seconds_count": 0.0,
+          "h3_lookup_result_count_sum": 0.0,
+          "h3_lookup_result_count_count": 0.0,
+          "h3_search_rings_visited_sum": 0.0,
+          "h3_search_rings_visited_count": 0.0,
+          "heartbeat_recovery_duration_seconds_sum": 0.0,
+          "heartbeat_recovery_duration_seconds_count": 0.0,
+          "kafka_consumer_offset_commit_failures_total": 0.0,
+          "matching_duration_seconds_sum": 0.0,
+          "matching_duration_seconds_count": 0.0,
+          "offer_expiration_delay_seconds_sum": 0.0,
+          "offer_expiration_delay_seconds_count": 0.0,
+          "outbox_claim_age_seconds_sum": 0.0,
+          "outbox_claim_age_seconds_count": 0.0,
+          "outbox_claim_duration_seconds_sum": 0.0,
+          "outbox_claim_duration_seconds_count": 0.0,
+          "outbox_claimed_total": 0.0,
+          "outbox_due_age_seconds_sum": 0.0,
+          "outbox_due_age_seconds_count": 0.0,
+          "outbox_empty_claims_total": 0.0,
+          "outbox_finalize_duration_seconds_sum": 0.0,
+          "outbox_finalize_duration_seconds_count": 0.0,
+          "outbox_polls_total": 0.0,
+          "outbox_publication_duration_seconds_sum": 0.0,
+          "outbox_publication_duration_seconds_count": 0.0,
+          "outbox_retry_attempts_total": 0.0,
+          "postgres_pool_wait_count": 0.0,
+          "postgres_pool_wait_duration_seconds": 0.0,
+          "postgres_transaction_duration_seconds_sum{outcome=\"committed\"}": 9.30124153999999,
+          "postgres_transaction_duration_seconds_count{outcome=\"committed\"}": 956.0,
+          "process_cpu_seconds_total": 35.07,
+          "process_network_receive_bytes_total": 25487874.0,
+          "process_network_transmit_bytes_total": 41173227.0,
+          "surge_policy_refreshes_total{result=\"success\"}": 9.0
+        },
+        "sampled_pool_in_use_max": 1.0,
+        "rss_bytes": {
+          "n": 55,
+          "mean": 89812098.3273,
+          "p50": 89985024.0,
+          "p95": 92364800.0,
+          "observed_max": 92364800.0
+        },
+        "heap_alloc_bytes": {
+          "n": 55,
+          "mean": 37420040.2909,
+          "p50": 37313176.0,
+          "p95": 48647672.8,
+          "observed_max": 49295304.0
+        },
+        "goroutines": {
+          "n": 55,
+          "mean": 1032.5636,
+          "p50": 1032.0,
+          "p95": 1034.0,
+          "observed_max": 1036.0
+        },
+        "process_cpu_mean_core_percent": 12.195390265581068
+      },
+      "worker1": {
+        "deltas": {
+          "demand_reconciliation_duration_seconds_sum": 0.026830432999999997,
+          "demand_reconciliation_duration_seconds_count": 1.0,
+          "dispatch_candidate_lookup_duration_seconds_sum": 0.0,
+          "dispatch_candidate_lookup_duration_seconds_count": 0.0,
+          "dispatch_ranking_duration_seconds_sum": 0.0,
+          "dispatch_ranking_duration_seconds_count": 0.0,
+          "go_gc_duration_seconds_sum": 0.019412651,
+          "go_gc_duration_seconds_count": 50.0,
+          "go_memstats_alloc_bytes_total": 72146000.0,
+          "go_memstats_frees_total": 1012851.0,
+          "go_memstats_mallocs_total": 1023384.0,
+          "h3_lookup_cell_count_sum": 0.0,
+          "h3_lookup_cell_count_count": 0.0,
+          "h3_lookup_duration_seconds_sum": 0.0,
+          "h3_lookup_duration_seconds_count": 0.0,
+          "h3_lookup_result_count_sum": 0.0,
+          "h3_lookup_result_count_count": 0.0,
+          "h3_search_rings_visited_sum": 0.0,
+          "h3_search_rings_visited_count": 0.0,
+          "heartbeat_recovery_duration_seconds_sum": 9.097134835999999,
+          "heartbeat_recovery_duration_seconds_count": 29.0,
+          "heartbeat_recovery_scans_total{result=\"success\"}": 29.0,
+          "kafka_consumer_event_processing_duration_seconds_sum{event_type=\"driver.online\"}": 0.0,
+          "kafka_consumer_event_processing_duration_seconds_count{event_type=\"driver.online\"}": 0.0,
+          "kafka_consumer_offset_commit_failures_total": 0.0,
+          "kafka_events_processed_total{event_type=\"driver.online\",result=\"success\"}": 0.0,
+          "kafka_handler_duration_seconds_sum{event_type=\"driver.online\"}": 0.0,
+          "kafka_handler_duration_seconds_count{event_type=\"driver.online\"}": 0.0,
+          "matching_duration_seconds_sum": 0.0,
+          "matching_duration_seconds_count": 0.0,
+          "offer_expiration_delay_seconds_sum": 0.0,
+          "offer_expiration_delay_seconds_count": 0.0,
+          "outbox_claim_age_seconds_sum": 73.44262842100001,
+          "outbox_claim_age_seconds_count": 1352.0,
+          "outbox_claim_duration_seconds_sum": 10.368413263000038,
+          "outbox_claim_duration_seconds_count": 4018.0,
+          "outbox_claimed_total": 1352.0,
+          "outbox_due_age_seconds_sum": 67.07048800000005,
+          "outbox_due_age_seconds_count": 1352.0,
+          "outbox_empty_claims_total": 2666.0,
+          "outbox_finalize_duration_seconds_sum": 5.3797989859999955,
+          "outbox_finalize_duration_seconds_count": 1352.0,
+          "outbox_polls_total": 2666.0,
+          "outbox_publication_duration_seconds_sum": 1.2199816730000035,
+          "outbox_publication_duration_seconds_count": 1352.0,
+          "outbox_publication_results_total{result=\"published\"}": 1352.0,
+          "outbox_retry_attempts_total": 0.0,
+          "postgres_pool_wait_count": 0.0,
+          "postgres_pool_wait_duration_seconds": 0.0,
+          "postgres_transaction_duration_seconds_sum{outcome=\"committed\"}": 0.010775565,
+          "postgres_transaction_duration_seconds_count{outcome=\"committed\"}": 8.0,
+          "process_cpu_seconds_total": 9.86,
+          "process_network_receive_bytes_total": 7673089.0,
+          "process_network_transmit_bytes_total": 17409026.0,
+          "projection_recovery_duration_seconds_sum{projection=\"demand\"}": 0.026830432999999997,
+          "projection_recovery_duration_seconds_count{projection=\"demand\"}": 1.0,
+          "projection_recovery_duration_seconds_sum{projection=\"spatial\"}": 2.4918769579999998,
+          "projection_recovery_duration_seconds_count{projection=\"spatial\"}": 1.0,
+          "projection_recovery_records_total{action=\"examined\",projection=\"demand\"}": 2.0,
+          "projection_recovery_records_total{action=\"examined\",projection=\"spatial\"}": 1000.0,
+          "projection_recovery_records_total{action=\"repaired\",projection=\"spatial\"}": 987.0,
+          "projection_recovery_runs_total{outcome=\"success\",projection=\"demand\"}": 1.0,
+          "projection_recovery_runs_total{outcome=\"success\",projection=\"spatial\"}": 1.0
+        },
+        "sampled_pool_in_use_max": 1.0,
+        "rss_bytes": {
+          "n": 55,
+          "mean": 34671225.0182,
+          "p50": 34582528.0,
+          "p95": 36282368.0,
+          "observed_max": 36626432.0
+        },
+        "heap_alloc_bytes": {
+          "n": 55,
+          "mean": 3062485.9636,
+          "p50": 2971952.0,
+          "p95": 3890030.4,
+          "observed_max": 4873416.0
+        },
+        "goroutines": {
+          "n": 55,
+          "mean": 28.2,
+          "p50": 27.0,
+          "p95": 30.0,
+          "observed_max": 59.0
+        },
+        "process_cpu_mean_core_percent": 3.4287581413923394
+      },
+      "worker2": {
+        "deltas": {
+          "demand_reconciliation_duration_seconds_sum": 0.02722973,
+          "demand_reconciliation_duration_seconds_count": 1.0,
+          "discovery_outcomes_total{backend=\"h3\",reason=\"eligible_target\"}": 228.0,
+          "discovery_work_total{backend=\"h3\",kind=\"authorization_batches\"}": 228.0,
+          "discovery_work_total{backend=\"h3\",kind=\"cells\"}": 456.0,
+          "discovery_work_total{backend=\"h3\",kind=\"density_batches\"}": 228.0,
+          "discovery_work_total{backend=\"h3\",kind=\"density_cells\"}": 228.0,
+          "discovery_work_total{backend=\"h3\",kind=\"duplicates\"}": 0.0,
+          "discovery_work_total{backend=\"h3\",kind=\"eligible\"}": 6840.0,
+          "discovery_work_total{backend=\"h3\",kind=\"geo_rounds\"}": 0.0,
+          "discovery_work_total{backend=\"h3\",kind=\"inspected\"}": 22800.0,
+          "discovery_work_total{backend=\"h3\",kind=\"redis_calls\"}": 456.0,
+          "discovery_work_total{backend=\"h3\",kind=\"transferred\"}": 22800.0,
+          "dispatch_acceptance_duration_seconds_sum{result=\"accepted\"}": 3.3682905989999963,
+          "dispatch_acceptance_duration_seconds_count{result=\"accepted\"}": 227.0,
+          "dispatch_candidate_lookup_duration_seconds_sum": 1.2061829779999997,
+          "dispatch_candidate_lookup_duration_seconds_count": 228.0,
+          "dispatch_density_classifications_total{density=\"dense\"}": 228.0,
+          "dispatch_offer_duration_seconds_sum{status=\"routed\"}": 1.7139781989999994,
+          "dispatch_offer_duration_seconds_count{status=\"routed\"}": 684.0,
+          "dispatch_ranking_duration_seconds_sum": 0.28938752000000006,
+          "dispatch_ranking_duration_seconds_count": 228.0,
+          "dispatch_reservation_duration_seconds_sum{result=\"skipped\"}": 0.14886398700000006,
+          "dispatch_reservation_duration_seconds_count{result=\"skipped\"}": 322.0,
+          "dispatch_reservation_duration_seconds_sum{result=\"success\"}": 0.22666573699999995,
+          "dispatch_reservation_duration_seconds_count{result=\"success\"}": 684.0,
+          "driver_offers_total{delivery_status=\"offered\"}": 684.0,
+          "driver_offers_total{delivery_status=\"reserve_skipped\"}": 322.0,
+          "driver_offers_total{delivery_status=\"routed\"}": 684.0,
+          "event_transaction_duration_seconds_sum{event_type=\"driver.accepted\"}": 5.708653011000002,
+          "event_transaction_duration_seconds_count{event_type=\"driver.accepted\"}": 227.0,
+          "event_transaction_duration_seconds_sum{event_type=\"matching.started\"}": 7.852216376999997,
+          "event_transaction_duration_seconds_count{event_type=\"matching.started\"}": 228.0,
+          "event_transaction_duration_seconds_sum{event_type=\"ride.requested\"}": 1.5392520169999997,
+          "event_transaction_duration_seconds_count{event_type=\"ride.requested\"}": 228.0,
+          "go_gc_duration_seconds_sum": 0.038622857999999996,
+          "go_gc_duration_seconds_count": 148.0,
+          "go_memstats_alloc_bytes_total": 233424792.0,
+          "go_memstats_frees_total": 3365327.0,
+          "go_memstats_mallocs_total": 3373210.0,
+          "h3_lookup_cell_count_sum": 456.0,
+          "h3_lookup_cell_count_count": 228.0,
+          "h3_lookup_duration_seconds_sum": 0.0,
+          "h3_lookup_duration_seconds_count": 0.0,
+          "h3_lookup_result_count_sum": 6840.0,
+          "h3_lookup_result_count_count": 228.0,
+          "h3_search_rings_visited_sum": 228.0,
+          "h3_search_rings_visited_count": 228.0,
+          "heartbeat_recovery_duration_seconds_sum": 10.027422871999999,
+          "heartbeat_recovery_duration_seconds_count": 29.0,
+          "heartbeat_recovery_scans_total{result=\"success\"}": 29.0,
+          "kafka_consumer_event_processing_duration_seconds_sum{event_type=\"driver.accepted\"}": 6.065443060999996,
+          "kafka_consumer_event_processing_duration_seconds_count{event_type=\"driver.accepted\"}": 227.0,
+          "kafka_consumer_event_processing_duration_seconds_sum{event_type=\"driver.offered\"}": 11.559926941999995,
+          "kafka_consumer_event_processing_duration_seconds_count{event_type=\"driver.offered\"}": 684.0,
+          "kafka_consumer_event_processing_duration_seconds_sum{event_type=\"driver.online\"}": 2.1319782809999985,
+          "kafka_consumer_event_processing_duration_seconds_count{event_type=\"driver.online\"}": 236.0,
+          "kafka_consumer_event_processing_duration_seconds_sum{event_type=\"matching.started\"}": 8.203456830999997,
+          "kafka_consumer_event_processing_duration_seconds_count{event_type=\"matching.started\"}": 228.0,
+          "kafka_consumer_event_processing_duration_seconds_sum{event_type=\"ride.accepted\"}": 2.7863245139999995,
+          "kafka_consumer_event_processing_duration_seconds_count{event_type=\"ride.accepted\"}": 227.0,
+          "kafka_consumer_event_processing_duration_seconds_sum{event_type=\"ride.requested\"}": 3.126425188000001,
+          "kafka_consumer_event_processing_duration_seconds_count{event_type=\"ride.requested\"}": 228.0,
+          "kafka_consumer_event_processing_duration_seconds_sum{event_type=\"unknown\"}": 6.187175136000001,
+          "kafka_consumer_event_processing_duration_seconds_count{event_type=\"unknown\"}": 670.0,
+          "kafka_consumer_offset_commit_failures_total": 0.0,
+          "kafka_events_processed_total{event_type=\"driver.accepted\",result=\"success\"}": 227.0,
+          "kafka_events_processed_total{event_type=\"driver.offered\",result=\"success\"}": 684.0,
+          "kafka_events_processed_total{event_type=\"driver.online\",result=\"success\"}": 236.0,
+          "kafka_events_processed_total{event_type=\"matching.started\",result=\"success\"}": 228.0,
+          "kafka_events_processed_total{event_type=\"ride.accepted\",result=\"success\"}": 227.0,
+          "kafka_events_processed_total{event_type=\"ride.requested\",result=\"success\"}": 228.0,
+          "kafka_events_processed_total{event_type=\"unknown\",result=\"success\"}": 670.0,
+          "kafka_handler_duration_seconds_sum{event_type=\"driver.accepted\"}": 5.716710878999998,
+          "kafka_handler_duration_seconds_count{event_type=\"driver.accepted\"}": 227.0,
+          "kafka_handler_duration_seconds_sum{event_type=\"driver.offered\"}": 10.546275705000001,
+          "kafka_handler_duration_seconds_count{event_type=\"driver.offered\"}": 684.0,
+          "kafka_handler_duration_seconds_sum{event_type=\"driver.online\"}": 1.7118943670000002,
+          "kafka_handler_duration_seconds_count{event_type=\"driver.online\"}": 236.0,
+          "kafka_handler_duration_seconds_sum{event_type=\"matching.started\"}": 7.859525069999998,
+          "kafka_handler_duration_seconds_count{event_type=\"matching.started\"}": 228.0,
+          "kafka_handler_duration_seconds_sum{event_type=\"ride.accepted\"}": 2.4506677089999997,
+          "kafka_handler_duration_seconds_count{event_type=\"ride.accepted\"}": 227.0,
+          "kafka_handler_duration_seconds_sum{event_type=\"ride.requested\"}": 2.782020463000001,
+          "kafka_handler_duration_seconds_count{event_type=\"ride.requested\"}": 228.0,
+          "kafka_handler_duration_seconds_sum{event_type=\"unknown\"}": 5.124106602,
+          "kafka_handler_duration_seconds_count{event_type=\"unknown\"}": 670.0,
+          "matching_attempts_total{result=\"success\"}": 228.0,
+          "matching_duration_seconds_sum": 6.861566328,
+          "matching_duration_seconds_count": 228.0,
+          "offer_expiration_delay_seconds_sum": 0.0,
+          "offer_expiration_delay_seconds_count": 0.0,
+          "outbox_claim_age_seconds_sum": 70.90232766299997,
+          "outbox_claim_age_seconds_count": 1293.0,
+          "outbox_claim_duration_seconds_sum": 10.039994588000019,
+          "outbox_claim_duration_seconds_count": 3961.0,
+          "outbox_claimed_total": 1293.0,
+          "outbox_due_age_seconds_sum": 64.86654200000002,
+          "outbox_due_age_seconds_count": 1293.0,
+          "outbox_empty_claims_total": 2668.0,
+          "outbox_finalize_duration_seconds_sum": 5.26115819600001,
+          "outbox_finalize_duration_seconds_count": 1293.0,
+          "outbox_polls_total": 2667.0,
+          "outbox_publication_duration_seconds_sum": 1.183877612000001,
+          "outbox_publication_duration_seconds_count": 1293.0,
+          "outbox_publication_results_total{result=\"published\"}": 1293.0,
+          "outbox_retry_attempts_total": 0.0,
+          "postgres_pool_wait_count": 0.0,
+          "postgres_pool_wait_duration_seconds": 0.0,
+          "postgres_transaction_duration_seconds_sum{outcome=\"committed\"}": 21.182833087999988,
+          "postgres_transaction_duration_seconds_count{outcome=\"committed\"}": 1602.0,
+          "process_cpu_seconds_total": 22.95,
+          "process_network_receive_bytes_total": 21203033.0,
+          "process_network_transmit_bytes_total": 35192961.0,
+          "projection_recovery_duration_seconds_sum{projection=\"demand\"}": 0.02722973,
+          "projection_recovery_duration_seconds_count{projection=\"demand\"}": 1.0,
+          "projection_recovery_duration_seconds_sum{projection=\"spatial\"}": 2.634454066,
+          "projection_recovery_duration_seconds_count{projection=\"spatial\"}": 1.0,
+          "projection_recovery_records_total{action=\"examined\",projection=\"demand\"}": 1.0,
+          "projection_recovery_records_total{action=\"examined\",projection=\"spatial\"}": 1000.0,
+          "projection_recovery_records_total{action=\"repaired\",projection=\"spatial\"}": 987.0,
+          "projection_recovery_runs_total{outcome=\"success\",projection=\"demand\"}": 1.0,
+          "projection_recovery_runs_total{outcome=\"success\",projection=\"spatial\"}": 1.0
+        },
+        "sampled_pool_in_use_max": 1.0,
+        "rss_bytes": {
+          "n": 55,
+          "mean": 35727695.1273,
+          "p50": 35704832.0,
+          "p95": 36377395.2,
+          "observed_max": 36663296.0
+        },
+        "heap_alloc_bytes": {
+          "n": 55,
+          "mean": 3343909.2364,
+          "p50": 3328144.0,
+          "p95": 3887284.8,
+          "observed_max": 4099296.0
+        },
+        "goroutines": {
+          "n": 55,
+          "mean": 28.8909,
+          "p50": 28.0,
+          "p95": 31.3,
+          "observed_max": 33.0
+        },
+        "process_cpu_mean_core_percent": 7.980730156689066
+      },
+      "worker3": {
+        "deltas": {
+          "demand_reconciliation_duration_seconds_sum": 0.049526372,
+          "demand_reconciliation_duration_seconds_count": 1.0,
+          "dispatch_candidate_lookup_duration_seconds_sum": 0.0,
+          "dispatch_candidate_lookup_duration_seconds_count": 0.0,
+          "dispatch_ranking_duration_seconds_sum": 0.0,
+          "dispatch_ranking_duration_seconds_count": 0.0,
+          "go_gc_duration_seconds_sum": 0.021868569,
+          "go_gc_duration_seconds_count": 47.0,
+          "go_memstats_alloc_bytes_total": 72144096.0,
+          "go_memstats_frees_total": 1021452.0,
+          "go_memstats_mallocs_total": 1023736.0,
+          "h3_lookup_cell_count_sum": 0.0,
+          "h3_lookup_cell_count_count": 0.0,
+          "h3_lookup_duration_seconds_sum": 0.0,
+          "h3_lookup_duration_seconds_count": 0.0,
+          "h3_lookup_result_count_sum": 0.0,
+          "h3_lookup_result_count_count": 0.0,
+          "h3_search_rings_visited_sum": 0.0,
+          "h3_search_rings_visited_count": 0.0,
+          "heartbeat_recovery_duration_seconds_sum": 10.593179653,
+          "heartbeat_recovery_duration_seconds_count": 29.0,
+          "heartbeat_recovery_scans_total{result=\"success\"}": 29.0,
+          "kafka_consumer_event_processing_duration_seconds_sum{event_type=\"driver.online\"}": 0.0,
+          "kafka_consumer_event_processing_duration_seconds_count{event_type=\"driver.online\"}": 0.0,
+          "kafka_consumer_offset_commit_failures_total": 0.0,
+          "kafka_events_processed_total{event_type=\"driver.online\",result=\"success\"}": 0.0,
+          "kafka_handler_duration_seconds_sum{event_type=\"driver.online\"}": 0.0,
+          "kafka_handler_duration_seconds_count{event_type=\"driver.online\"}": 0.0,
+          "matching_duration_seconds_sum": 0.0,
+          "matching_duration_seconds_count": 0.0,
+          "offer_expiration_delay_seconds_sum": 0.0,
+          "offer_expiration_delay_seconds_count": 0.0,
+          "outbox_claim_age_seconds_sum": 71.90957983200003,
+          "outbox_claim_age_seconds_count": 1319.0,
+          "outbox_claim_duration_seconds_sum": 9.62954987399998,
+          "outbox_claim_duration_seconds_count": 3988.0,
+          "outbox_claimed_total": 1319.0,
+          "outbox_due_age_seconds_sum": 66.1385250000001,
+          "outbox_due_age_seconds_count": 1319.0,
+          "outbox_empty_claims_total": 2669.0,
+          "outbox_finalize_duration_seconds_sum": 5.555253029999991,
+          "outbox_finalize_duration_seconds_count": 1319.0,
+          "outbox_polls_total": 2669.0,
+          "outbox_publication_duration_seconds_sum": 1.2633314059999972,
+          "outbox_publication_duration_seconds_count": 1319.0,
+          "outbox_publication_results_total{result=\"published\"}": 1319.0,
+          "outbox_retry_attempts_total": 0.0,
+          "postgres_pool_wait_count": 0.0,
+          "postgres_pool_wait_duration_seconds": 0.0,
+          "postgres_transaction_duration_seconds_sum{outcome=\"committed\"}": 0.014416533,
+          "postgres_transaction_duration_seconds_count{outcome=\"committed\"}": 11.0,
+          "process_cpu_seconds_total": 9.709999999999999,
+          "process_network_receive_bytes_total": 7634615.0,
+          "process_network_transmit_bytes_total": 17347583.0,
+          "projection_recovery_duration_seconds_sum{projection=\"demand\"}": 0.049526372,
+          "projection_recovery_duration_seconds_count{projection=\"demand\"}": 1.0,
+          "projection_recovery_duration_seconds_sum{projection=\"spatial\"}": 2.5708437760000002,
+          "projection_recovery_duration_seconds_count{projection=\"spatial\"}": 1.0,
+          "projection_recovery_records_total{action=\"examined\",projection=\"demand\"}": 1.0,
+          "projection_recovery_records_total{action=\"examined\",projection=\"spatial\"}": 1000.0,
+          "projection_recovery_records_total{action=\"repaired\",projection=\"spatial\"}": 987.0,
+          "projection_recovery_runs_total{outcome=\"success\",projection=\"demand\"}": 1.0,
+          "projection_recovery_runs_total{outcome=\"success\",projection=\"spatial\"}": 1.0
+        },
+        "sampled_pool_in_use_max": 1.0,
+        "rss_bytes": {
+          "n": 55,
+          "mean": 34880195.4909,
+          "p50": 34955264.0,
+          "p95": 35622912.0,
+          "observed_max": 35962880.0
+        },
+        "heap_alloc_bytes": {
+          "n": 55,
+          "mean": 3015250.9091,
+          "p50": 3033472.0,
+          "p95": 3526863.2,
+          "observed_max": 3684600.0
+        },
+        "goroutines": {
+          "n": 55,
+          "mean": 27.7091,
+          "p50": 27.0,
+          "p95": 29.3,
+          "observed_max": 31.0
+        },
+        "process_cpu_mean_core_percent": 3.3765965063812993
+      },
+      "worker4": {
+        "deltas": {
+          "demand_reconciliation_duration_seconds_sum": 0.128090046,
+          "demand_reconciliation_duration_seconds_count": 1.0,
+          "discovery_outcomes_total{backend=\"h3\",reason=\"eligible_target\"}": 252.0,
+          "discovery_work_total{backend=\"h3\",kind=\"authorization_batches\"}": 252.0,
+          "discovery_work_total{backend=\"h3\",kind=\"cells\"}": 504.0,
+          "discovery_work_total{backend=\"h3\",kind=\"density_batches\"}": 252.0,
+          "discovery_work_total{backend=\"h3\",kind=\"density_cells\"}": 252.0,
+          "discovery_work_total{backend=\"h3\",kind=\"duplicates\"}": 0.0,
+          "discovery_work_total{backend=\"h3\",kind=\"eligible\"}": 7560.0,
+          "discovery_work_total{backend=\"h3\",kind=\"geo_rounds\"}": 0.0,
+          "discovery_work_total{backend=\"h3\",kind=\"inspected\"}": 25200.0,
+          "discovery_work_total{backend=\"h3\",kind=\"redis_calls\"}": 504.0,
+          "discovery_work_total{backend=\"h3\",kind=\"transferred\"}": 25200.0,
+          "dispatch_acceptance_duration_seconds_sum{result=\"accepted\"}": 3.8553977990000017,
+          "dispatch_acceptance_duration_seconds_count{result=\"accepted\"}": 252.0,
+          "dispatch_candidate_lookup_duration_seconds_sum": 1.3187939520000005,
+          "dispatch_candidate_lookup_duration_seconds_count": 252.0,
+          "dispatch_density_classifications_total{density=\"dense\"}": 252.0,
+          "dispatch_offer_duration_seconds_sum{status=\"routed\"}": 1.5992096639999998,
+          "dispatch_offer_duration_seconds_count{status=\"routed\"}": 756.0,
+          "dispatch_ranking_duration_seconds_sum": 0.2796917360000001,
+          "dispatch_ranking_duration_seconds_count": 252.0,
+          "dispatch_reservation_duration_seconds_sum{result=\"skipped\"}": 0.135725865,
+          "dispatch_reservation_duration_seconds_count{result=\"skipped\"}": 356.0,
+          "dispatch_reservation_duration_seconds_sum{result=\"success\"}": 0.2445881430000002,
+          "dispatch_reservation_duration_seconds_count{result=\"success\"}": 756.0,
+          "driver_offers_total{delivery_status=\"offered\"}": 756.0,
+          "driver_offers_total{delivery_status=\"reserve_skipped\"}": 356.0,
+          "driver_offers_total{delivery_status=\"routed\"}": 756.0,
+          "event_transaction_duration_seconds_sum{event_type=\"driver.accepted\"}": 6.401387909999998,
+          "event_transaction_duration_seconds_count{event_type=\"driver.accepted\"}": 252.0,
+          "event_transaction_duration_seconds_sum{event_type=\"matching.started\"}": 8.344188923000003,
+          "event_transaction_duration_seconds_count{event_type=\"matching.started\"}": 252.0,
+          "event_transaction_duration_seconds_sum{event_type=\"ride.requested\"}": 1.7174006679999996,
+          "event_transaction_duration_seconds_count{event_type=\"ride.requested\"}": 252.0,
+          "go_gc_duration_seconds_sum": 0.042603786,
+          "go_gc_duration_seconds_count": 155.0,
+          "go_memstats_alloc_bytes_total": 246010528.0,
+          "go_memstats_frees_total": 3633973.0,
+          "go_memstats_mallocs_total": 3617058.0,
+          "h3_lookup_cell_count_sum": 504.0,
+          "h3_lookup_cell_count_count": 252.0,
+          "h3_lookup_duration_seconds_sum": 0.0,
+          "h3_lookup_duration_seconds_count": 0.0,
+          "h3_lookup_result_count_sum": 7560.0,
+          "h3_lookup_result_count_count": 252.0,
+          "h3_search_rings_visited_sum": 252.0,
+          "h3_search_rings_visited_count": 252.0,
+          "heartbeat_recovery_duration_seconds_sum": 10.460868925,
+          "heartbeat_recovery_duration_seconds_count": 29.0,
+          "heartbeat_recovery_scans_total{result=\"success\"}": 29.0,
+          "kafka_consumer_event_processing_duration_seconds_sum{event_type=\"driver.accepted\"}": 6.762604978000004,
+          "kafka_consumer_event_processing_duration_seconds_count{event_type=\"driver.accepted\"}": 252.0,
+          "kafka_consumer_event_processing_duration_seconds_sum{event_type=\"driver.offered\"}": 12.820631170000002,
+          "kafka_consumer_event_processing_duration_seconds_count{event_type=\"driver.offered\"}": 756.0,
+          "kafka_consumer_event_processing_duration_seconds_sum{event_type=\"driver.online\"}": 1.8089934729999975,
+          "kafka_consumer_event_processing_duration_seconds_count{event_type=\"driver.online\"}": 235.0,
+          "kafka_consumer_event_processing_duration_seconds_sum{event_type=\"matching.started\"}": 8.705832602000003,
+          "kafka_consumer_event_processing_duration_seconds_count{event_type=\"matching.started\"}": 252.0,
+          "kafka_consumer_event_processing_duration_seconds_sum{event_type=\"ride.accepted\"}": 3.0775867839999993,
+          "kafka_consumer_event_processing_duration_seconds_count{event_type=\"ride.accepted\"}": 252.0,
+          "kafka_consumer_event_processing_duration_seconds_sum{event_type=\"ride.requested\"}": 3.4093710609999985,
+          "kafka_consumer_event_processing_duration_seconds_count{event_type=\"ride.requested\"}": 252.0,
+          "kafka_consumer_event_processing_duration_seconds_sum{event_type=\"unknown\"}": 7.001988044999999,
+          "kafka_consumer_event_processing_duration_seconds_count{event_type=\"unknown\"}": 759.0,
+          "kafka_consumer_offset_commit_failures_total": 0.0,
+          "kafka_events_processed_total{event_type=\"driver.accepted\",result=\"success\"}": 252.0,
+          "kafka_events_processed_total{event_type=\"driver.offered\",result=\"success\"}": 756.0,
+          "kafka_events_processed_total{event_type=\"driver.online\",result=\"success\"}": 235.0,
+          "kafka_events_processed_total{event_type=\"matching.started\",result=\"success\"}": 252.0,
+          "kafka_events_processed_total{event_type=\"ride.accepted\",result=\"success\"}": 252.0,
+          "kafka_events_processed_total{event_type=\"ride.requested\",result=\"success\"}": 252.0,
+          "kafka_events_processed_total{event_type=\"unknown\",result=\"success\"}": 759.0,
+          "kafka_handler_duration_seconds_sum{event_type=\"driver.accepted\"}": 6.410283594000004,
+          "kafka_handler_duration_seconds_count{event_type=\"driver.accepted\"}": 252.0,
+          "kafka_handler_duration_seconds_sum{event_type=\"driver.offered\"}": 11.65653088699999,
+          "kafka_handler_duration_seconds_count{event_type=\"driver.offered\"}": 756.0,
+          "kafka_handler_duration_seconds_sum{event_type=\"driver.online\"}": 1.4858801930000012,
+          "kafka_handler_duration_seconds_count{event_type=\"driver.online\"}": 235.0,
+          "kafka_handler_duration_seconds_sum{event_type=\"matching.started\"}": 8.354996721999996,
+          "kafka_handler_duration_seconds_count{event_type=\"matching.started\"}": 252.0,
+          "kafka_handler_duration_seconds_sum{event_type=\"ride.accepted\"}": 2.730890133,
+          "kafka_handler_duration_seconds_count{event_type=\"ride.accepted\"}": 252.0,
+          "kafka_handler_duration_seconds_sum{event_type=\"ride.requested\"}": 3.0659100619999995,
+          "kafka_handler_duration_seconds_count{event_type=\"ride.requested\"}": 252.0,
+          "kafka_handler_duration_seconds_sum{event_type=\"unknown\"}": 5.707135291999999,
+          "kafka_handler_duration_seconds_count{event_type=\"unknown\"}": 759.0,
+          "matching_attempts_total{result=\"success\"}": 252.0,
+          "matching_duration_seconds_sum": 7.259533829000004,
+          "matching_duration_seconds_count": 252.0,
+          "offer_expiration_delay_seconds_sum": 0.0,
+          "offer_expiration_delay_seconds_count": 0.0,
+          "outbox_claim_age_seconds_sum": 71.05265240800001,
+          "outbox_claim_age_seconds_count": 1294.0,
+          "outbox_claim_duration_seconds_sum": 9.926201570000007,
+          "outbox_claim_duration_seconds_count": 3962.0,
+          "outbox_claimed_total": 1294.0,
+          "outbox_due_age_seconds_sum": 65.02581999999988,
+          "outbox_due_age_seconds_count": 1294.0,
+          "outbox_empty_claims_total": 2668.0,
+          "outbox_finalize_duration_seconds_sum": 5.3397534090000125,
+          "outbox_finalize_duration_seconds_count": 1294.0,
+          "outbox_polls_total": 2668.0,
+          "outbox_publication_duration_seconds_sum": 1.232103044000002,
+          "outbox_publication_duration_seconds_count": 1294.0,
+          "outbox_publication_results_total{result=\"published\"}": 1294.0,
+          "outbox_retry_attempts_total": 0.0,
+          "postgres_pool_wait_count": 0.0,
+          "postgres_pool_wait_duration_seconds": 0.0,
+          "postgres_transaction_duration_seconds_sum{outcome=\"committed\"}": 23.51781574500002,
+          "postgres_transaction_duration_seconds_count{outcome=\"committed\"}": 1772.0,
+          "process_cpu_seconds_total": 24.73,
+          "process_network_receive_bytes_total": 22661561.0,
+          "process_network_transmit_bytes_total": 36905539.0,
+          "projection_recovery_duration_seconds_sum{projection=\"demand\"}": 0.128090046,
+          "projection_recovery_duration_seconds_count{projection=\"demand\"}": 1.0,
+          "projection_recovery_duration_seconds_sum{projection=\"spatial\"}": 2.724544873,
+          "projection_recovery_duration_seconds_count{projection=\"spatial\"}": 1.0,
+          "projection_recovery_records_total{action=\"examined\",projection=\"demand\"}": 1.0,
+          "projection_recovery_records_total{action=\"examined\",projection=\"spatial\"}": 1000.0,
+          "projection_recovery_records_total{action=\"repaired\",projection=\"spatial\"}": 987.0,
+          "projection_recovery_runs_total{outcome=\"success\",projection=\"demand\"}": 1.0,
+          "projection_recovery_runs_total{outcome=\"success\",projection=\"spatial\"}": 1.0
+        },
+        "sampled_pool_in_use_max": 2.0,
+        "rss_bytes": {
+          "n": 55,
+          "mean": 39071669.5273,
+          "p50": 39329792.0,
+          "p95": 39991705.6,
+          "observed_max": 40009728.0
+        },
+        "heap_alloc_bytes": {
+          "n": 55,
+          "mean": 3347187.4909,
+          "p50": 3268784.0,
+          "p95": 4073726.4,
+          "observed_max": 4519144.0
+        },
+        "goroutines": {
+          "n": 55,
+          "mean": 29.1273,
+          "p50": 29.0,
+          "p95": 31.0,
+          "observed_max": 33.0
+        },
+        "process_cpu_mean_core_percent": 8.599714892153402
+      }
+    },
+    "relay": {
+      "client_sql_attempts_per_second": 110.780880436446,
+      "backlog_calls_per_second": 37.10430970451953,
+      "claim_calls": 15929.0,
+      "claims_succeeded": 5258.0,
+      "empty_claims": 10671.0,
+      "empty_claim_fraction": 0.6699102266306736,
+      "claim_success_fraction": 0.3300897733693264
+    },
+    "postgres": {
+      "first": {
+        "settings": {
+          "track_io_timing": "off",
+          "max_connections": "100"
+        },
+        "database": {
+          "xact_commit": 22852,
+          "xact_rollback": 0,
+          "blks_read": 2169,
+          "blks_hit": 456007,
+          "tup_returned": 1103667,
+          "tup_fetched": 84158,
+          "tup_inserted": 32366,
+          "tup_updated": 8284,
+          "tup_deleted": 149,
+          "temp_files": 0,
+          "temp_bytes": 0,
+          "deadlocks": 0,
+          "blk_read_time": 0,
+          "blk_write_time": 0,
+          "stats_reset": null
+        },
+        "activity": {
+          "connections": 31,
+          "active": 4,
+          "idle": 27,
+          "idle_in_transaction": 0,
+          "blocked": 0,
+          "max_transaction_age_ms": 4.11
+        },
+        "driver_states": {
+          "BUSY": 10,
+          "ONLINE": 990
+        },
+        "rows": {
+          "drivers": 1000,
+          "rides": 11,
+          "offers": 33,
+          "outbox": 1093,
+          "processed_events": 1110
+        },
+        "tables": [
+          {
+            "relname": "rides",
+            "seq_scan": 20,
+            "seq_tup_read": 2,
+            "idx_scan": 1447,
+            "idx_tup_fetch": 311,
+            "n_tup_ins": 10,
+            "n_tup_upd": 45,
+            "n_tup_del": 0,
+            "n_live_tup": 10
+          },
+          {
+            "relname": "drivers",
+            "seq_scan": 18,
+            "seq_tup_read": 9160,
+            "idx_scan": 5018,
+            "idx_tup_fetch": 5018,
+            "n_tup_ins": 1000,
+            "n_tup_upd": 1009,
+            "n_tup_del": 0,
+            "n_live_tup": 1000
+          },
+          {
+            "relname": "ride_driver_offers",
+            "seq_scan": 11,
+            "seq_tup_read": 6,
+            "idx_scan": 1499,
+            "idx_tup_fetch": 247,
+            "n_tup_ins": 33,
+            "n_tup_upd": 60,
+            "n_tup_del": 0,
+            "n_live_tup": 33
+          },
+          {
+            "relname": "outbox_events",
+            "seq_scan": 1472,
+            "seq_tup_read": 987148,
+            "idx_scan": 11436,
+            "idx_tup_fetch": 5365,
+            "n_tup_ins": 1087,
+            "n_tup_upd": 2162,
+            "n_tup_del": 0,
+            "n_live_tup": 1087
+          },
+          {
+            "relname": "processed_events",
+            "seq_scan": 7,
+            "seq_tup_read": 4584,
+            "idx_scan": 2180,
+            "idx_tup_fetch": 3,
+            "n_tup_ins": 1104,
+            "n_tup_upd": 0,
+            "n_tup_del": 0,
+            "n_live_tup": 1104
+          }
+        ]
+      },
+      "last": {
+        "settings": {
+          "track_io_timing": "off",
+          "max_connections": "100"
+        },
+        "database": {
+          "xact_commit": 131380,
+          "xact_rollback": 0,
+          "blks_read": 5160,
+          "blks_hit": 1357111,
+          "tup_returned": 2862532,
+          "tup_fetched": 487811,
+          "tup_inserted": 48570,
+          "tup_updated": 29641,
+          "tup_deleted": 209,
+          "temp_files": 0,
+          "temp_bytes": 0,
+          "deadlocks": 0,
+          "blk_read_time": 0,
+          "blk_write_time": 0,
+          "stats_reset": null
+        },
+        "activity": {
+          "connections": 26,
+          "active": 0,
+          "idle": 26,
+          "idle_in_transaction": 0,
+          "blocked": 0,
+          "max_transaction_age_ms": 0
+        },
+        "driver_states": {
+          "ONLINE": 989,
+          "BUSY": 11
+        },
+        "rows": {
+          "drivers": 1000,
+          "rides": 490,
+          "offers": 1470,
+          "outbox": 6360,
+          "processed_events": 7817
+        },
+        "tables": [
+          {
+            "relname": "rides",
+            "seq_scan": 2575,
+            "seq_tup_read": 124437,
+            "idx_scan": 18547,
+            "idx_tup_fetch": 25273,
+            "n_tup_ins": 489,
+            "n_tup_upd": 2919,
+            "n_tup_del": 0,
+            "n_live_tup": 490
+          },
+          {
+            "relname": "drivers",
+            "seq_scan": 130,
+            "seq_tup_read": 121160,
+            "idx_scan": 7972,
+            "idx_tup_fetch": 11532,
+            "n_tup_ins": 1000,
+            "n_tup_upd": 1967,
+            "n_tup_del": 0,
+            "n_live_tup": 1000
+          },
+          {
+            "relname": "ride_driver_offers",
+            "seq_scan": 324,
+            "seq_tup_read": 57700,
+            "idx_scan": 14569,
+            "idx_tup_fetch": 15717,
+            "n_tup_ins": 1467,
+            "n_tup_upd": 2934,
+            "n_tup_del": 0,
+            "n_live_tup": 1470
+          },
+          {
+            "relname": "outbox_events",
+            "seq_scan": 1659,
+            "seq_tup_read": 1198118,
+            "idx_scan": 80244,
+            "idx_tup_fetch": 218207,
+            "n_tup_ins": 6353,
+            "n_tup_upd": 12695,
+            "n_tup_del": 0,
+            "n_live_tup": 6368
+          },
+          {
+            "relname": "processed_events",
+            "seq_scan": 61,
+            "seq_tup_read": 242447,
+            "idx_scan": 14140,
+            "idx_tup_fetch": 3,
+            "n_tup_ins": 7803,
+            "n_tup_upd": 0,
+            "n_tup_del": 0,
+            "n_live_tup": 7818
+          }
+        ]
+      },
+      "blocked_snapshot_max": 0,
+      "transaction_age_ms_observed_max": 66.787
+    },
+    "redis": {
+      "counter_deltas": {
+        "total_connections_received": 126.0,
+        "total_commands_processed": 2045169.0,
+        "total_net_input_bytes": 66358406.0,
+        "total_net_output_bytes": 20122939.0,
+        "rejected_connections": 0.0,
+        "evicted_keys": 0.0,
+        "total_error_replies": 3.0,
+        "used_cpu_sys": 15.710212,
+        "used_cpu_user": 16.930763
+      },
+      "commands_per_second": 7111.957260926196,
+      "cpu_mean_core_percent": 11.350710829029797,
+      "memory_bytes": {
+        "n": 55,
+        "mean": 4629132.8,
+        "p50": 4599440.0,
+        "p95": 4992496.8,
+        "observed_max": 5130592.0
+      },
+      "first": {
+        "uptime_in_seconds": 50.0,
+        "connected_clients": 22.0,
+        "used_memory": 4037192.0,
+        "used_memory_rss": 18485248.0,
+        "total_connections_received": 37.0,
+        "total_commands_processed": 144046.0,
+        "instantaneous_ops_per_sec": 5943.0,
+        "total_net_input_bytes": 5066740.0,
+        "total_net_output_bytes": 845638.0,
+        "rejected_connections": 0.0,
+        "evicted_keys": 0.0,
+        "total_error_replies": 13.0,
+        "used_cpu_sys": 1.651279,
+        "used_cpu_user": 1.209914,
+        "db0": "keys=5052,expires=3050,avg_ttl=61780,subexpiry=0"
+      },
+      "last": {
+        "uptime_in_seconds": 337.0,
+        "connected_clients": 37.0,
+        "used_memory": 4987248.0,
+        "used_memory_rss": 19820544.0,
+        "total_connections_received": 163.0,
+        "total_commands_processed": 2189215.0,
+        "instantaneous_ops_per_sec": 6214.0,
+        "total_net_input_bytes": 71425146.0,
+        "total_net_output_bytes": 20968577.0,
+        "rejected_connections": 0.0,
+        "evicted_keys": 0.0,
+        "total_error_replies": 16.0,
+        "used_cpu_sys": 17.361491,
+        "used_cpu_user": 18.140677,
+        "db0": "keys=7481,expires=5002,avg_ttl=871855,subexpiry=0"
+      }
+    },
+    "kafka": {
+      "sampled_lag_max": 6,
+      "valid_lag_samples": 55,
+      "partition_offsets": {
+        "first": {
+          "0": {
+            "committed": 558,
+            "log_start": 0,
+            "log_end": 558,
+            "lag": 0
+          },
+          "1": {
+            "committed": 546,
+            "log_start": 0,
+            "log_end": 546,
+            "lag": 0
+          }
+        },
+        "last": {
+          "0": {
+            "committed": 3070,
+            "log_start": 0,
+            "log_end": 3070,
+            "lag": 0
+          },
+          "1": {
+            "committed": 3314,
+            "log_start": 0,
+            "log_end": 3314,
+            "lag": 0
+          }
+        }
+      }
+    },
+    "host_cpu_normalized_percent": {
+      "n": 54,
+      "mean": 55.4692,
+      "p50": 53.438,
+      "p95": 74.133,
+      "observed_max": 81.4343163538874
+    },
+    "generator_cpu_core_percent": {
+      "n": 54,
+      "mean": 10.6386,
+      "p50": 10.522,
+      "p95": 13.99,
+      "observed_max": 14.455011378984958
+    },
+    "host_available_memory_min_bytes": 2393399296,
+    "generator_working_set_bytes": {
+      "n": 55,
+      "mean": 103706251.6364,
+      "p50": 102928384.0,
+      "p95": 114696192.0,
+      "observed_max": 119283712
+    },
+    "errors": [],
+    "limits": "Fully contained sample collections only. CPU distributions are sampled intervals; maxima are observed, not continuous peaks. Sampler I/O and co-resident host work are included."
+  },
+  "scope": "Accelerated full-lifecycle local readiness, not production capacity; SQL-observed assignment and eligibility include polling. Resource maxima are sampled."
+}

@@ -1,0 +1,57 @@
+{
+  "case": "with-workers",
+  "started_utc": "2026-12-09T05:26:08.070143+00:00",
+  "driver_id": "22718ecb-8b1b-5663-ab6a-32969df00c53",
+  "trip_id": "460637d7-069c-4c75-825f-d84cf6a52588",
+  "no_supply_ride": "fc4f20de-3572-4ea8-83d4-90f5c03bc637",
+  "before": {
+    "at": "2026-12-09T05:26:20.287763+00:00",
+    "rides": [
+      {
+        "id": "460637d7-069c-4c75-825f-d84cf6a52588",
+        "status": "STARTED",
+        "dispatch_attempt": 2,
+        "version": 6
+      },
+      {
+        "id": "fc4f20de-3572-4ea8-83d4-90f5c03bc637",
+        "status": "MATCHING",
+        "dispatch_attempt": 1,
+        "version": 2
+      }
+    ]
+  },
+  "processes_before": "/rideforge-readiness-api-1-1 12964 0\n/rideforge-readiness-api-2-1 12997 0\n/rideforge-readiness-worker-1-1 12983 0\n/rideforge-readiness-worker-2-1 12908 0",
+  "flush_started_utc": "2026-12-09T05:26:20.754444+00:00",
+  "flush_transaction_reply": "OK\nQUEUED\nQUEUED\nOK\n0",
+  "workers_restart_started_utc": "2026-12-09T05:26:22.826986+00:00",
+  "workers_restart_completed_utc": "2026-12-09T05:26:35.063686+00:00",
+  "status_recovered_utc": "2026-12-09T05:26:35.494430+00:00",
+  "active_demand_reconstructed": true,
+  "processes_after_rebuild": "/rideforge-readiness-api-1-1 12964 0\n/rideforge-readiness-api-2-1 12997 0\n/rideforge-readiness-worker-1-1 19409 0\n/rideforge-readiness-worker-2-1 19736 0",
+  "probe_exit_code": 0,
+  "final": {
+    "at": "2026-12-09T05:27:04.980625+00:00",
+    "rides": [
+      {
+        "id": "460637d7-069c-4c75-825f-d84cf6a52588",
+        "status": "COMPLETED",
+        "dispatch_attempt": 2,
+        "version": 7
+      },
+      {
+        "id": "fc4f20de-3572-4ea8-83d4-90f5c03bc637",
+        "status": "MATCHING_FAILED",
+        "dispatch_attempt": 5,
+        "version": 7
+      }
+    ]
+  },
+  "passed": true,
+  "finished_utc": "2026-12-09T05:27:07.379438+00:00",
+  "sampler_complete": {
+    "status": "completed",
+    "samples": 9,
+    "ended_utc": "2026-12-09T05:27:07.346414+00:00"
+  }
+}

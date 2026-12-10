@@ -118,7 +118,9 @@ func (c *Consumer) processMessage(ctx context.Context, msg segmentkafka.Message,
 			return ctx.Err()
 		}
 		attempts++
+		handlerStarted := time.Now()
 		handlerErr = handler(ctx, msg.Value)
+		observability.KafkaHandlerDurationSeconds.WithLabelValues(metricType).Observe(time.Since(handlerStarted).Seconds())
 		if handlerErr == nil {
 			observability.KafkaEventsProcessedTotal.WithLabelValues(metricType, "success").Inc()
 			return c.commit(ctx, msg)
@@ -205,7 +207,7 @@ func eventMetadata(payload []byte) (string, string) {
 
 func metricEventType(eventType string) string {
 	switch eventType {
-	case "ride.requested", "matching.started", "matching.retry", "driver.accepted", "driver.rejected", "ride.accepted", "driver.online", "driver.offline", "driver.offered", "driver.offer.acked", "driver.rejected.processed", "driver.timeout.processed", "driver.push_token.updated":
+	case "ride.requested", "matching.started", "matching.retry", "driver.accepted", "driver.rejected", "ride.accepted", "ride.matching_failed", "driver.online", "driver.offline", "driver.offered", "driver.offer.acked", "driver.rejected.processed", "driver.timeout.processed", "driver.push_token.updated":
 		return eventType
 	default:
 		return "unknown"

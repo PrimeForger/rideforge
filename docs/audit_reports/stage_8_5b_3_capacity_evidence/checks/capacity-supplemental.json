@@ -1,0 +1,217 @@
+{
+  "capacity-500-sustained-gen16-64": {
+    "source_revision": "4e2e0e857086454917d6964bc659fd4a8fd4a199",
+    "offer_ms": {
+      "n": 1500,
+      "p50": 269.561,
+      "p95": 339.782,
+      "p99": 412.995,
+      "max": 552.1799
+    },
+    "assignment_total_ms": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "p99": null,
+      "max": null
+    },
+    "assignment_total_missing": 1500,
+    "counter_reset_roles": [],
+    "histograms": {
+      "matching_duration_seconds": {
+        "n": 1500,
+        "p50_upper_ms": 25.0,
+        "p95_upper_ms": 100.0
+      },
+      "postgres_transaction_duration_seconds": {
+        "n": 18013,
+        "p50_upper_ms": 8.0,
+        "p95_upper_ms": 32.0
+      },
+      "event_transaction_duration_seconds": {
+        "n": 4500,
+        "p50_upper_ms": 32.0,
+        "p95_upper_ms": 64.0
+      },
+      "dispatch_candidate_lookup_duration_seconds": {
+        "n": 1500,
+        "p50_upper_ms": 5.0,
+        "p95_upper_ms": 10.0
+      },
+      "outbox_due_age_seconds": {
+        "n": 16500,
+        "p50_upper_ms": 75.0,
+        "p95_upper_ms": 150.0
+      }
+    },
+    "outcomes": {
+      "completed": 1500
+    },
+    "gps_slot_waits": null,
+    "gps_slot_misses": 0,
+    "gps_overdue_misses": 0
+  },
+  "capacity-1000-slotwait-sustained": {
+    "source_revision": "4e2e0e857086454917d6964bc659fd4a8fd4a199",
+    "offer_ms": {
+      "n": 3000,
+      "p50": 265.22,
+      "p95": 335.041,
+      "p99": 398.678,
+      "max": 767.2723
+    },
+    "assignment_total_ms": {
+      "n": 0,
+      "p50": null,
+      "p95": null,
+      "p99": null,
+      "max": null
+    },
+    "assignment_total_missing": 3000,
+    "counter_reset_roles": [],
+    "histograms": {
+      "matching_duration_seconds": {
+        "n": 3000,
+        "p50_upper_ms": 25.0,
+        "p95_upper_ms": 100.0
+      },
+      "postgres_transaction_duration_seconds": {
+        "n": 36088,
+        "p50_upper_ms": 8.0,
+        "p95_upper_ms": 64.0
+      },
+      "event_transaction_duration_seconds": {
+        "n": 9000,
+        "p50_upper_ms": 32.0,
+        "p95_upper_ms": 64.0
+      },
+      "dispatch_candidate_lookup_duration_seconds": {
+        "n": 3000,
+        "p50_upper_ms": 5.0,
+        "p95_upper_ms": 10.0
+      },
+      "outbox_due_age_seconds": {
+        "n": 33000,
+        "p50_upper_ms": 75.0,
+        "p95_upper_ms": 150.0
+      }
+    },
+    "outcomes": {
+      "completed": 3000
+    },
+    "gps_slot_waits": 0,
+    "gps_slot_misses": 0,
+    "gps_overdue_misses": 0
+  },
+  "capacity-assignment-total": {
+    "source_revision": "4e2e0e857086454917d6964bc659fd4a8fd4a199",
+    "offer_ms": {
+      "n": 50,
+      "p50": 280.907,
+      "p95": 353.531,
+      "p99": 1165.798,
+      "max": 1751.0689
+    },
+    "assignment_total_ms": {
+      "n": 50,
+      "p50": 494.087,
+      "p95": 663.546,
+      "p99": 1373.041,
+      "max": 1958.5797
+    },
+    "assignment_total_missing": 0,
+    "counter_reset_roles": [],
+    "histograms": {
+      "matching_duration_seconds": {
+        "n": 50,
+        "p50_upper_ms": 25.0,
+        "p95_upper_ms": 50.0
+      },
+      "postgres_transaction_duration_seconds": {
+        "n": 600,
+        "p50_upper_ms": 8.0,
+        "p95_upper_ms": 32.0
+      },
+      "event_transaction_duration_seconds": {
+        "n": 150,
+        "p50_upper_ms": 32.0,
+        "p95_upper_ms": 64.0
+      },
+      "dispatch_candidate_lookup_duration_seconds": {
+        "n": 50,
+        "p50_upper_ms": 5.0,
+        "p95_upper_ms": 10.0
+      },
+      "outbox_due_age_seconds": {
+        "n": 550,
+        "p50_upper_ms": 75.0,
+        "p95_upper_ms": 150.0
+      }
+    },
+    "outcomes": {
+      "completed": 50
+    },
+    "gps_slot_waits": 0,
+    "gps_slot_misses": 0,
+    "gps_overdue_misses": 0
+  },
+  "capacity-recovery-load": {
+    "source_revision": "4e2e0e857086454917d6964bc659fd4a8fd4a199",
+    "offer_ms": {
+      "n": 90,
+      "p50": 267.922,
+      "p95": 51725.653,
+      "p99": 59073.317,
+      "max": 64370.3831
+    },
+    "assignment_total_ms": {
+      "n": 90,
+      "p50": 496.557,
+      "p95": 52099.741,
+      "p99": 59598.572,
+      "max": 64899.7353
+    },
+    "assignment_total_missing": 0,
+    "counter_reset_roles": [
+      "worker1"
+    ],
+    "histograms": {
+      "matching_duration_seconds": {
+        "n": null,
+        "p50_upper_ms": null,
+        "p95_upper_ms": null,
+        "invalid_reason": "process_counters_reset_or_missing"
+      },
+      "postgres_transaction_duration_seconds": {
+        "n": null,
+        "p50_upper_ms": null,
+        "p95_upper_ms": null,
+        "invalid_reason": "process_counters_reset_or_missing"
+      },
+      "event_transaction_duration_seconds": {
+        "n": null,
+        "p50_upper_ms": null,
+        "p95_upper_ms": null,
+        "invalid_reason": "process_counters_reset_or_missing"
+      },
+      "dispatch_candidate_lookup_duration_seconds": {
+        "n": null,
+        "p50_upper_ms": null,
+        "p95_upper_ms": null,
+        "invalid_reason": "process_counters_reset_or_missing"
+      },
+      "outbox_due_age_seconds": {
+        "n": null,
+        "p50_upper_ms": null,
+        "p95_upper_ms": null,
+        "invalid_reason": "process_counters_reset_or_missing"
+      }
+    },
+    "outcomes": {
+      "completed": 90
+    },
+    "gps_slot_waits": 0,
+    "gps_slot_misses": 0,
+    "gps_overdue_misses": 0
+  }
+}

@@ -1,0 +1,8 @@
+﻿{
+    "exit_code":  0,
+    "finished_utc":  "2026-12-09T05:30:41.7906290Z",
+    "memory_available_before_bytes":  2350927872,
+    "killed_utc":  "2026-12-09T05:30:39.9569168Z",
+    "grace_seconds":  20,
+    "signal":  "TERM"
+}

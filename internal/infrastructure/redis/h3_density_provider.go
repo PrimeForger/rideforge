@@ -27,12 +27,17 @@ func (p *H3DensityProvider) DriverCountInRing(
 	ctx context.Context,
 	centerCell string,
 	ring int,
-) (int, error) {
+	limit int,
+) (int, int, error) {
+	if limit <= 0 {
+		return 0, 0, nil
+	}
 
 	cells, err := p.h3.CellsInRing(centerCell, ring)
 	if err != nil {
-		return 0, err
+		return 0, 0, err
 	}
+	cells = cells[:min(len(cells), limit)]
 
 	pipe := p.client.GetRaw().Pipeline()
 
@@ -49,7 +54,7 @@ func (p *H3DensityProvider) DriverCountInRing(
 	}
 
 	if _, err := pipe.Exec(ctx); err != nil {
-		return 0, err
+		return 0, 0, err
 	}
 
 	total := 0
@@ -58,11 +63,11 @@ func (p *H3DensityProvider) DriverCountInRing(
 
 		n, err := cmd.Result()
 		if err != nil {
-			return 0, err
+			return 0, 0, err
 		}
 
 		total += int(n)
 	}
 
-	return total, nil
+	return total, len(cells), nil
 }

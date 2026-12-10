@@ -1,0 +1,7 @@
+﻿{
+    "scope":  "current source, required services, integration tag, serial packages",
+    "finished_utc":  "2026-12-09T05:57:07.1153248Z",
+    "database":  "stage85c_tests",
+    "redis":  "127.0.0.1:26382",
+    "exit_code":  0
+}

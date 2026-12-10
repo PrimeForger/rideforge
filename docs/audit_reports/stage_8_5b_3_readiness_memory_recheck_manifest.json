@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-07",
+  "initial_available_bytes": 3118825472,
+  "guard_bytes": 2147483648,
+  "smoke": "passed, 3/3 completed, one reused driver",
+  "small": "interrupted after348.05s; 28 requested/assigned/completed, 22 planned rides not scheduled due guard; two drivers14 each; zero authoritative conflicts",
+  "moderate": "not attempted after memory guard",
+  "stage_status": "OPEN / ENVIRONMENT-GATED",
+  "files_sha256": {
+    "stage_8_5b_3_readiness_memory_recheck_small_summary.json": "e013483965f8f11baa1530ef2bb990a3676fbf7b6d753aa159a2625af2fa4f8d",
+    "stage_8_5b_3_readiness_memory_recheck_smoke_summary.json": "d537d3d90327bc6de65286b7d0dafa7fad99c2503a73e9bf2d890250ecaef819",
+    "stage_8_5b_3_readiness_memory_recheck_small_execution.json": "ec786a16716d6b40e867255c1328ae944be989044250eaa0b8917007ad98bbe1",
+    "stage_8_5b_3_readiness_memory_recheck_small_raw.json": "6377938ac9da1d7aefe3ea35656003186860f5393fbda33a8fbd4c65d1e8be96",
+    "stage_8_5b_3_readiness_memory_recheck_small_resources.jsonl": "cf8241ffcd795b561f89ed4616d4af14776129d9b5633a9ca507c604710e14e9",
+    "stage_8_5b_3_readiness_memory_recheck_smoke_execution.json": "143196157052edd500b773f7d1dc08d3808e228584874b14a513fdcdee23067e",
+    "stage_8_5b_3_readiness_memory_recheck_smoke_raw.json": "ef64bfd28db4918d33e2d6909c684e98c39bc821b8a1ce231d7c2152833e4791",
+    "stage_8_5b_3_readiness_memory_recheck_smoke_resources.jsonl": "9139b93b078fb2cdd022c1dbb3eeb6f6c2efd6f43aab16b789be79591baa7734"
+  }
+}

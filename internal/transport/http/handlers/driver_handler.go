@@ -9,6 +9,7 @@ import (
 	applicationlocation "github.com/ashadashraf/ride-hail-app/internal/application/location"
 	"github.com/ashadashraf/ride-hail-app/internal/domain/driver"
 	"github.com/ashadashraf/ride-hail-app/internal/infrastructure/redis"
+	"github.com/ashadashraf/ride-hail-app/internal/ports"
 	"github.com/google/uuid"
 )
 
@@ -66,6 +67,10 @@ func (h *DriverHandler) GoOnline(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := h.driverService.GoOnline(r.Context(), driverID, req.Lat, req.Lng); err != nil {
+		if errors.Is(err, ports.ErrDriverUnavailable) {
+			writeError(w, http.StatusConflict, "driver has an active assignment")
+			return
+		}
 		writeError(w, http.StatusInternalServerError, err.Error())
 		return
 	}
@@ -252,6 +257,10 @@ func (h *DriverHandler) parseRideResponseRequest(
 	w http.ResponseWriter,
 	r *http.Request,
 ) (uuid.UUID, uuid.UUID, bool) {
+	identity, authenticated := authenticatedCommandDriver(w, r, h.jwtSecret)
+	if !authenticated {
+		return uuid.Nil, uuid.Nil, false
+	}
 	var req struct {
 		RideID   string `json:"ride_id"`
 		DriverID string `json:"driver_id"`
@@ -267,12 +276,12 @@ func (h *DriverHandler) parseRideResponseRequest(
 		return uuid.Nil, uuid.Nil, false
 	}
 
-	driverID, ok := parseUUID(w, req.DriverID, "driver_id")
-	if !ok {
+	if req.DriverID != "" && req.DriverID != identity.String() {
+		writeError(w, http.StatusForbidden, "driver identity mismatch")
 		return uuid.Nil, uuid.Nil, false
 	}
 
-	return rideID, driverID, true
+	return rideID, identity, true
 }
 
 func (h *DriverHandler) RegisterPushToken(w http.ResponseWriter, r *http.Request) {

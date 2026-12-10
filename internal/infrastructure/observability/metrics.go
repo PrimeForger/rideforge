@@ -7,7 +7,16 @@ import (
 )
 
 var (
-	MatchingAttemptsTotal = prometheus.NewCounterVec(
+	DiscoveryWorkTotal            = prometheus.NewCounterVec(prometheus.CounterOpts{Name: "discovery_work_total", Help: "Bounded discovery work; Redis calls are logical adapter invocations, excluding Lua internals and script-cache retries"}, []string{"kind", "backend"})
+	DiscoveryOutcomesTotal        = prometheus.NewCounterVec(prometheus.CounterOpts{Name: "discovery_outcomes_total", Help: "Successful bounded discovery termination reasons"}, []string{"reason", "backend"})
+	OutboxPollsTotal              = prometheus.NewCounter(prometheus.CounterOpts{Name: "outbox_polls_total", Help: "Outbox RunOnce calls, each reading backlog once"})
+	OutboxEmptyClaimsTotal        = prometheus.NewCounter(prometheus.CounterOpts{Name: "outbox_empty_claims_total", Help: "Claim queries returning no eligible event"})
+	OutboxClaimedTotal            = prometheus.NewCounter(prometheus.CounterOpts{Name: "outbox_claimed_total", Help: "Claimed outbox rows including replays"})
+	OutboxEligiblePending         = prometheus.NewGauge(prometheus.GaugeOpts{Name: "outbox_eligible_pending", Help: "Due unclaimed earliest unpublished aggregate rows"})
+	OutboxOldestEligibleAge       = prometheus.NewGauge(prometheus.GaugeOpts{Name: "outbox_oldest_eligible_age_seconds", Help: "Due timestamp age of oldest eligible aggregate head"})
+	OutboxDueAgeSeconds           = prometheus.NewHistogram(prometheus.HistogramOpts{Name: "outbox_due_age_seconds", Help: "Database-clock age since next_attempt_at at claim; may include precommit, lease and aggregate blocking", Buckets: []float64{.001, .002, .005, .01, .02, .05, .075, .1, .15, .25, .5, 1, 2, 5, 10, 30, 60}})
+	MatchingBusinessOutcomesTotal = prometheus.NewCounterVec(prometheus.CounterOpts{Name: "matching_business_outcomes_total", Help: "Matching business decisions persisted within an attempt; enclosing commit is verified separately"}, []string{"outcome"})
+	MatchingAttemptsTotal         = prometheus.NewCounterVec(
 		prometheus.CounterOpts{
 			Name: "matching_attempts_total",
 			Help: "Total matching attempts",
@@ -91,9 +100,45 @@ var (
 	})
 	OutboxPublicationDurationSeconds = prometheus.NewHistogram(prometheus.HistogramOpts{
 		Name:    "outbox_publication_duration_seconds",
-		Help:    "Kafka acknowledgement time for one outbox event",
+		Help:    "Full synchronous producer call including queue, request acknowledgement and retries",
 		Buckets: prometheus.DefBuckets,
 	})
+	RideCreationDurationSeconds = prometheus.NewHistogramVec(prometheus.HistogramOpts{
+		Name: "ride_creation_duration_seconds", Help: "Ride creation request duration including its committed transaction", Buckets: prometheus.ExponentialBuckets(0.001, 2, 14),
+	}, []string{"outcome"})
+	GeographyResolutionDurationSeconds = prometheus.NewHistogramVec(prometheus.HistogramOpts{
+		Name: "geography_resolution_duration_seconds", Help: "PostGIS endpoint resolution duration", Buckets: prometheus.ExponentialBuckets(0.0005, 2, 14),
+	}, []string{"endpoint"})
+	PostgresTransactionDurationSeconds = prometheus.NewHistogramVec(prometheus.HistogramOpts{
+		Name: "postgres_transaction_duration_seconds", Help: "Time from successful BeginTx to Commit or Rollback", Buckets: prometheus.ExponentialBuckets(0.001, 2, 15),
+	}, []string{"outcome"})
+	EventTransactionDurationSeconds = prometheus.NewHistogramVec(prometheus.HistogramOpts{
+		Name: "event_transaction_duration_seconds", Help: "Event transaction processing including connection wait and commit", Buckets: prometheus.ExponentialBuckets(0.001, 2, 15),
+	}, []string{"event_type"})
+	OutboxClaimDurationSeconds = prometheus.NewHistogram(prometheus.HistogramOpts{
+		Name: "outbox_claim_duration_seconds", Help: "Outbox claim query duration", Buckets: prometheus.ExponentialBuckets(0.0005, 2, 14),
+	})
+	OutboxClaimAgeSeconds = prometheus.NewHistogram(prometheus.HistogramOpts{
+		Name: "outbox_claim_age_seconds", Help: "Age since outbox row insertion at claim, including pre-commit time and clock skew", Buckets: prometheus.ExponentialBuckets(0.01, 2, 13),
+	})
+	OutboxFinalizeDurationSeconds = prometheus.NewHistogram(prometheus.HistogramOpts{
+		Name: "outbox_finalize_duration_seconds", Help: "Outbox publication finalization query duration", Buckets: prometheus.ExponentialBuckets(0.0005, 2, 14),
+	})
+	AuthorizationFilterDurationSeconds = prometheus.NewHistogram(prometheus.HistogramOpts{
+		Name: "authorization_filter_duration_seconds", Help: "Candidate authorization batch filter duration", Buckets: prometheus.ExponentialBuckets(0.0005, 2, 14),
+	})
+	OfferPersistenceDurationSeconds = prometheus.NewHistogram(prometheus.HistogramOpts{
+		Name: "offer_persistence_duration_seconds", Help: "Offer row and outbox insertion before transaction commit", Buckets: prometheus.ExponentialBuckets(0.0005, 2, 14),
+	})
+	WebSocketOfferQueueDurationSeconds = prometheus.NewHistogram(prometheus.HistogramOpts{
+		Name: "websocket_offer_queue_duration_seconds", Help: "Time between offer enqueue and WebSocket write pump dequeue", Buckets: prometheus.ExponentialBuckets(0.0001, 2, 15),
+	})
+	WebSocketOfferWriteDurationSeconds = prometheus.NewHistogram(prometheus.HistogramOpts{
+		Name: "websocket_offer_write_duration_seconds", Help: "Offer WebSocket write duration", Buckets: prometheus.ExponentialBuckets(0.0001, 2, 15),
+	})
+	KafkaHandlerDurationSeconds = prometheus.NewHistogramVec(prometheus.HistogramOpts{
+		Name: "kafka_handler_duration_seconds", Help: "One Kafka handler attempt before offset commit", Buckets: prometheus.ExponentialBuckets(0.001, 2, 15),
+	}, []string{"event_type"})
 
 	MatchingDurationSeconds = prometheus.NewHistogram(
 		prometheus.HistogramOpts{
@@ -391,6 +436,8 @@ var (
 
 var (
 	collectors = []prometheus.Collector{
+		DiscoveryWorkTotal,
+		DiscoveryOutcomesTotal,
 		MatchingAttemptsTotal,
 		DriverOffersTotal,
 		RealtimeWebSocketConnections,
@@ -404,10 +451,28 @@ var (
 		OfferExpirationResultsTotal,
 		OfferExpirationDelaySeconds,
 		OutboxPending,
+		OutboxPollsTotal,
+		OutboxEmptyClaimsTotal,
+		OutboxClaimedTotal,
+		OutboxEligiblePending,
+		OutboxOldestEligibleAge,
+		OutboxDueAgeSeconds,
 		OutboxOldestAgeSeconds,
 		OutboxResultsTotal,
 		OutboxRetryAttemptsTotal,
 		OutboxPublicationDurationSeconds,
+		RideCreationDurationSeconds,
+		GeographyResolutionDurationSeconds,
+		PostgresTransactionDurationSeconds,
+		EventTransactionDurationSeconds,
+		OutboxClaimDurationSeconds,
+		OutboxClaimAgeSeconds,
+		OutboxFinalizeDurationSeconds,
+		AuthorizationFilterDurationSeconds,
+		OfferPersistenceDurationSeconds,
+		WebSocketOfferQueueDurationSeconds,
+		WebSocketOfferWriteDurationSeconds,
+		KafkaHandlerDurationSeconds,
 		MatchingDurationSeconds,
 		H3CellUpdatesTotal,
 		H3DriverRemovalsTotal,
@@ -459,6 +524,7 @@ func Register() {
 
 // RegisterWithRegistry registers all observability metrics with the provided Prometheus registerer.
 func RegisterWithRegistry(reg prometheus.Registerer) {
+	_ = reg.Register(MatchingBusinessOutcomesTotal)
 	for _, c := range collectors {
 		_ = reg.Register(c)
 	}

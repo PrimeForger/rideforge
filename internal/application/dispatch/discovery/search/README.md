@@ -15,6 +15,8 @@ Reconfiguring a density profile preserves rings and cells already consumed. Repe
 Lowering the candidate limit subtracts candidates already consumed, so a profile switch cannot restore spent candidate capacity.
 An optional `CandidateFilter` returns a subset of spatially discovered IDs before those IDs count against the candidate limit. Geographic discovery does not interpret that policy.
 
+`Limits`, `Work`, and `WorkStats` separate unique raw inspection, transferred members (including repeated prefixes), cells, logical Redis calls, GEO rounds, authorization batches and collected eligible candidates. Defaults: 200 unique raw identities, 800 transferred members, 150 H3 cell operations (density and membership reads both charged), four GEO rounds, two seconds. Raw cap is configurable up to 2000; transfer cap derives as four times raw. IDs are remembered before rejection. Member-count limits are not byte limits or Redis server CPU bounds. No shared state survives an attempt or resets during fallback; concurrent attempts have separate state.
+
 ## Human-Approval Required
 No.
 

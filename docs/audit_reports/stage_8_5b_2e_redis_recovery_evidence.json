@@ -1,0 +1,45 @@
+﻿{
+    "service":  "redis",
+    "counter_delta_valid":  "Assess worker start/restart identities; never infer normal-business DLQ from this injected infrastructure outage",
+    "worker_before":  [
+                          "/rideforge-acceptance-worker-1-1|0|running|2026-12-07T09:30:27.258429879Z",
+                          "/rideforge-acceptance-worker-2-1|0|running|2026-12-07T09:30:27.264552349Z"
+                      ],
+    "stop_requested_utc":  "2026-12-07T09:36:08.0783297Z",
+    "after":  {
+                  "id":  "d9fd8439-15a8-4e3d-9236-1f94f76ed99e",
+                  "status":  "MATCHING_FAILED",
+                  "dispatch_attempt":  5,
+                  "matching_deadline_at":  "2026-12-07T09:38:09.247801+00:00",
+                  "matching_max_attempts":  5,
+                  "matching_retry_interval_ms":  10000,
+                  "version":  7,
+                  "offers":  0,
+                  "retries":  4,
+                  "due":  null,
+                  "terminal_events":  1
+              },
+    "during":  {
+                   "id":  "d9fd8439-15a8-4e3d-9236-1f94f76ed99e",
+                   "status":  "MATCHING",
+                   "dispatch_attempt":  0,
+                   "matching_deadline_at":  "2026-12-07T09:38:09.247801+00:00",
+                   "matching_max_attempts":  5,
+                   "matching_retry_interval_ms":  10000,
+                   "version":  1,
+                   "offers":  0,
+                   "retries":  0,
+                   "due":  null,
+                   "terminal_events":  0
+               },
+    "method":  "Actual stopped and restarted dependency container",
+    "restoring_utc":  "2026-12-07T09:36:15.3436142Z",
+    "pending_outbox_during":  0,
+    "stopped_utc":  "2026-12-07T09:36:09.1197171Z",
+    "result":  "docs\\audit_reports\\stage_8_5b_2e_redis_recovery_raw.json",
+    "actual_stopped_seconds":  6.2238970999999994,
+    "worker_after":  [
+                         "/rideforge-acceptance-worker-1-1|0|running|2026-12-07T09:30:27.258429879Z",
+                         "/rideforge-acceptance-worker-2-1|0|running|2026-12-07T09:30:27.264552349Z"
+                     ]
+}

@@ -24,7 +24,15 @@ UPDATE rides
 	WHERE id = $6 AND version = $7;
 
 -- name: RideLockMatchingAttemptTx :one
-SELECT status, dispatch_attempt FROM rides WHERE id = $1 FOR UPDATE;
+SELECT status, dispatch_attempt, matching_max_attempts, matching_deadline_at <= clock_timestamp() AS expired FROM rides WHERE id = $1 FOR UPDATE;
+
+-- name: RideMatchingPolicyTx :one
+SELECT matching_max_attempts, matching_retry_interval_ms, matching_deadline_at <= clock_timestamp() AS expired FROM rides WHERE id=$1;
+
+-- name: RideFailMatchingTx :execrows
+UPDATE rides SET status = 'MATCHING_FAILED', version = version + 1, updated_at = clock_timestamp()
+WHERE id = $1 AND status = 'MATCHING' AND dispatch_attempt = $2
+AND NOT EXISTS (SELECT 1 FROM ride_driver_offers WHERE ride_id = $1 AND status = 'OFFERED');
 
 -- name: RideHasPendingOffersTx :one
 SELECT EXISTS (

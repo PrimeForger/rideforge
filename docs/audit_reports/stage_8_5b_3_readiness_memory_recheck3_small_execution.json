@@ -1,0 +1,18 @@
+﻿{
+    "mode":  "small",
+    "seed":  4301,
+    "guard":  null,
+    "drivers":  50,
+    "rides":  50,
+    "sampler_completion":  {
+                               "status":  "completed",
+                               "samples":  123,
+                               "ended_utc":  "2026-12-07T16:54:18.291950+00:00"
+                           },
+    "fresh_volumes":  true,
+    "warmup":  "10s",
+    "resources":  ".tmp\\readiness-memory-recheck-3\\stage_8_5b_3_readiness_small_resources.jsonl",
+    "result":  ".tmp\\readiness-memory-recheck-3\\stage_8_5b_3_readiness_small_raw.json",
+    "exit_code":  0,
+    "duration":  "600s"
+}

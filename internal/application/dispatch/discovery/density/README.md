@@ -4,13 +4,15 @@
 Classifies spatial cells into density tiers (Sparse, Normal, Dense) based on active driver counts.
 
 ## Public Interface
-`DensityClassifier` interface, `DriverDensityProvider`, `DensityClassification` enum (`Sparse`, `Normal`, `Dense`).
+`DensityClassifier`, `NewDensityClassifier`, `DriverDensityProvider`, and `DensityClass`.
 
 ## Dependencies
-`context`, `internal/config`.
+`context`; classification is independent of infrastructure.
 
 ## Invariants & Gotchas
-In sparse areas, search policies expand rapidly with wider ring jumps; in dense areas, search remains tight to prevent excessive Redis pipeline traffic.
+Density classification selects bounded expansion profiles. Ring traversal remains contiguous; a profile does not guarantee physical coverage or driver eligibility.
+
+`DriverDensityProvider.DriverCountInRing(ctx, center, ring, limit)` returns driver count and the number of cells actually probed. Density reads are truncated before Redis execution and charged to the same spatial operation budget as membership reads; the profile selection cannot hide unaccounted cell probes.
 
 ## Human-Approval Required
 No.

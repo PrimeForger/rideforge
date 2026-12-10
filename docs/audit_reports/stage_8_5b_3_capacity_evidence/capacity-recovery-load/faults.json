@@ -1,0 +1,14 @@
+﻿[
+    {
+        "fault":  "actual SIGKILL worker-1",
+        "started_utc":  "2026-12-08T08:25:58.3040375Z",
+        "ready_utc":  "2026-12-08T08:26:02.6585087Z",
+        "ready_seconds":  4.357701
+    },
+    {
+        "fault":  "actual broker stop/start; five-second dwell after stop",
+        "started_utc":  "2026-12-08T08:26:24.2362042Z",
+        "ready_utc":  "2026-12-08T08:26:34.4780023Z",
+        "ready_seconds":  10.241798099999999
+    }
+]

@@ -1,0 +1,29 @@
+{"level":"info","ts":1796792618.8600817,"caller":"api/main.go:208","msg":"runtime ready","role":"api","probe_addr":":8082"}
+2026/12/09 05:04:08 offer route subscriber failed: EOF
+redis: 2026/12/09 05:04:13 pool.go:617: redis: connection pool: failed to dial after 3 attempts: dial tcp 172.23.0.4:6379: i/o timeout
+redis: 2026/12/09 05:04:13 pool.go:617: redis: connection pool: failed to dial after 2 attempts: dial tcp 172.23.0.4:6379: i/o timeout
+redis: 2026/12/09 05:04:13 pool.go:617: redis: connection pool: failed to dial after 1 attempts: dial tcp 172.23.0.4:6379: i/o timeout
+redis: 2026/12/09 05:04:13 pool.go:617: redis: connection pool: failed to dial after 1 attempts: dial tcp 172.23.0.4:6379: i/o timeout
+redis: 2026/12/09 05:04:13 pool.go:617: redis: connection pool: failed to dial after 1 attempts: dial tcp: lookup redis: i/o timeout
+redis: 2026/12/09 05:04:13 pool.go:617: redis: connection pool: failed to dial after 1 attempts: dial tcp: lookup redis: i/o timeout
+redis: 2026/12/09 05:04:13 pool.go:617: redis: connection pool: failed to dial after 1 attempts: dial tcp: lookup redis: i/o timeout
+redis: 2026/12/09 05:04:14 pool.go:617: redis: connection pool: failed to dial after 1 attempts: dial tcp: lookup redis: i/o timeout
+redis: 2026/12/09 05:04:14 pool.go:617: redis: connection pool: failed to dial after 1 attempts: dial tcp: lookup redis: i/o timeout
+redis: 2026/12/09 05:04:14 pool.go:617: redis: connection pool: failed to dial after 1 attempts: dial tcp: lookup redis: i/o timeout
+redis: 2026/12/09 05:04:14 pool.go:617: redis: connection pool: failed to dial after 1 attempts: dial tcp: lookup redis: i/o timeout
+redis: 2026/12/09 05:04:14 pool.go:617: redis: connection pool: failed to dial after 1 attempts: dial tcp: lookup redis: i/o timeout
+redis: 2026/12/09 05:04:14 pool.go:617: redis: connection pool: failed to dial after 1 attempts: dial tcp: lookup redis: i/o timeout
+redis: 2026/12/09 05:04:14 pool.go:617: redis: connection pool: failed to dial after 1 attempts: dial tcp: lookup redis: i/o timeout
+redis: 2026/12/09 05:04:14 pool.go:617: redis: connection pool: failed to dial after 1 attempts: dial tcp: lookup redis: i/o timeout
+redis: 2026/12/09 05:04:14 pool.go:617: redis: connection pool: failed to dial after 1 attempts: dial tcp: lookup redis: i/o timeout
+redis: 2026/12/09 05:04:17 pool.go:617: redis: connection pool: failed to dial after 2 attempts: dial tcp: lookup redis: i/o timeout
+redis: 2026/12/09 05:04:17 pool.go:617: redis: connection pool: failed to dial after 2 attempts: dial tcp: lookup redis: i/o timeout
+redis: 2026/12/09 05:04:17 pool.go:617: redis: connection pool: failed to dial after 2 attempts: dial tcp: lookup redis: i/o timeout
+redis: 2026/12/09 05:04:17 pool.go:617: redis: connection pool: failed to dial after 2 attempts: dial tcp: lookup redis: i/o timeout
+redis: 2026/12/09 05:04:18 pool.go:617: redis: connection pool: failed to dial after 2 attempts: dial tcp: lookup redis: i/o timeout
+redis: 2026/12/09 05:04:18 pool.go:617: redis: connection pool: failed to dial after 2 attempts: dial tcp: lookup redis: i/o timeout
+redis: 2026/12/09 05:04:18 pool.go:617: redis: connection pool: failed to dial after 2 attempts: dial tcp: lookup redis: i/o timeout
+redis: 2026/12/09 05:04:18 pool.go:617: redis: connection pool: failed to dial after 2 attempts: dial tcp: lookup redis: i/o timeout
+redis: 2026/12/09 05:04:18 pool.go:617: redis: connection pool: failed to dial after 2 attempts: dial tcp: lookup redis: i/o timeout
+redis: 2026/12/09 05:04:18 pool.go:617: redis: connection pool: failed to dial after 2 attempts: dial tcp: lookup redis on 127.0.0.11:53: no such host
+redis: 2026/12/09 05:04:18 pool.go:617: redis: connection pool: failed to dial after 3 attempts: dial tcp 172.23.0.4:6379: i/o timeout

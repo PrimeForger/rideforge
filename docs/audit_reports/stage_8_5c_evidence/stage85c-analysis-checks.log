@@ -1,0 +1,11 @@
+﻿python : .....
+At line:2 char:1349
++ ... t:',diff)"; python scripts/stage853-analysis-test.py *> .tmp/stage85c ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (.....:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+----------------------------------------------------------------------
+Ran 5 tests in 0.043s
+
+OK

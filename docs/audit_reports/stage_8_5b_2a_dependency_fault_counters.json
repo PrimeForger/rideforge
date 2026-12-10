@@ -1,0 +1,6 @@
+{
+  "kafka_consumer_dlq_publications_total{result=\"success\"}": 1.0,
+  "kafka_consumer_retries_total{event_type=\"matching.started\"}": 1.0,
+  "kafka_consumer_retries_total{event_type=\"ride.requested\"}": 2.0,
+  "kafka_consumer_retry_exhaustions_total{event_type=\"ride.requested\"}": 1.0
+}

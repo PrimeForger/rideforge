@@ -88,3 +88,68 @@ func TestDriverSessionRegistryExpiresAbandonedRoute(t *testing.T) {
 		time.Sleep(10 * time.Millisecond)
 	}
 }
+
+func TestConnectionRegistrationReplayCannotReplaceNewOwner(t *testing.T) {
+	addr := os.Getenv("RIDEFORGE_TEST_REDIS_ADDR")
+	if addr == "" {
+		if os.Getenv("RIDEFORGE_REQUIRE_REDIS_TESTS") == "1" {
+			t.Fatal("Redis required")
+		}
+		t.Skip("Redis not configured")
+	}
+	client, err := NewClient(addr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = client.GetRaw().Close() })
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	registry := NewDriverSessionRegistry(client, time.Minute)
+	for _, connection := range []bool{false, true} {
+		t.Run(map[bool]string{false: "http_location", true: "socket_and_location"}[connection], func(t *testing.T) {
+			id := uuid.New()
+			keys := []string{driverLocationSessionKey(id)}
+			register := registry.RegisterLocation
+			if connection {
+				keys = []string{driverSessionKey(id), driverLocationSessionKey(id)}
+				register = registry.RegisterConnection
+			}
+			t.Cleanup(func() { _ = client.GetRaw().Del(context.Background(), keys...).Err() })
+			first := DriverSession{InstanceID: uuid.New(), SessionID: uuid.New()}
+			second := DriverSession{InstanceID: uuid.New(), SessionID: uuid.New()}
+			if err := register(ctx, id, first); err != nil {
+				t.Fatal(err)
+			}
+			if err := register(ctx, id, second); err != nil {
+				t.Fatal(err)
+			}
+			// Replay the first command with its original absent predecessor, as a
+			// transport retry would. This is a command replay, not a packet-loss test.
+			got, err := registerDriverSession.Run(ctx, client.GetRaw(), keys, first.encoded(), "", time.Minute.Milliseconds()).Int()
+			if err != nil || got != 0 {
+				t.Fatalf("stale replay=%d/%v", got, err)
+			}
+			for _, key := range keys {
+				if got := client.GetRaw().Get(ctx, key).Val(); got != second.encoded() {
+					t.Fatal("stale registration replaced current owner")
+				}
+			}
+			if connection {
+				httpOwner := DriverSession{InstanceID: uuid.New(), SessionID: uuid.New()}
+				if err := registry.RegisterLocation(ctx, id, httpOwner); err != nil {
+					t.Fatal(err)
+				}
+				got, err := registerDriverSession.Run(ctx, client.GetRaw(), keys, second.encoded(), first.encoded(), time.Minute.Milliseconds()).Int()
+				if err != nil || got != 1 {
+					t.Fatalf("idempotent replay=%d/%v", got, err)
+				}
+				if got := client.GetRaw().Get(ctx, keys[1]).Val(); got != httpOwner.encoded() {
+					t.Fatal("socket retry displaced independent HTTP location session")
+				}
+			}
+		})
+	}
+	if err := registry.RegisterConnection(ctx, uuid.Nil, DriverSession{}); err == nil {
+		t.Fatal("invalid owner accepted")
+	}
+}

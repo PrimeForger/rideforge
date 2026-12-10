@@ -17,8 +17,12 @@ var errInvalidDriverToken = errors.New("invalid driver token")
 // verifyDriverToken accepts a short-lived HS256 JWT issued by the trusted
 // identity service. WebSocket routing identity comes exclusively from sub.
 func verifyDriverToken(raw, secret string) (uuid.UUID, error) {
+	return verifyDriverTokenForAudience(raw, secret, "rideforge-driver-ws")
+}
+
+func verifyDriverTokenForAudience(raw, secret, audience string) (uuid.UUID, error) {
 	parts := strings.Split(raw, ".")
-	if len(parts) != 3 || len(secret) < 32 {
+	if len(parts) != 3 || len(secret) < 32 || len(raw) > 8192 {
 		return uuid.Nil, errInvalidDriverToken
 	}
 	var header struct {
@@ -35,7 +39,7 @@ func verifyDriverToken(raw, secret string) (uuid.UUID, error) {
 		return uuid.Nil, errInvalidDriverToken
 	}
 	claimsBytes, err := base64.RawURLEncoding.DecodeString(parts[1])
-	if err != nil || json.Unmarshal(claimsBytes, &claims) != nil || claims.Audience != "rideforge-driver-ws" || claims.ExpiresAt <= time.Now().Unix() {
+	if err != nil || json.Unmarshal(claimsBytes, &claims) != nil || claims.Audience != audience || claims.ExpiresAt <= time.Now().Unix() {
 		return uuid.Nil, errInvalidDriverToken
 	}
 	signature, err := base64.RawURLEncoding.DecodeString(parts[2])

@@ -26,12 +26,25 @@ func (q *Queries) OfferCountDue(ctx context.Context) (int64, error) {
 	return count, err
 }
 
+const offerExpireDeadlineOffers = `-- name: OfferExpireDeadlineOffers :execrows
+UPDATE ride_driver_offers SET status='EXPIRED' WHERE ride_id=$1 AND status='OFFERED'
+`
+
+func (q *Queries) OfferExpireDeadlineOffers(ctx context.Context, rideID uuid.UUID) (int64, error) {
+	result, err := q.db.ExecContext(ctx, offerExpireDeadlineOffers, rideID)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
+}
+
 const offerExpireDue = `-- name: OfferExpireDue :one
-UPDATE ride_driver_offers
+UPDATE ride_driver_offers AS o
 SET status = 'TIMEOUT'
-WHERE ride_id = $1 AND driver_id = $2 AND status = 'OFFERED'
-  AND expires_at <= clock_timestamp()
-RETURNING attempt, expires_at
+WHERE o.ride_id = $1 AND o.driver_id = $2 AND o.status = 'OFFERED'
+  AND o.expires_at <= clock_timestamp()
+RETURNING o.attempt, o.expires_at, COALESCE(o.reservation_owner, '00000000-0000-0000-0000-000000000000'::uuid),
+ (SELECT r.matching_retry_interval_ms FROM rides r WHERE r.id=o.ride_id)
 `
 
 type OfferExpireDueParams struct {
@@ -40,15 +53,35 @@ type OfferExpireDueParams struct {
 }
 
 type OfferExpireDueRow struct {
-	Attempt   int32
-	ExpiresAt time.Time
+	Attempt                 int32
+	ExpiresAt               time.Time
+	ReservationOwner        uuid.NullUUID
+	MatchingRetryIntervalMs int64
 }
 
 func (q *Queries) OfferExpireDue(ctx context.Context, arg OfferExpireDueParams) (OfferExpireDueRow, error) {
 	row := q.db.QueryRowContext(ctx, offerExpireDue, arg.RideID, arg.DriverID)
 	var i OfferExpireDueRow
-	err := row.Scan(&i.Attempt, &i.ExpiresAt)
+	err := row.Scan(
+		&i.Attempt,
+		&i.ExpiresAt,
+		&i.ReservationOwner,
+		&i.MatchingRetryIntervalMs,
+	)
 	return i, err
+}
+
+const offerExpireMatchingDeadline = `-- name: OfferExpireMatchingDeadline :execrows
+UPDATE rides SET status='MATCHING_FAILED', version=version+1, updated_at=clock_timestamp()
+WHERE id=$1 AND status IN ('REQUESTED','MATCHING') AND driver_id IS NULL AND matching_deadline_at <= clock_timestamp()
+`
+
+func (q *Queries) OfferExpireMatchingDeadline(ctx context.Context, id uuid.UUID) (int64, error) {
+	result, err := q.db.ExecContext(ctx, offerExpireMatchingDeadline, id)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
 }
 
 const offerFindDue = `-- name: OfferFindDue :many
@@ -78,6 +111,34 @@ func (q *Queries) OfferFindDue(ctx context.Context, limit int32) ([]OfferFindDue
 			return nil, err
 		}
 		items = append(items, i)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const offerFindMatchingDeadlines = `-- name: OfferFindMatchingDeadlines :many
+SELECT id FROM rides WHERE status IN ('REQUESTED','MATCHING') AND matching_deadline_at <= clock_timestamp()
+ORDER BY matching_deadline_at, id LIMIT $1
+`
+
+func (q *Queries) OfferFindMatchingDeadlines(ctx context.Context, limit int32) ([]uuid.UUID, error) {
+	rows, err := q.db.QueryContext(ctx, offerFindMatchingDeadlines, limit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []uuid.UUID
+	for rows.Next() {
+		var id uuid.UUID
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		items = append(items, id)
 	}
 	if err := rows.Close(); err != nil {
 		return nil, err

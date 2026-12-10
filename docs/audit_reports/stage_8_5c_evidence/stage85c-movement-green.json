@@ -1,0 +1,9 @@
+{
+  "authorized_offer_generation": 2,
+  "completed": true,
+  "first_attempt": 1,
+  "geographically_present_without_grant": true,
+  "ride_id": "d9b6ec4f-5333-4304-aa7a-807f6caa0e3d",
+  "terminal_demand_inactive": true,
+  "unauthorized_offers_before_grant": 0
+}

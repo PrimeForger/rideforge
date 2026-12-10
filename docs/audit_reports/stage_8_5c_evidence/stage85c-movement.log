@@ -1,0 +1,4 @@
+﻿=== RUN   TestStage85TwoMarkets
+    stage85_geography_integration_test.go:345: authorized durable retry offer not received
+--- FAIL: TestStage85TwoMarkets (22.62s)
+FAIL

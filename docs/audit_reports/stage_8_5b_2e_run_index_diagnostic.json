@@ -1,0 +1,41 @@
+﻿[
+    {
+        "value":  [
+                      {
+                          "name":  "smoke",
+                          "seed":  1901,
+                          "drivers":  4,
+                          "rides":  1,
+                          "offered_rides_per_minute":  120,
+                          "duration":  "10s",
+                          "warmup":  "3s",
+                          "gps_interval":  "5s",
+                          "fresh_volumes":  true,
+                          "started_utc":  "2026-12-07T08:42:47.1860514Z",
+                          "ended_utc":  "2026-12-07T08:43:07.9839904Z",
+                          "exit_code":  0,
+                          "result":  "docs/audit_reports/stage_8_5b_2e_smoke_raw.json",
+                          "resources":  "docs/audit_reports/stage_8_5b_2e_smoke_resources.jsonl",
+                          "sampler_exit_code":  null
+                      }
+                  ],
+        "Count":  1
+    },
+    {
+        "name":  "small_run1",
+        "seed":  2001,
+        "drivers":  50,
+        "rides":  10,
+        "offered_rides_per_minute":  5,
+        "duration":  "120s",
+        "warmup":  "10s",
+        "gps_interval":  "5s",
+        "fresh_volumes":  true,
+        "started_utc":  "2026-12-07T08:46:31.7955585Z",
+        "ended_utc":  "2026-12-07T08:48:57.1948292Z",
+        "exit_code":  0,
+        "result":  "docs/audit_reports/stage_8_5b_2e_small_run1_raw.json",
+        "resources":  "docs/audit_reports/stage_8_5b_2e_small_run1_resources.jsonl",
+        "sampler_exit_code":  null
+    }
+]

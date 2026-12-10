@@ -1,0 +1,7 @@
+﻿{
+    "signal":  "KILL",
+    "exit_code":  0,
+    "memory_available_before_bytes":  2864304128,
+    "killed_utc":  "2026-12-09T04:33:45.6151180Z",
+    "finished_utc":  "2026-12-09T04:33:56.7842892Z"
+}

@@ -198,7 +198,7 @@ func NewContainer() (*Container, error) {
 	retryPolicy := matching.NewRetryPolicy(cfg.MatchingRetry)
 
 	// --- Application Services ---
-	rideService := application.NewRideService(rideRepo, txManager, outboxRepo, geographyResolver, serviceAreaPolicy)
+	rideService := application.NewRideService(rideRepo, txManager, outboxRepo, geographyResolver, serviceAreaPolicy, driverRepo)
 
 	// -----------------------------------------------------------------------------
 	// Candidate Discovery

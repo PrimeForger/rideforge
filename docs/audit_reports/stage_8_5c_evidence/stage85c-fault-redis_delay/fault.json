@@ -1,0 +1,34 @@
+{
+  "events": [
+    {
+      "fault": "redis_delay",
+      "injection_started_utc": "2026-12-09T05:10:16.538620+00:00",
+      "targets": [
+        "rideforge-readiness-redis-1"
+      ],
+      "stop_result": {
+        "exit_code": 0,
+        "stdout": "OK",
+        "stderr": ""
+      },
+      "fault_established_utc": "2026-12-09T05:10:16.782880+00:00",
+      "target_states_after_injection": {
+        "exit_code": 0,
+        "stdout": "/rideforge-readiness-redis-1 running 0 0",
+        "stderr": ""
+      },
+      "automatic_pause_end_probe": {
+        "exit_code": 0,
+        "stdout": "PONG",
+        "stderr": ""
+      },
+      "restoration_step_completed_utc": "2026-12-09T05:10:24.250824+00:00"
+    }
+  ],
+  "injection_attempted": true,
+  "cleanup_restore_result": null,
+  "benchmark_controller_exit_code": 1,
+  "injected": true,
+  "restored": true,
+  "finished_utc": "2026-12-09T05:12:08.803630+00:00"
+}

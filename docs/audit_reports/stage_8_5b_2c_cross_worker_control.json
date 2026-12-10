@@ -1,0 +1,11 @@
+{
+  "queued_requests": 4,
+  "observed_utc": "2026-12-06T14:19:21.6771051Z",
+  "purpose": "Actual cross-worker correctness; process resets invalidate latency/counter-delta comparison",
+  "fresh_worker_matching_counts": {
+    "worker1": 2,
+    "worker2": 2
+  },
+  "assignments": 4,
+  "normal_reservation_misses": 20
+}

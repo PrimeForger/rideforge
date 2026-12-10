@@ -18,7 +18,11 @@ go.work
 
 # Environment files
 .env
+.env.*
 .env.local
+!.env.example
+!.env.*.example
+!.env.sample
 
 # IDE
 .vscode/
@@ -44,3 +48,18 @@ temp/
 
 /.tmp-go-build
 /.tmp/
+
+# Local profiling, backups, and Python caches
+*.pprof
+*.dump
+__pycache__/
+*.py[cod]
+/coverage/
+/coverage.out
+/coverage.txt
+/coverage.json
+/coverage.xml
+/*.cover
+
+# Reviewed verification evidence belongs with its manifest
+!docs/audit_reports/*_evidence/**/*.log

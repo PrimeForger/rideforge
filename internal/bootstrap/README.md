@@ -23,6 +23,10 @@ The API role requires `DRIVER_WS_JWT_SECRET` (at least 32 bytes). The container 
 
 This is the ONLY package in the repository permitted to wire concrete infrastructure adapters to application services and ports. PostgreSQL connects through the required `DATABASE_URL` runtime setting; an unset value fails startup without logging credentials. The startup ping uses the configured database connection timeout. The PostgreSQL-backed offer expiration worker receives the deadline repository, transaction manager, outbox, and Redis reservation adapter. The per-process surge policy snapshot is refreshed on a configured interval and expires at its configured maximum staleness; PostgreSQL remains authoritative.
 
+Stage 8.5B.3 readiness contract:
+
+RideService receives DriverRepository for transactional assigned lifecycle commands. Existing repository/pool/process-role wiring is retained. Main owns the optional private profiling listener and its shutdown; ordinary startup keeps profiling disabled.
+
 ## Human-Approval Required
 
 Yes. Changing container bindings alters dependency graphs, lifecycle management, and transactional boundary wiring.

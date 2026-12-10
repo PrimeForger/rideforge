@@ -12,6 +12,8 @@ Relies on `internal/application/dispatch/candidate/*`, `internal/application/dis
 ## Invariants & Gotchas
 Constructs pipelines with fixed stage ordering (Loader -> Validation -> Deduplication -> Availability -> Offered Filter -> Ranking -> Heap). Changing builder sequence directly alters candidate qualification order.
 
+`BuildCandidateSearcher` composes H3 with GEO fallback when H3 is enabled, or GEO alone otherwise, with the same bounded refiner, request-supplied authorization callback and shared work limits. It passes Matching.DiscoveryMaxRaw/DiscoveryTimeout; no new process, pool, index or geography ownership is introduced.
+
 ## Human-Approval Required
 Yes. Modifying pipeline composition or ranker wiring changes driver selection and ranking fairness.
 

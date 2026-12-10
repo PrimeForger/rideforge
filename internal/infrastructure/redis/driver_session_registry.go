@@ -47,12 +47,41 @@ func (r *DriverSessionRegistry) RegisterLocation(ctx context.Context, driverID u
 	return r.register(ctx, driverLocationSessionKey(driverID), driverID, session)
 }
 
+// RegisterConnection installs the socket and its initial location owner together.
+// A transport retry keeps its original predecessor, so it cannot replace a newer
+// connection after a lost reply. HTTP location sessions remain independent.
+func (r *DriverSessionRegistry) RegisterConnection(ctx context.Context, driverID uuid.UUID, session DriverSession) error {
+	return r.registerKeys(ctx, []string{driverSessionKey(driverID), driverLocationSessionKey(driverID)}, driverID, session)
+}
+
+var registerDriverSession = goredis.NewScript(`
+local current = redis.call('GET', KEYS[1]) or ''
+if current == ARGV[1] then return 1 end
+if current ~= ARGV[2] then return 0 end
+for _, key in ipairs(KEYS) do
+    redis.call('SET', key, ARGV[1], 'PX', ARGV[3])
+end
+return 1
+`)
+
 func (r *DriverSessionRegistry) register(ctx context.Context, key string, driverID uuid.UUID, session DriverSession) error {
-	if driverID == uuid.Nil || session.InstanceID == uuid.Nil || session.SessionID == uuid.Nil || r.ttl <= 0 {
+	return r.registerKeys(ctx, []string{key}, driverID, session)
+}
+
+func (r *DriverSessionRegistry) registerKeys(ctx context.Context, keys []string, driverID uuid.UUID, session DriverSession) error {
+	if driverID == uuid.Nil || session.InstanceID == uuid.Nil || session.SessionID == uuid.Nil || r.ttl.Milliseconds() <= 0 {
 		return errors.New("invalid driver session registration")
 	}
-	if err := r.client.GetRaw().Set(ctx, key, session.encoded(), r.ttl).Err(); err != nil {
+	previous, err := r.client.GetRaw().Get(ctx, keys[0]).Result()
+	if err != nil && !errors.Is(err, goredis.Nil) {
+		return fmt.Errorf("read preceding driver session: %w", err)
+	}
+	installed, err := registerDriverSession.Run(ctx, r.client.GetRaw(), keys, session.encoded(), previous, r.ttl.Milliseconds()).Int()
+	if err != nil {
 		return fmt.Errorf("register driver session: %w", err)
+	}
+	if installed != 1 {
+		return errors.New("driver session superseded during registration")
 	}
 	return nil
 }

@@ -1,0 +1,26 @@
+[
+  {
+    "configuration": "baseline_batch_100",
+    "calls_ms": [
+      1001.1755,
+      1002.4791,
+      1001.7672,
+      1001.3924,
+      1001.7834
+    ],
+    "queue_mean_ms": 1000.56808,
+    "request_mean_ms": 0.8011
+  },
+  {
+    "configuration": "single_message_batch",
+    "calls_ms": [
+      1.5057,
+      0.6879,
+      0.5614,
+      0.6278,
+      0.5812
+    ],
+    "queue_mean_ms": 0,
+    "request_mean_ms": 0.60362
+  }
+]

@@ -27,6 +27,8 @@ import (
 
 var matchingTracer = otel.Tracer("application.matching")
 
+type reservationCleanupKey struct{}
+
 type MatchingEngine struct {
 	driverRepo    ports.DriverRepository
 	locker        ports.DriverLocker
@@ -103,6 +105,9 @@ func (e *MatchingEngine) HandleMatchingStarted(
 	}()
 
 	generation, err := e.driverRepo.ClaimMatchingAttemptTx(ctx, tx, rideID, expectedGeneration...)
+	if errors.Is(err, ports.ErrMatchingBudgetExhausted) {
+		return e.finishUnsuccessful(ctx, tx, rideID, generation, true, "attempt_or_deadline_budget")
+	}
 	if errors.Is(err, ports.ErrMatchingAttemptUnavailable) {
 		result = "claim_skipped"
 		return nil
@@ -118,6 +123,13 @@ func (e *MatchingEngine) HandleMatchingStarted(
 		return fail("ride_geography_error", err)
 	}
 	if err := e.servicePolicy.ValidateRouteTx(ctx, tx, rideGeo); err != nil {
+		if errors.Is(err, ports.ErrAreaUnsupported) {
+			result = "route_rejected"
+			if err := e.finishUnsuccessful(ctx, tx, rideID, generation, true, "route_revoked"); err != nil {
+				return fail("outcome_persistence_error", err)
+			}
+			return nil
+		}
 		return fail("ride_serviceability_error", err)
 	}
 
@@ -132,18 +144,6 @@ func (e *MatchingEngine) HandleMatchingStarted(
 			zap.Error(err),
 		)
 		return fail("count_attempts_error", err)
-	}
-
-	if attemptCount >= e.cfg.MaxDriverAttempts {
-		err := errors.New("max driver attempts reached")
-
-		e.logger.Warn("max matching attempts reached",
-			zap.String("ride_id", rideID.String()),
-			zap.Int("attempt_count", attemptCount),
-			zap.Int("max_attempts", e.cfg.MaxDriverAttempts),
-		)
-
-		return fail("max_attempts_reached", err)
 	}
 
 	// Dynamic radius expansion
@@ -185,6 +185,10 @@ func (e *MatchingEngine) HandleMatchingStarted(
 
 			MatchingAttempt: attemptCount,
 			CandidateFilter: func(ctx context.Context, ids []uuid.UUID) ([]uuid.UUID, error) {
+				filterStarted := time.Now()
+				defer func() {
+					observability.AuthorizationFilterDurationSeconds.Observe(time.Since(filterStarted).Seconds())
+				}()
 				allowed, err := e.authorization.EligibleDrivers(ctx, rideGeo, ids)
 				if err != nil {
 					return nil, err
@@ -200,6 +204,13 @@ func (e *MatchingEngine) HandleMatchingStarted(
 		},
 	)
 	observability.DispatchCandidateLookupDurationSeconds.Observe(time.Since(lookupStart).Seconds())
+	if err == nil {
+		w := discoveryResult.Work
+		for kind, value := range map[string]int{"inspected": w.Inspected, "transferred": w.Transferred, "duplicates": w.Duplicates, "cells": w.Cells, "density_cells": w.DensityCells, "density_batches": w.DensityBatches, "geo_rounds": w.GeoRounds, "redis_calls": w.RedisCalls, "authorization_batches": w.AuthorizationBatches, "eligible": w.Eligible} {
+			observability.DiscoveryWorkTotal.WithLabelValues(kind, discoveryResult.Backend).Add(float64(value))
+		}
+		observability.DiscoveryOutcomesTotal.WithLabelValues(discoveryResult.Termination, discoveryResult.Backend).Inc()
+	}
 
 	if err != nil {
 		observability.CandidateRetrievalOutcomeTotal.WithLabelValues("error").Inc()
@@ -384,13 +395,16 @@ func (e *MatchingEngine) HandleMatchingStarted(
 	// -----------------------------------------------------------------------------
 
 	if offered == 0 {
-		err := errors.New("no drivers reserved")
 
 		e.logger.Warn("matching completed with no drivers reserved",
 			zap.String("ride_id", rideID.String()),
 		)
 
-		return fail("no_drivers_reserved", err)
+		result = "no_supply"
+		if err := e.finishUnsuccessful(ctx, tx, rideID, generation, false, "bounded_candidates_exhausted"); err != nil {
+			return fail("outcome_persistence_error", err)
+		}
+		return nil
 	}
 
 	e.logger.Info("matching completed",
@@ -401,6 +415,41 @@ func (e *MatchingEngine) HandleMatchingStarted(
 	result = "success"
 	span.SetAttributes(attribute.String("matching.result", "success"))
 
+	return nil
+}
+
+// finishUnsuccessful runs inside the claimed ride transaction, including its
+// processed-event marker. Empty attempts use the existing durable delayed outbox.
+func (e *MatchingEngine) finishUnsuccessful(ctx context.Context, tx *sql.Tx, rideID uuid.UUID, generation int, terminal bool, reason string) error {
+	policy, err := e.driverRepo.MatchingPolicyTx(ctx, tx, rideID)
+	if err != nil {
+		return err
+	}
+	terminal = terminal || policy.Expired || generation >= policy.MaxAttempts
+	eventType := "matching.retry"
+	if terminal {
+		if err := e.driverRepo.FailMatchingTx(ctx, tx, rideID, generation); err != nil {
+			return err
+		}
+		eventType = "ride.matching_failed"
+	}
+	envelope := appevents.Envelope{ID: uuid.NewString(), Type: eventType, Aggregate: rideID.String(), Occurred: time.Now(), Data: map[string]any{"ride_id": rideID, "matching_generation": generation, "reason": reason}}
+	payload, err := json.Marshal(envelope)
+	if err != nil {
+		return err
+	}
+	event := outbox.NewEvent(rideID, eventType, payload)
+	if !terminal {
+		event.Delay = policy.RetryDelay
+	}
+	if err := e.outboxRepo.Insert(ctx, tx, event); err != nil {
+		return err
+	}
+	outcome := "retry_scheduled"
+	if terminal {
+		outcome = "matching_failed"
+	}
+	observability.MatchingBusinessOutcomesTotal.WithLabelValues(outcome).Inc()
 	return nil
 }
 
@@ -427,8 +476,9 @@ func (e *MatchingEngine) offerCandidate(
 	// Another dispatcher may have already reserved this driver.
 
 	resStart := time.Now()
+	owner := uuid.New()
 	resCtx, resSpan := matchingTracer.Start(ctx, "dispatch.reservation")
-	reserved, err := e.locker.Reserve(resCtx, driverID, rideID)
+	reserved, err := e.locker.Reserve(resCtx, driverID, owner)
 	resSpan.End()
 
 	resResult := "success"
@@ -458,6 +508,11 @@ func (e *MatchingEngine) offerCandidate(
 
 		return false, nil
 	}
+	if cleanup, ok := ctx.Value(reservationCleanupKey{}).(*[]func(context.Context)); ok {
+		*cleanup = append(*cleanup, func(cleanupCtx context.Context) {
+			e.releaseReservedDriverAfterFailure(cleanupCtx, owner, driverID, "transaction_rollback")
+		})
+	}
 
 	e.logger.Info("driver reserved for offer",
 		zap.String("ride_id", rideID.String()),
@@ -467,6 +522,10 @@ func (e *MatchingEngine) offerCandidate(
 
 	// Persist the ride offer before publishing any event.
 	// If persistence fails the reservation must be released.
+	persistStarted := time.Now()
+	defer func() {
+		observability.OfferPersistenceDurationSeconds.Observe(time.Since(persistStarted).Seconds())
+	}()
 
 	if err := e.driverRepo.InsertRideOfferTx(ctx, tx, rideID, driverID, attempt, generation, dispatchDecision.OfferTimeout); err != nil {
 		e.logger.Error("failed to insert ride driver offer",
@@ -474,8 +533,15 @@ func (e *MatchingEngine) offerCandidate(
 			zap.String("driver_id", driverID.String()),
 			zap.Error(err),
 		)
-		e.releaseReservedDriverAfterFailure(ctx, rideID, driverID, "insert_offer_failed")
+		e.releaseReservedDriverAfterFailure(ctx, owner, driverID, "insert_offer_failed")
+		if errors.Is(err, ports.ErrMatchingAttemptUnavailable) {
+			return false, nil
+		}
 
+		return false, err
+	}
+	if err := e.driverRepo.SaveOfferReservationTx(ctx, tx, rideID, driverID, owner); err != nil {
+		e.releaseReservedDriverAfterFailure(ctx, owner, driverID, "save_owner_failed")
 		return false, err
 	}
 
@@ -507,7 +573,7 @@ func (e *MatchingEngine) offerCandidate(
 			zap.String("driver_id", driverID.String()),
 			zap.Error(err),
 		)
-		e.releaseReservedDriverAfterFailure(ctx, rideID, driverID, "marshal_offer_event_failed")
+		e.releaseReservedDriverAfterFailure(ctx, owner, driverID, "marshal_offer_event_failed")
 
 		return false, err
 	}
@@ -525,7 +591,7 @@ func (e *MatchingEngine) offerCandidate(
 			zap.String("driver_id", driverID.String()),
 			zap.Error(err),
 		)
-		e.releaseReservedDriverAfterFailure(ctx, rideID, driverID, "outbox_insert_failed")
+		e.releaseReservedDriverAfterFailure(ctx, owner, driverID, "outbox_insert_failed")
 
 		return false, err
 	}
@@ -537,14 +603,13 @@ func (e *MatchingEngine) offerCandidate(
 
 func (e *MatchingEngine) releaseReservedDriverAfterFailure(
 	ctx context.Context,
-	rideID uuid.UUID,
+	ownerID uuid.UUID,
 	driverID uuid.UUID,
 	reason string,
 ) {
-	released, err := e.locker.Release(ctx, driverID, rideID)
+	released, err := e.locker.Release(ctx, driverID, ownerID)
 	if err != nil {
 		e.logger.Error("failed to release reserved driver after matching failure",
-			zap.String("ride_id", rideID.String()),
 			zap.String("driver_id", driverID.String()),
 			zap.String("reason", reason),
 			zap.Error(err),
@@ -553,8 +618,7 @@ func (e *MatchingEngine) releaseReservedDriverAfterFailure(
 	}
 
 	if !released {
-		e.logger.Warn("reserved driver release skipped after matching failure",
-			zap.String("ride_id", rideID.String()),
+		e.logger.Debug("reserved driver release skipped after matching failure",
 			zap.String("driver_id", driverID.String()),
 			zap.String("reason", reason),
 		)
@@ -562,7 +626,6 @@ func (e *MatchingEngine) releaseReservedDriverAfterFailure(
 	}
 
 	e.logger.Info("reserved driver released after matching failure",
-		zap.String("ride_id", rideID.String()),
 		zap.String("driver_id", driverID.String()),
 		zap.String("reason", reason),
 	)
