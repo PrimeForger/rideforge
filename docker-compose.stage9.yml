@@ -16,6 +16,7 @@ x-environment: &environment
 x-app: &app
   build: .
   environment: *environment
+  extra_hosts: ["host.docker.internal:host-gateway"]
   mem_limit: 256m
   depends_on:
     migrate: {condition: service_completed_successfully}

@@ -1,5 +1,6 @@
 """Publish complete host/VM resource evidence; stop when the task-owned stop file appears."""
 import json
+import os
 import sys
 import time
 import importlib.util
@@ -11,15 +12,31 @@ sampler = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(sampler)
 
 
+def host_resource():
+    if os.name == "nt":
+        return sampler.windows_resource()
+    values = {}
+    for line in Path("/proc/meminfo").read_text().splitlines():
+        key, _, value = line.partition(":")
+        if key in {"MemTotal", "MemAvailable"}:
+            values[key] = int(value.strip().split()[0]) * 1024
+    if {"MemTotal", "MemAvailable"} - values.keys():
+        return {}
+    return {
+        "memory_total_bytes": values["MemTotal"],
+        "memory_available_bytes": values["MemAvailable"],
+    }
+
+
 def main():
     target = Path(sys.argv[1])
     stop = Path(sys.argv[2])
     previous_swap = None
     paging_samples = 0
     initial_oom = None
-    containers = ["rideforge-stage9-verify", "rideforge-stage9-postgres-1", "rideforge-stage9-redis-1", "rideforge-stage9-redpanda-1"]
+    containers = [f"rideforge-stage9-{role}-1" for role in ("api-1", "api-2", "worker-1", "worker-2", "postgres", "redis", "redpanda")]
     while not stop.exists():
-        data = sampler.windows_resource()
+        data = host_resource()
         data["sampled_unix"] = time.time()
         data["host_disk_free_bytes"] = shutil.disk_usage(Path.cwd()).free
         vm = sampler.command(["docker", "exec", "rideforge-stage9-postgres-1", "sh", "-c", "cat /proc/meminfo /proc/vmstat"], timeout=3)

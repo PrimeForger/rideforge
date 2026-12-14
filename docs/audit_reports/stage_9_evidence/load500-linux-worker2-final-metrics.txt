@@ -1,0 +1,1065 @@
+# HELP authorization_filter_duration_seconds Candidate authorization batch filter duration
+# TYPE authorization_filter_duration_seconds histogram
+authorization_filter_duration_seconds_bucket{le="0.0005"} 0
+authorization_filter_duration_seconds_bucket{le="0.001"} 0
+authorization_filter_duration_seconds_bucket{le="0.002"} 11
+authorization_filter_duration_seconds_bucket{le="0.004"} 11
+authorization_filter_duration_seconds_bucket{le="0.008"} 11
+authorization_filter_duration_seconds_bucket{le="0.016"} 11
+authorization_filter_duration_seconds_bucket{le="0.032"} 11
+authorization_filter_duration_seconds_bucket{le="0.064"} 11
+authorization_filter_duration_seconds_bucket{le="0.128"} 11
+authorization_filter_duration_seconds_bucket{le="0.256"} 11
+authorization_filter_duration_seconds_bucket{le="0.512"} 11
+authorization_filter_duration_seconds_bucket{le="1.024"} 11
+authorization_filter_duration_seconds_bucket{le="2.048"} 11
+authorization_filter_duration_seconds_bucket{le="4.096"} 11
+authorization_filter_duration_seconds_bucket{le="+Inf"} 11
+authorization_filter_duration_seconds_sum 0.015489637999999998
+authorization_filter_duration_seconds_count 11
+# HELP candidate_pipeline_count Candidate count at candidate pipeline processing stages
+# TYPE candidate_pipeline_count histogram
+candidate_pipeline_count_bucket{stage="filtered",le="0"} 11
+candidate_pipeline_count_bucket{stage="filtered",le="1"} 11
+candidate_pipeline_count_bucket{stage="filtered",le="5"} 11
+candidate_pipeline_count_bucket{stage="filtered",le="10"} 11
+candidate_pipeline_count_bucket{stage="filtered",le="20"} 11
+candidate_pipeline_count_bucket{stage="filtered",le="50"} 11
+candidate_pipeline_count_bucket{stage="filtered",le="100"} 11
+candidate_pipeline_count_bucket{stage="filtered",le="200"} 11
+candidate_pipeline_count_bucket{stage="filtered",le="+Inf"} 11
+candidate_pipeline_count_sum{stage="filtered"} 0
+candidate_pipeline_count_count{stage="filtered"} 11
+candidate_pipeline_count_bucket{stage="loaded",le="0"} 0
+candidate_pipeline_count_bucket{stage="loaded",le="1"} 0
+candidate_pipeline_count_bucket{stage="loaded",le="5"} 0
+candidate_pipeline_count_bucket{stage="loaded",le="10"} 0
+candidate_pipeline_count_bucket{stage="loaded",le="20"} 0
+candidate_pipeline_count_bucket{stage="loaded",le="50"} 11
+candidate_pipeline_count_bucket{stage="loaded",le="100"} 11
+candidate_pipeline_count_bucket{stage="loaded",le="200"} 11
+candidate_pipeline_count_bucket{stage="loaded",le="+Inf"} 11
+candidate_pipeline_count_sum{stage="loaded"} 330
+candidate_pipeline_count_count{stage="loaded"} 11
+candidate_pipeline_count_bucket{stage="ranked",le="0"} 0
+candidate_pipeline_count_bucket{stage="ranked",le="1"} 0
+candidate_pipeline_count_bucket{stage="ranked",le="5"} 0
+candidate_pipeline_count_bucket{stage="ranked",le="10"} 0
+candidate_pipeline_count_bucket{stage="ranked",le="20"} 0
+candidate_pipeline_count_bucket{stage="ranked",le="50"} 11
+candidate_pipeline_count_bucket{stage="ranked",le="100"} 11
+candidate_pipeline_count_bucket{stage="ranked",le="200"} 11
+candidate_pipeline_count_bucket{stage="ranked",le="+Inf"} 11
+candidate_pipeline_count_sum{stage="ranked"} 330
+candidate_pipeline_count_count{stage="ranked"} 11
+# HELP candidate_retrieval_outcome_total Candidate discovery and retrieval outcomes
+# TYPE candidate_retrieval_outcome_total counter
+candidate_retrieval_outcome_total{result="found"} 11
+# HELP cell_active_demand_total Current total active ride requests across all cells
+# TYPE cell_active_demand_total gauge
+cell_active_demand_total 0
+# HELP cell_imbalance_ratio Distribution of calculated demand-to-supply imbalance ratios
+# TYPE cell_imbalance_ratio histogram
+cell_imbalance_ratio_bucket{le="0"} 0
+cell_imbalance_ratio_bucket{le="0.5"} 0
+cell_imbalance_ratio_bucket{le="1"} 0
+cell_imbalance_ratio_bucket{le="1.2"} 0
+cell_imbalance_ratio_bucket{le="1.5"} 0
+cell_imbalance_ratio_bucket{le="2"} 0
+cell_imbalance_ratio_bucket{le="3"} 0
+cell_imbalance_ratio_bucket{le="5"} 0
+cell_imbalance_ratio_bucket{le="10"} 0
+cell_imbalance_ratio_bucket{le="+Inf"} 0
+cell_imbalance_ratio_sum 0
+cell_imbalance_ratio_count 0
+# HELP demand_reconciliation_duration_seconds Demand reconciliation execution duration in seconds
+# TYPE demand_reconciliation_duration_seconds histogram
+demand_reconciliation_duration_seconds_bucket{le="0.005"} 0
+demand_reconciliation_duration_seconds_bucket{le="0.01"} 1
+demand_reconciliation_duration_seconds_bucket{le="0.025"} 1
+demand_reconciliation_duration_seconds_bucket{le="0.05"} 1
+demand_reconciliation_duration_seconds_bucket{le="0.1"} 1
+demand_reconciliation_duration_seconds_bucket{le="0.25"} 1
+demand_reconciliation_duration_seconds_bucket{le="0.5"} 1
+demand_reconciliation_duration_seconds_bucket{le="1"} 1
+demand_reconciliation_duration_seconds_bucket{le="2.5"} 1
+demand_reconciliation_duration_seconds_bucket{le="5"} 1
+demand_reconciliation_duration_seconds_bucket{le="10"} 1
+demand_reconciliation_duration_seconds_bucket{le="+Inf"} 1
+demand_reconciliation_duration_seconds_sum 0.005570011
+demand_reconciliation_duration_seconds_count 1
+# HELP discovery_outcomes_total Successful bounded discovery termination reasons
+# TYPE discovery_outcomes_total counter
+discovery_outcomes_total{backend="h3",reason="eligible_target"} 11
+# HELP discovery_work_total Bounded discovery work; Redis calls are logical adapter invocations, excluding Lua internals and script-cache retries
+# TYPE discovery_work_total counter
+discovery_work_total{backend="h3",kind="authorization_batches"} 11
+discovery_work_total{backend="h3",kind="cells"} 22
+discovery_work_total{backend="h3",kind="density_batches"} 11
+discovery_work_total{backend="h3",kind="density_cells"} 11
+discovery_work_total{backend="h3",kind="duplicates"} 0
+discovery_work_total{backend="h3",kind="eligible"} 330
+discovery_work_total{backend="h3",kind="geo_rounds"} 0
+discovery_work_total{backend="h3",kind="inspected"} 1100
+discovery_work_total{backend="h3",kind="redis_calls"} 22
+discovery_work_total{backend="h3",kind="transferred"} 1100
+# HELP dispatch_acceptance_duration_seconds Driver acceptance and response handling duration in seconds
+# TYPE dispatch_acceptance_duration_seconds histogram
+dispatch_acceptance_duration_seconds_bucket{result="accepted",le="0.001"} 0
+dispatch_acceptance_duration_seconds_bucket{result="accepted",le="0.005"} 10
+dispatch_acceptance_duration_seconds_bucket{result="accepted",le="0.01"} 10
+dispatch_acceptance_duration_seconds_bucket{result="accepted",le="0.025"} 11
+dispatch_acceptance_duration_seconds_bucket{result="accepted",le="0.05"} 11
+dispatch_acceptance_duration_seconds_bucket{result="accepted",le="0.1"} 11
+dispatch_acceptance_duration_seconds_bucket{result="accepted",le="0.25"} 11
+dispatch_acceptance_duration_seconds_bucket{result="accepted",le="0.5"} 11
+dispatch_acceptance_duration_seconds_bucket{result="accepted",le="1"} 11
+dispatch_acceptance_duration_seconds_bucket{result="accepted",le="2.5"} 11
+dispatch_acceptance_duration_seconds_bucket{result="accepted",le="5"} 11
+dispatch_acceptance_duration_seconds_bucket{result="accepted",le="+Inf"} 11
+dispatch_acceptance_duration_seconds_sum{result="accepted"} 0.047813644
+dispatch_acceptance_duration_seconds_count{result="accepted"} 11
+# HELP dispatch_candidate_lookup_duration_seconds Candidate lookup duration in seconds
+# TYPE dispatch_candidate_lookup_duration_seconds histogram
+dispatch_candidate_lookup_duration_seconds_bucket{le="0.001"} 0
+dispatch_candidate_lookup_duration_seconds_bucket{le="0.005"} 11
+dispatch_candidate_lookup_duration_seconds_bucket{le="0.01"} 11
+dispatch_candidate_lookup_duration_seconds_bucket{le="0.025"} 11
+dispatch_candidate_lookup_duration_seconds_bucket{le="0.05"} 11
+dispatch_candidate_lookup_duration_seconds_bucket{le="0.1"} 11
+dispatch_candidate_lookup_duration_seconds_bucket{le="0.25"} 11
+dispatch_candidate_lookup_duration_seconds_bucket{le="0.5"} 11
+dispatch_candidate_lookup_duration_seconds_bucket{le="1"} 11
+dispatch_candidate_lookup_duration_seconds_bucket{le="2.5"} 11
+dispatch_candidate_lookup_duration_seconds_bucket{le="5"} 11
+dispatch_candidate_lookup_duration_seconds_bucket{le="+Inf"} 11
+dispatch_candidate_lookup_duration_seconds_sum 0.028461227000000006
+dispatch_candidate_lookup_duration_seconds_count 11
+# HELP dispatch_density_classifications_total Total H3 ring driver density classifications evaluated during search expansion
+# TYPE dispatch_density_classifications_total counter
+dispatch_density_classifications_total{density="dense"} 11
+# HELP dispatch_offer_duration_seconds Driver offer delivery duration in seconds
+# TYPE dispatch_offer_duration_seconds histogram
+dispatch_offer_duration_seconds_bucket{status="routed",le="0.001"} 31
+dispatch_offer_duration_seconds_bucket{status="routed",le="0.005"} 33
+dispatch_offer_duration_seconds_bucket{status="routed",le="0.01"} 33
+dispatch_offer_duration_seconds_bucket{status="routed",le="0.025"} 33
+dispatch_offer_duration_seconds_bucket{status="routed",le="0.05"} 33
+dispatch_offer_duration_seconds_bucket{status="routed",le="0.1"} 33
+dispatch_offer_duration_seconds_bucket{status="routed",le="0.25"} 33
+dispatch_offer_duration_seconds_bucket{status="routed",le="0.5"} 33
+dispatch_offer_duration_seconds_bucket{status="routed",le="1"} 33
+dispatch_offer_duration_seconds_bucket{status="routed",le="2.5"} 33
+dispatch_offer_duration_seconds_bucket{status="routed",le="5"} 33
+dispatch_offer_duration_seconds_bucket{status="routed",le="+Inf"} 33
+dispatch_offer_duration_seconds_sum{status="routed"} 0.022553562999999995
+dispatch_offer_duration_seconds_count{status="routed"} 33
+# HELP dispatch_ranking_duration_seconds Candidate pipeline ranking duration in seconds
+# TYPE dispatch_ranking_duration_seconds histogram
+dispatch_ranking_duration_seconds_bucket{le="0.001"} 11
+dispatch_ranking_duration_seconds_bucket{le="0.005"} 11
+dispatch_ranking_duration_seconds_bucket{le="0.01"} 11
+dispatch_ranking_duration_seconds_bucket{le="0.025"} 11
+dispatch_ranking_duration_seconds_bucket{le="0.05"} 11
+dispatch_ranking_duration_seconds_bucket{le="0.1"} 11
+dispatch_ranking_duration_seconds_bucket{le="0.25"} 11
+dispatch_ranking_duration_seconds_bucket{le="0.5"} 11
+dispatch_ranking_duration_seconds_bucket{le="1"} 11
+dispatch_ranking_duration_seconds_bucket{le="2.5"} 11
+dispatch_ranking_duration_seconds_bucket{le="5"} 11
+dispatch_ranking_duration_seconds_bucket{le="+Inf"} 11
+dispatch_ranking_duration_seconds_sum 0.003194345
+dispatch_ranking_duration_seconds_count 11
+# HELP dispatch_reservation_duration_seconds Driver reservation lock duration in seconds
+# TYPE dispatch_reservation_duration_seconds histogram
+dispatch_reservation_duration_seconds_bucket{result="skipped",le="0.0005"} 4
+dispatch_reservation_duration_seconds_bucket{result="skipped",le="0.001"} 4
+dispatch_reservation_duration_seconds_bucket{result="skipped",le="0.005"} 4
+dispatch_reservation_duration_seconds_bucket{result="skipped",le="0.01"} 4
+dispatch_reservation_duration_seconds_bucket{result="skipped",le="0.025"} 4
+dispatch_reservation_duration_seconds_bucket{result="skipped",le="0.05"} 4
+dispatch_reservation_duration_seconds_bucket{result="skipped",le="0.1"} 4
+dispatch_reservation_duration_seconds_bucket{result="skipped",le="0.25"} 4
+dispatch_reservation_duration_seconds_bucket{result="skipped",le="0.5"} 4
+dispatch_reservation_duration_seconds_bucket{result="skipped",le="1"} 4
+dispatch_reservation_duration_seconds_bucket{result="skipped",le="+Inf"} 4
+dispatch_reservation_duration_seconds_sum{result="skipped"} 0.000262934
+dispatch_reservation_duration_seconds_count{result="skipped"} 4
+dispatch_reservation_duration_seconds_bucket{result="success",le="0.0005"} 33
+dispatch_reservation_duration_seconds_bucket{result="success",le="0.001"} 33
+dispatch_reservation_duration_seconds_bucket{result="success",le="0.005"} 33
+dispatch_reservation_duration_seconds_bucket{result="success",le="0.01"} 33
+dispatch_reservation_duration_seconds_bucket{result="success",le="0.025"} 33
+dispatch_reservation_duration_seconds_bucket{result="success",le="0.05"} 33
+dispatch_reservation_duration_seconds_bucket{result="success",le="0.1"} 33
+dispatch_reservation_duration_seconds_bucket{result="success",le="0.25"} 33
+dispatch_reservation_duration_seconds_bucket{result="success",le="0.5"} 33
+dispatch_reservation_duration_seconds_bucket{result="success",le="1"} 33
+dispatch_reservation_duration_seconds_bucket{result="success",le="+Inf"} 33
+dispatch_reservation_duration_seconds_sum{result="success"} 0.0021319229999999995
+dispatch_reservation_duration_seconds_count{result="success"} 33
+# HELP driver_offers_total Total driver offers
+# TYPE driver_offers_total counter
+driver_offers_total{delivery_status="offered"} 33
+driver_offers_total{delivery_status="reserve_skipped"} 4
+driver_offers_total{delivery_status="routed"} 33
+# HELP driver_responses_total Total driver responses
+# TYPE driver_responses_total counter
+driver_responses_total{type="accepted"} 11
+# HELP event_transaction_duration_seconds Event transaction processing including connection wait and commit
+# TYPE event_transaction_duration_seconds histogram
+event_transaction_duration_seconds_bucket{event_type="driver.accepted",le="0.001"} 0
+event_transaction_duration_seconds_bucket{event_type="driver.accepted",le="0.002"} 0
+event_transaction_duration_seconds_bucket{event_type="driver.accepted",le="0.004"} 2
+event_transaction_duration_seconds_bucket{event_type="driver.accepted",le="0.008"} 10
+event_transaction_duration_seconds_bucket{event_type="driver.accepted",le="0.016"} 10
+event_transaction_duration_seconds_bucket{event_type="driver.accepted",le="0.032"} 11
+event_transaction_duration_seconds_bucket{event_type="driver.accepted",le="0.064"} 11
+event_transaction_duration_seconds_bucket{event_type="driver.accepted",le="0.128"} 11
+event_transaction_duration_seconds_bucket{event_type="driver.accepted",le="0.256"} 11
+event_transaction_duration_seconds_bucket{event_type="driver.accepted",le="0.512"} 11
+event_transaction_duration_seconds_bucket{event_type="driver.accepted",le="1.024"} 11
+event_transaction_duration_seconds_bucket{event_type="driver.accepted",le="2.048"} 11
+event_transaction_duration_seconds_bucket{event_type="driver.accepted",le="4.096"} 11
+event_transaction_duration_seconds_bucket{event_type="driver.accepted",le="8.192"} 11
+event_transaction_duration_seconds_bucket{event_type="driver.accepted",le="16.384"} 11
+event_transaction_duration_seconds_bucket{event_type="driver.accepted",le="+Inf"} 11
+event_transaction_duration_seconds_sum{event_type="driver.accepted"} 0.06543853399999999
+event_transaction_duration_seconds_count{event_type="driver.accepted"} 11
+event_transaction_duration_seconds_bucket{event_type="matching.started",le="0.001"} 0
+event_transaction_duration_seconds_bucket{event_type="matching.started",le="0.002"} 0
+event_transaction_duration_seconds_bucket{event_type="matching.started",le="0.004"} 0
+event_transaction_duration_seconds_bucket{event_type="matching.started",le="0.008"} 4
+event_transaction_duration_seconds_bucket{event_type="matching.started",le="0.016"} 9
+event_transaction_duration_seconds_bucket{event_type="matching.started",le="0.032"} 11
+event_transaction_duration_seconds_bucket{event_type="matching.started",le="0.064"} 11
+event_transaction_duration_seconds_bucket{event_type="matching.started",le="0.128"} 11
+event_transaction_duration_seconds_bucket{event_type="matching.started",le="0.256"} 11
+event_transaction_duration_seconds_bucket{event_type="matching.started",le="0.512"} 11
+event_transaction_duration_seconds_bucket{event_type="matching.started",le="1.024"} 11
+event_transaction_duration_seconds_bucket{event_type="matching.started",le="2.048"} 11
+event_transaction_duration_seconds_bucket{event_type="matching.started",le="4.096"} 11
+event_transaction_duration_seconds_bucket{event_type="matching.started",le="8.192"} 11
+event_transaction_duration_seconds_bucket{event_type="matching.started",le="16.384"} 11
+event_transaction_duration_seconds_bucket{event_type="matching.started",le="+Inf"} 11
+event_transaction_duration_seconds_sum{event_type="matching.started"} 0.110173611
+event_transaction_duration_seconds_count{event_type="matching.started"} 11
+event_transaction_duration_seconds_bucket{event_type="ride.requested",le="0.001"} 3
+event_transaction_duration_seconds_bucket{event_type="ride.requested",le="0.002"} 11
+event_transaction_duration_seconds_bucket{event_type="ride.requested",le="0.004"} 11
+event_transaction_duration_seconds_bucket{event_type="ride.requested",le="0.008"} 11
+event_transaction_duration_seconds_bucket{event_type="ride.requested",le="0.016"} 11
+event_transaction_duration_seconds_bucket{event_type="ride.requested",le="0.032"} 11
+event_transaction_duration_seconds_bucket{event_type="ride.requested",le="0.064"} 11
+event_transaction_duration_seconds_bucket{event_type="ride.requested",le="0.128"} 11
+event_transaction_duration_seconds_bucket{event_type="ride.requested",le="0.256"} 11
+event_transaction_duration_seconds_bucket{event_type="ride.requested",le="0.512"} 11
+event_transaction_duration_seconds_bucket{event_type="ride.requested",le="1.024"} 11
+event_transaction_duration_seconds_bucket{event_type="ride.requested",le="2.048"} 11
+event_transaction_duration_seconds_bucket{event_type="ride.requested",le="4.096"} 11
+event_transaction_duration_seconds_bucket{event_type="ride.requested",le="8.192"} 11
+event_transaction_duration_seconds_bucket{event_type="ride.requested",le="16.384"} 11
+event_transaction_duration_seconds_bucket{event_type="ride.requested",le="+Inf"} 11
+event_transaction_duration_seconds_sum{event_type="ride.requested"} 0.013132406
+event_transaction_duration_seconds_count{event_type="ride.requested"} 11
+# HELP go_gc_duration_seconds A summary of the wall-time pause (stop-the-world) duration in garbage collection cycles.
+# TYPE go_gc_duration_seconds summary
+go_gc_duration_seconds{quantile="0"} 2.6636e-05
+go_gc_duration_seconds{quantile="0.25"} 3.2978e-05
+go_gc_duration_seconds{quantile="0.5"} 4.9253e-05
+go_gc_duration_seconds{quantile="0.75"} 7.004e-05
+go_gc_duration_seconds{quantile="1"} 0.000284768
+go_gc_duration_seconds_sum 0.00097995
+go_gc_duration_seconds_count 14
+# HELP go_gc_gogc_percent Heap size target percentage configured by the user, otherwise 100. This value is set by the GOGC environment variable, and the runtime/debug.SetGCPercent function. Sourced from /gc/gogc:percent.
+# TYPE go_gc_gogc_percent gauge
+go_gc_gogc_percent 100
+# HELP go_gc_gomemlimit_bytes Go runtime memory limit configured by the user, otherwise math.MaxInt64. This value is set by the GOMEMLIMIT environment variable, and the runtime/debug.SetMemoryLimit function. Sourced from /gc/gomemlimit:bytes.
+# TYPE go_gc_gomemlimit_bytes gauge
+go_gc_gomemlimit_bytes 9.223372036854776e+18
+# HELP go_goroutines Number of goroutines that currently exist.
+# TYPE go_goroutines gauge
+go_goroutines 27
+# HELP go_info Information about the Go environment.
+# TYPE go_info gauge
+go_info{version="go1.26.12"} 1
+# HELP go_memstats_alloc_bytes Number of bytes allocated in heap and currently in use. Equals to /memory/classes/heap/objects:bytes.
+# TYPE go_memstats_alloc_bytes gauge
+go_memstats_alloc_bytes 5.054336e+06
+# HELP go_memstats_alloc_bytes_total Total number of bytes allocated in heap until now, even if released already. Equals to /gc/heap/allocs:bytes.
+# TYPE go_memstats_alloc_bytes_total counter
+go_memstats_alloc_bytes_total 4.5481296e+07
+# HELP go_memstats_buck_hash_sys_bytes Number of bytes used by the profiling bucket hash table. Equals to /memory/classes/profiling/buckets:bytes.
+# TYPE go_memstats_buck_hash_sys_bytes gauge
+go_memstats_buck_hash_sys_bytes 1.472403e+06
+# HELP go_memstats_frees_total Total number of heap objects frees. Equals to /gc/heap/frees:objects + /gc/heap/tiny/allocs:objects.
+# TYPE go_memstats_frees_total counter
+go_memstats_frees_total 593381
+# HELP go_memstats_gc_sys_bytes Number of bytes used for garbage collection system metadata. Equals to /memory/classes/metadata/other:bytes.
+# TYPE go_memstats_gc_sys_bytes gauge
+go_memstats_gc_sys_bytes 3.746544e+06
+# HELP go_memstats_heap_alloc_bytes Number of heap bytes allocated and currently in use, same as go_memstats_alloc_bytes. Equals to /memory/classes/heap/objects:bytes.
+# TYPE go_memstats_heap_alloc_bytes gauge
+go_memstats_heap_alloc_bytes 5.054336e+06
+# HELP go_memstats_heap_idle_bytes Number of heap bytes waiting to be used. Equals to /memory/classes/heap/released:bytes + /memory/classes/heap/free:bytes.
+# TYPE go_memstats_heap_idle_bytes gauge
+go_memstats_heap_idle_bytes 1.0584064e+07
+# HELP go_memstats_heap_inuse_bytes Number of heap bytes that are in use. Equals to /memory/classes/heap/objects:bytes + /memory/classes/heap/unused:bytes
+# TYPE go_memstats_heap_inuse_bytes gauge
+go_memstats_heap_inuse_bytes 8.650752e+06
+# HELP go_memstats_heap_objects Number of currently allocated objects. Equals to /gc/heap/objects:objects.
+# TYPE go_memstats_heap_objects gauge
+go_memstats_heap_objects 19061
+# HELP go_memstats_heap_released_bytes Number of heap bytes released to OS. Equals to /memory/classes/heap/released:bytes.
+# TYPE go_memstats_heap_released_bytes gauge
+go_memstats_heap_released_bytes 6.701056e+06
+# HELP go_memstats_heap_sys_bytes Number of heap bytes obtained from system. Equals to /memory/classes/heap/objects:bytes + /memory/classes/heap/unused:bytes + /memory/classes/heap/released:bytes + /memory/classes/heap/free:bytes.
+# TYPE go_memstats_heap_sys_bytes gauge
+go_memstats_heap_sys_bytes 1.9234816e+07
+# HELP go_memstats_last_gc_time_seconds Number of seconds since 1970 of last garbage collection.
+# TYPE go_memstats_last_gc_time_seconds gauge
+go_memstats_last_gc_time_seconds 1.7972577101169162e+09
+# HELP go_memstats_mallocs_total Total number of heap objects allocated, both live and gc-ed. Semantically a counter version for go_memstats_heap_objects gauge. Equals to /gc/heap/allocs:objects + /gc/heap/tiny/allocs:objects.
+# TYPE go_memstats_mallocs_total counter
+go_memstats_mallocs_total 612442
+# HELP go_memstats_mcache_inuse_bytes Number of bytes in use by mcache structures. Equals to /memory/classes/metadata/mcache/inuse:bytes.
+# TYPE go_memstats_mcache_inuse_bytes gauge
+go_memstats_mcache_inuse_bytes 36736
+# HELP go_memstats_mcache_sys_bytes Number of bytes used for mcache structures obtained from system. Equals to /memory/classes/metadata/mcache/inuse:bytes + /memory/classes/metadata/mcache/free:bytes.
+# TYPE go_memstats_mcache_sys_bytes gauge
+go_memstats_mcache_sys_bytes 48216
+# HELP go_memstats_mspan_inuse_bytes Number of bytes in use by mspan structures. Equals to /memory/classes/metadata/mspan/inuse:bytes.
+# TYPE go_memstats_mspan_inuse_bytes gauge
+go_memstats_mspan_inuse_bytes 255200
+# HELP go_memstats_mspan_sys_bytes Number of bytes used for mspan structures obtained from system. Equals to /memory/classes/metadata/mspan/inuse:bytes + /memory/classes/metadata/mspan/free:bytes.
+# TYPE go_memstats_mspan_sys_bytes gauge
+go_memstats_mspan_sys_bytes 293760
+# HELP go_memstats_next_gc_bytes Number of heap bytes when next garbage collection will take place. Equals to /gc/heap/goal:bytes.
+# TYPE go_memstats_next_gc_bytes gauge
+go_memstats_next_gc_bytes 1.034393e+07
+# HELP go_memstats_other_sys_bytes Number of bytes used for other system allocations. Equals to /memory/classes/other:bytes.
+# TYPE go_memstats_other_sys_bytes gauge
+go_memstats_other_sys_bytes 3.546797e+06
+# HELP go_memstats_stack_inuse_bytes Number of bytes obtained from system for stack allocator in non-CGO environments. Equals to /memory/classes/heap/stacks:bytes.
+# TYPE go_memstats_stack_inuse_bytes gauge
+go_memstats_stack_inuse_bytes 1.736704e+06
+# HELP go_memstats_stack_sys_bytes Number of bytes obtained from system for stack allocator. Equals to /memory/classes/heap/stacks:bytes + /memory/classes/os-stacks:bytes.
+# TYPE go_memstats_stack_sys_bytes gauge
+go_memstats_stack_sys_bytes 1.736704e+06
+# HELP go_memstats_sys_bytes Number of bytes obtained from system. Equals to /memory/classes/total:byte.
+# TYPE go_memstats_sys_bytes gauge
+go_memstats_sys_bytes 3.007924e+07
+# HELP go_sched_gomaxprocs_threads The current runtime.GOMAXPROCS setting, or the number of operating system threads that can execute user-level Go code simultaneously. Sourced from /sched/gomaxprocs:threads.
+# TYPE go_sched_gomaxprocs_threads gauge
+go_sched_gomaxprocs_threads 16
+# HELP go_threads Number of OS threads created.
+# TYPE go_threads gauge
+go_threads 21
+# HELP h3_indexed_drivers Current number of indexed drivers
+# TYPE h3_indexed_drivers gauge
+h3_indexed_drivers 0
+# HELP h3_lookup_cell_count Number of H3 cells searched
+# TYPE h3_lookup_cell_count histogram
+h3_lookup_cell_count_bucket{le="1"} 0
+h3_lookup_cell_count_bucket{le="7"} 11
+h3_lookup_cell_count_bucket{le="19"} 11
+h3_lookup_cell_count_bucket{le="37"} 11
+h3_lookup_cell_count_bucket{le="61"} 11
+h3_lookup_cell_count_bucket{le="91"} 11
+h3_lookup_cell_count_bucket{le="+Inf"} 11
+h3_lookup_cell_count_sum 22
+h3_lookup_cell_count_count 11
+# HELP h3_lookup_duration_seconds H3 driver lookup duration
+# TYPE h3_lookup_duration_seconds histogram
+h3_lookup_duration_seconds_bucket{le="0.005"} 0
+h3_lookup_duration_seconds_bucket{le="0.01"} 0
+h3_lookup_duration_seconds_bucket{le="0.025"} 0
+h3_lookup_duration_seconds_bucket{le="0.05"} 0
+h3_lookup_duration_seconds_bucket{le="0.1"} 0
+h3_lookup_duration_seconds_bucket{le="0.25"} 0
+h3_lookup_duration_seconds_bucket{le="0.5"} 0
+h3_lookup_duration_seconds_bucket{le="1"} 0
+h3_lookup_duration_seconds_bucket{le="2.5"} 0
+h3_lookup_duration_seconds_bucket{le="5"} 0
+h3_lookup_duration_seconds_bucket{le="10"} 0
+h3_lookup_duration_seconds_bucket{le="+Inf"} 0
+h3_lookup_duration_seconds_sum 0
+h3_lookup_duration_seconds_count 0
+# HELP h3_lookup_result_count Drivers returned by H3 lookup
+# TYPE h3_lookup_result_count histogram
+h3_lookup_result_count_bucket{le="0"} 0
+h3_lookup_result_count_bucket{le="1"} 0
+h3_lookup_result_count_bucket{le="5"} 0
+h3_lookup_result_count_bucket{le="10"} 0
+h3_lookup_result_count_bucket{le="20"} 0
+h3_lookup_result_count_bucket{le="50"} 11
+h3_lookup_result_count_bucket{le="100"} 11
+h3_lookup_result_count_bucket{le="200"} 11
+h3_lookup_result_count_bucket{le="+Inf"} 11
+h3_lookup_result_count_sum 330
+h3_lookup_result_count_count 11
+# HELP h3_search_rings_visited Number of H3 rings visited during candidate discovery
+# TYPE h3_search_rings_visited histogram
+h3_search_rings_visited_bucket{le="0"} 0
+h3_search_rings_visited_bucket{le="1"} 11
+h3_search_rings_visited_bucket{le="2"} 11
+h3_search_rings_visited_bucket{le="3"} 11
+h3_search_rings_visited_bucket{le="4"} 11
+h3_search_rings_visited_bucket{le="5"} 11
+h3_search_rings_visited_bucket{le="8"} 11
+h3_search_rings_visited_bucket{le="10"} 11
+h3_search_rings_visited_bucket{le="+Inf"} 11
+h3_search_rings_visited_sum 11
+h3_search_rings_visited_count 11
+# HELP heartbeat_recoveries_total Total stale driver heartbeat recoveries
+# TYPE heartbeat_recoveries_total counter
+heartbeat_recoveries_total{result="success"} 60
+# HELP heartbeat_recovery_duration_seconds Heartbeat recovery scan duration
+# TYPE heartbeat_recovery_duration_seconds histogram
+heartbeat_recovery_duration_seconds_bucket{le="0.005"} 9
+heartbeat_recovery_duration_seconds_bucket{le="0.01"} 20
+heartbeat_recovery_duration_seconds_bucket{le="0.025"} 21
+heartbeat_recovery_duration_seconds_bucket{le="0.05"} 21
+heartbeat_recovery_duration_seconds_bucket{le="0.1"} 21
+heartbeat_recovery_duration_seconds_bucket{le="0.25"} 21
+heartbeat_recovery_duration_seconds_bucket{le="0.5"} 22
+heartbeat_recovery_duration_seconds_bucket{le="1"} 22
+heartbeat_recovery_duration_seconds_bucket{le="2.5"} 22
+heartbeat_recovery_duration_seconds_bucket{le="5"} 22
+heartbeat_recovery_duration_seconds_bucket{le="10"} 22
+heartbeat_recovery_duration_seconds_bucket{le="+Inf"} 22
+heartbeat_recovery_duration_seconds_sum 0.48390505100000003
+heartbeat_recovery_duration_seconds_count 22
+# HELP heartbeat_recovery_scans_total Total heartbeat recovery scans
+# TYPE heartbeat_recovery_scans_total counter
+heartbeat_recovery_scans_total{result="success"} 22
+# HELP hot_cells_active_total Current count of active hot and warm cells
+# TYPE hot_cells_active_total gauge
+hot_cells_active_total{status="hot"} 0
+hot_cells_active_total{status="warm"} 0
+# HELP kafka_consumer_event_processing_duration_seconds Processing duration through source commit
+# TYPE kafka_consumer_event_processing_duration_seconds histogram
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="driver.accepted",le="0.005"} 6
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="driver.accepted",le="0.01"} 10
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="driver.accepted",le="0.025"} 11
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="driver.accepted",le="0.05"} 11
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="driver.accepted",le="0.1"} 11
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="driver.accepted",le="0.25"} 11
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="driver.accepted",le="0.5"} 11
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="driver.accepted",le="1"} 11
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="driver.accepted",le="2.5"} 11
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="driver.accepted",le="5"} 11
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="driver.accepted",le="10"} 11
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="driver.accepted",le="+Inf"} 11
+kafka_consumer_event_processing_duration_seconds_sum{event_type="driver.accepted"} 0.06876075300000001
+kafka_consumer_event_processing_duration_seconds_count{event_type="driver.accepted"} 11
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="driver.offered",le="0.005"} 33
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="driver.offered",le="0.01"} 33
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="driver.offered",le="0.025"} 33
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="driver.offered",le="0.05"} 33
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="driver.offered",le="0.1"} 33
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="driver.offered",le="0.25"} 33
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="driver.offered",le="0.5"} 33
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="driver.offered",le="1"} 33
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="driver.offered",le="2.5"} 33
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="driver.offered",le="5"} 33
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="driver.offered",le="10"} 33
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="driver.offered",le="+Inf"} 33
+kafka_consumer_event_processing_duration_seconds_sum{event_type="driver.offered"} 0.09006719299999998
+kafka_consumer_event_processing_duration_seconds_count{event_type="driver.offered"} 33
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="driver.offline",le="0.005"} 266
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="driver.offline",le="0.01"} 266
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="driver.offline",le="0.025"} 266
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="driver.offline",le="0.05"} 266
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="driver.offline",le="0.1"} 266
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="driver.offline",le="0.25"} 266
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="driver.offline",le="0.5"} 266
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="driver.offline",le="1"} 266
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="driver.offline",le="2.5"} 266
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="driver.offline",le="5"} 266
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="driver.offline",le="10"} 266
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="driver.offline",le="+Inf"} 266
+kafka_consumer_event_processing_duration_seconds_sum{event_type="driver.offline"} 0.2994090359999999
+kafka_consumer_event_processing_duration_seconds_count{event_type="driver.offline"} 266
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="driver.online",le="0.005"} 263
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="driver.online",le="0.01"} 263
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="driver.online",le="0.025"} 276
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="driver.online",le="0.05"} 276
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="driver.online",le="0.1"} 276
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="driver.online",le="0.25"} 276
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="driver.online",le="0.5"} 276
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="driver.online",le="1"} 276
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="driver.online",le="2.5"} 276
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="driver.online",le="5"} 276
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="driver.online",le="10"} 276
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="driver.online",le="+Inf"} 276
+kafka_consumer_event_processing_duration_seconds_sum{event_type="driver.online"} 0.49563723899999995
+kafka_consumer_event_processing_duration_seconds_count{event_type="driver.online"} 276
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="matching.started",le="0.005"} 0
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="matching.started",le="0.01"} 7
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="matching.started",le="0.025"} 11
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="matching.started",le="0.05"} 11
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="matching.started",le="0.1"} 11
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="matching.started",le="0.25"} 11
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="matching.started",le="0.5"} 11
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="matching.started",le="1"} 11
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="matching.started",le="2.5"} 11
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="matching.started",le="5"} 11
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="matching.started",le="10"} 11
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="matching.started",le="+Inf"} 11
+kafka_consumer_event_processing_duration_seconds_sum{event_type="matching.started"} 0.113694458
+kafka_consumer_event_processing_duration_seconds_count{event_type="matching.started"} 11
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="ride.accepted",le="0.005"} 11
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="ride.accepted",le="0.01"} 11
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="ride.accepted",le="0.025"} 11
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="ride.accepted",le="0.05"} 11
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="ride.accepted",le="0.1"} 11
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="ride.accepted",le="0.25"} 11
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="ride.accepted",le="0.5"} 11
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="ride.accepted",le="1"} 11
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="ride.accepted",le="2.5"} 11
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="ride.accepted",le="5"} 11
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="ride.accepted",le="10"} 11
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="ride.accepted",le="+Inf"} 11
+kafka_consumer_event_processing_duration_seconds_sum{event_type="ride.accepted"} 0.022720306000000003
+kafka_consumer_event_processing_duration_seconds_count{event_type="ride.accepted"} 11
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="ride.requested",le="0.005"} 11
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="ride.requested",le="0.01"} 11
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="ride.requested",le="0.025"} 11
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="ride.requested",le="0.05"} 11
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="ride.requested",le="0.1"} 11
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="ride.requested",le="0.25"} 11
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="ride.requested",le="0.5"} 11
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="ride.requested",le="1"} 11
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="ride.requested",le="2.5"} 11
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="ride.requested",le="5"} 11
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="ride.requested",le="10"} 11
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="ride.requested",le="+Inf"} 11
+kafka_consumer_event_processing_duration_seconds_sum{event_type="ride.requested"} 0.025024114999999996
+kafka_consumer_event_processing_duration_seconds_count{event_type="ride.requested"} 11
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="unknown",le="0.005"} 33
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="unknown",le="0.01"} 33
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="unknown",le="0.025"} 33
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="unknown",le="0.05"} 33
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="unknown",le="0.1"} 33
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="unknown",le="0.25"} 33
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="unknown",le="0.5"} 33
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="unknown",le="1"} 33
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="unknown",le="2.5"} 33
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="unknown",le="5"} 33
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="unknown",le="10"} 33
+kafka_consumer_event_processing_duration_seconds_bucket{event_type="unknown",le="+Inf"} 33
+kafka_consumer_event_processing_duration_seconds_sum{event_type="unknown"} 0.038704313000000004
+kafka_consumer_event_processing_duration_seconds_count{event_type="unknown"} 33
+# HELP kafka_consumer_offset_commit_failures_total Source offset commit failures
+# TYPE kafka_consumer_offset_commit_failures_total counter
+kafka_consumer_offset_commit_failures_total 0
+# HELP kafka_events_processed_total Kafka events processed
+# TYPE kafka_events_processed_total counter
+kafka_events_processed_total{event_type="driver.accepted",result="success"} 11
+kafka_events_processed_total{event_type="driver.offered",result="success"} 33
+kafka_events_processed_total{event_type="driver.offline",result="success"} 266
+kafka_events_processed_total{event_type="driver.online",result="success"} 276
+kafka_events_processed_total{event_type="matching.started",result="success"} 11
+kafka_events_processed_total{event_type="ride.accepted",result="success"} 11
+kafka_events_processed_total{event_type="ride.requested",result="success"} 11
+kafka_events_processed_total{event_type="unknown",result="success"} 33
+# HELP kafka_handler_duration_seconds One Kafka handler attempt before offset commit
+# TYPE kafka_handler_duration_seconds histogram
+kafka_handler_duration_seconds_bucket{event_type="driver.accepted",le="0.001"} 0
+kafka_handler_duration_seconds_bucket{event_type="driver.accepted",le="0.002"} 0
+kafka_handler_duration_seconds_bucket{event_type="driver.accepted",le="0.004"} 2
+kafka_handler_duration_seconds_bucket{event_type="driver.accepted",le="0.008"} 10
+kafka_handler_duration_seconds_bucket{event_type="driver.accepted",le="0.016"} 10
+kafka_handler_duration_seconds_bucket{event_type="driver.accepted",le="0.032"} 11
+kafka_handler_duration_seconds_bucket{event_type="driver.accepted",le="0.064"} 11
+kafka_handler_duration_seconds_bucket{event_type="driver.accepted",le="0.128"} 11
+kafka_handler_duration_seconds_bucket{event_type="driver.accepted",le="0.256"} 11
+kafka_handler_duration_seconds_bucket{event_type="driver.accepted",le="0.512"} 11
+kafka_handler_duration_seconds_bucket{event_type="driver.accepted",le="1.024"} 11
+kafka_handler_duration_seconds_bucket{event_type="driver.accepted",le="2.048"} 11
+kafka_handler_duration_seconds_bucket{event_type="driver.accepted",le="4.096"} 11
+kafka_handler_duration_seconds_bucket{event_type="driver.accepted",le="8.192"} 11
+kafka_handler_duration_seconds_bucket{event_type="driver.accepted",le="16.384"} 11
+kafka_handler_duration_seconds_bucket{event_type="driver.accepted",le="+Inf"} 11
+kafka_handler_duration_seconds_sum{event_type="driver.accepted"} 0.065621337
+kafka_handler_duration_seconds_count{event_type="driver.accepted"} 11
+kafka_handler_duration_seconds_bucket{event_type="driver.offered",le="0.001"} 0
+kafka_handler_duration_seconds_bucket{event_type="driver.offered",le="0.002"} 4
+kafka_handler_duration_seconds_bucket{event_type="driver.offered",le="0.004"} 33
+kafka_handler_duration_seconds_bucket{event_type="driver.offered",le="0.008"} 33
+kafka_handler_duration_seconds_bucket{event_type="driver.offered",le="0.016"} 33
+kafka_handler_duration_seconds_bucket{event_type="driver.offered",le="0.032"} 33
+kafka_handler_duration_seconds_bucket{event_type="driver.offered",le="0.064"} 33
+kafka_handler_duration_seconds_bucket{event_type="driver.offered",le="0.128"} 33
+kafka_handler_duration_seconds_bucket{event_type="driver.offered",le="0.256"} 33
+kafka_handler_duration_seconds_bucket{event_type="driver.offered",le="0.512"} 33
+kafka_handler_duration_seconds_bucket{event_type="driver.offered",le="1.024"} 33
+kafka_handler_duration_seconds_bucket{event_type="driver.offered",le="2.048"} 33
+kafka_handler_duration_seconds_bucket{event_type="driver.offered",le="4.096"} 33
+kafka_handler_duration_seconds_bucket{event_type="driver.offered",le="8.192"} 33
+kafka_handler_duration_seconds_bucket{event_type="driver.offered",le="16.384"} 33
+kafka_handler_duration_seconds_bucket{event_type="driver.offered",le="+Inf"} 33
+kafka_handler_duration_seconds_sum{event_type="driver.offered"} 0.08074359899999999
+kafka_handler_duration_seconds_count{event_type="driver.offered"} 33
+kafka_handler_duration_seconds_bucket{event_type="driver.offline",le="0.001"} 210
+kafka_handler_duration_seconds_bucket{event_type="driver.offline",le="0.002"} 260
+kafka_handler_duration_seconds_bucket{event_type="driver.offline",le="0.004"} 266
+kafka_handler_duration_seconds_bucket{event_type="driver.offline",le="0.008"} 266
+kafka_handler_duration_seconds_bucket{event_type="driver.offline",le="0.016"} 266
+kafka_handler_duration_seconds_bucket{event_type="driver.offline",le="0.032"} 266
+kafka_handler_duration_seconds_bucket{event_type="driver.offline",le="0.064"} 266
+kafka_handler_duration_seconds_bucket{event_type="driver.offline",le="0.128"} 266
+kafka_handler_duration_seconds_bucket{event_type="driver.offline",le="0.256"} 266
+kafka_handler_duration_seconds_bucket{event_type="driver.offline",le="0.512"} 266
+kafka_handler_duration_seconds_bucket{event_type="driver.offline",le="1.024"} 266
+kafka_handler_duration_seconds_bucket{event_type="driver.offline",le="2.048"} 266
+kafka_handler_duration_seconds_bucket{event_type="driver.offline",le="4.096"} 266
+kafka_handler_duration_seconds_bucket{event_type="driver.offline",le="8.192"} 266
+kafka_handler_duration_seconds_bucket{event_type="driver.offline",le="16.384"} 266
+kafka_handler_duration_seconds_bucket{event_type="driver.offline",le="+Inf"} 266
+kafka_handler_duration_seconds_sum{event_type="driver.offline"} 0.24605684299999991
+kafka_handler_duration_seconds_count{event_type="driver.offline"} 266
+kafka_handler_duration_seconds_bucket{event_type="driver.online",le="0.001"} 163
+kafka_handler_duration_seconds_bucket{event_type="driver.online",le="0.002"} 263
+kafka_handler_duration_seconds_bucket{event_type="driver.online",le="0.004"} 263
+kafka_handler_duration_seconds_bucket{event_type="driver.online",le="0.008"} 263
+kafka_handler_duration_seconds_bucket{event_type="driver.online",le="0.016"} 275
+kafka_handler_duration_seconds_bucket{event_type="driver.online",le="0.032"} 276
+kafka_handler_duration_seconds_bucket{event_type="driver.online",le="0.064"} 276
+kafka_handler_duration_seconds_bucket{event_type="driver.online",le="0.128"} 276
+kafka_handler_duration_seconds_bucket{event_type="driver.online",le="0.256"} 276
+kafka_handler_duration_seconds_bucket{event_type="driver.online",le="0.512"} 276
+kafka_handler_duration_seconds_bucket{event_type="driver.online",le="1.024"} 276
+kafka_handler_duration_seconds_bucket{event_type="driver.online",le="2.048"} 276
+kafka_handler_duration_seconds_bucket{event_type="driver.online",le="4.096"} 276
+kafka_handler_duration_seconds_bucket{event_type="driver.online",le="8.192"} 276
+kafka_handler_duration_seconds_bucket{event_type="driver.online",le="16.384"} 276
+kafka_handler_duration_seconds_bucket{event_type="driver.online",le="+Inf"} 276
+kafka_handler_duration_seconds_sum{event_type="driver.online"} 0.41724949999999983
+kafka_handler_duration_seconds_count{event_type="driver.online"} 276
+kafka_handler_duration_seconds_bucket{event_type="matching.started",le="0.001"} 0
+kafka_handler_duration_seconds_bucket{event_type="matching.started",le="0.002"} 0
+kafka_handler_duration_seconds_bucket{event_type="matching.started",le="0.004"} 0
+kafka_handler_duration_seconds_bucket{event_type="matching.started",le="0.008"} 4
+kafka_handler_duration_seconds_bucket{event_type="matching.started",le="0.016"} 9
+kafka_handler_duration_seconds_bucket{event_type="matching.started",le="0.032"} 11
+kafka_handler_duration_seconds_bucket{event_type="matching.started",le="0.064"} 11
+kafka_handler_duration_seconds_bucket{event_type="matching.started",le="0.128"} 11
+kafka_handler_duration_seconds_bucket{event_type="matching.started",le="0.256"} 11
+kafka_handler_duration_seconds_bucket{event_type="matching.started",le="0.512"} 11
+kafka_handler_duration_seconds_bucket{event_type="matching.started",le="1.024"} 11
+kafka_handler_duration_seconds_bucket{event_type="matching.started",le="2.048"} 11
+kafka_handler_duration_seconds_bucket{event_type="matching.started",le="4.096"} 11
+kafka_handler_duration_seconds_bucket{event_type="matching.started",le="8.192"} 11
+kafka_handler_duration_seconds_bucket{event_type="matching.started",le="16.384"} 11
+kafka_handler_duration_seconds_bucket{event_type="matching.started",le="+Inf"} 11
+kafka_handler_duration_seconds_sum{event_type="matching.started"} 0.110335518
+kafka_handler_duration_seconds_count{event_type="matching.started"} 11
+kafka_handler_duration_seconds_bucket{event_type="ride.accepted",le="0.001"} 0
+kafka_handler_duration_seconds_bucket{event_type="ride.accepted",le="0.002"} 5
+kafka_handler_duration_seconds_bucket{event_type="ride.accepted",le="0.004"} 11
+kafka_handler_duration_seconds_bucket{event_type="ride.accepted",le="0.008"} 11
+kafka_handler_duration_seconds_bucket{event_type="ride.accepted",le="0.016"} 11
+kafka_handler_duration_seconds_bucket{event_type="ride.accepted",le="0.032"} 11
+kafka_handler_duration_seconds_bucket{event_type="ride.accepted",le="0.064"} 11
+kafka_handler_duration_seconds_bucket{event_type="ride.accepted",le="0.128"} 11
+kafka_handler_duration_seconds_bucket{event_type="ride.accepted",le="0.256"} 11
+kafka_handler_duration_seconds_bucket{event_type="ride.accepted",le="0.512"} 11
+kafka_handler_duration_seconds_bucket{event_type="ride.accepted",le="1.024"} 11
+kafka_handler_duration_seconds_bucket{event_type="ride.accepted",le="2.048"} 11
+kafka_handler_duration_seconds_bucket{event_type="ride.accepted",le="4.096"} 11
+kafka_handler_duration_seconds_bucket{event_type="ride.accepted",le="8.192"} 11
+kafka_handler_duration_seconds_bucket{event_type="ride.accepted",le="16.384"} 11
+kafka_handler_duration_seconds_bucket{event_type="ride.accepted",le="+Inf"} 11
+kafka_handler_duration_seconds_sum{event_type="ride.accepted"} 0.019733455
+kafka_handler_duration_seconds_count{event_type="ride.accepted"} 11
+kafka_handler_duration_seconds_bucket{event_type="ride.requested",le="0.001"} 0
+kafka_handler_duration_seconds_bucket{event_type="ride.requested",le="0.002"} 6
+kafka_handler_duration_seconds_bucket{event_type="ride.requested",le="0.004"} 11
+kafka_handler_duration_seconds_bucket{event_type="ride.requested",le="0.008"} 11
+kafka_handler_duration_seconds_bucket{event_type="ride.requested",le="0.016"} 11
+kafka_handler_duration_seconds_bucket{event_type="ride.requested",le="0.032"} 11
+kafka_handler_duration_seconds_bucket{event_type="ride.requested",le="0.064"} 11
+kafka_handler_duration_seconds_bucket{event_type="ride.requested",le="0.128"} 11
+kafka_handler_duration_seconds_bucket{event_type="ride.requested",le="0.256"} 11
+kafka_handler_duration_seconds_bucket{event_type="ride.requested",le="0.512"} 11
+kafka_handler_duration_seconds_bucket{event_type="ride.requested",le="1.024"} 11
+kafka_handler_duration_seconds_bucket{event_type="ride.requested",le="2.048"} 11
+kafka_handler_duration_seconds_bucket{event_type="ride.requested",le="4.096"} 11
+kafka_handler_duration_seconds_bucket{event_type="ride.requested",le="8.192"} 11
+kafka_handler_duration_seconds_bucket{event_type="ride.requested",le="16.384"} 11
+kafka_handler_duration_seconds_bucket{event_type="ride.requested",le="+Inf"} 11
+kafka_handler_duration_seconds_sum{event_type="ride.requested"} 0.021887147
+kafka_handler_duration_seconds_count{event_type="ride.requested"} 11
+kafka_handler_duration_seconds_bucket{event_type="unknown",le="0.001"} 22
+kafka_handler_duration_seconds_bucket{event_type="unknown",le="0.002"} 33
+kafka_handler_duration_seconds_bucket{event_type="unknown",le="0.004"} 33
+kafka_handler_duration_seconds_bucket{event_type="unknown",le="0.008"} 33
+kafka_handler_duration_seconds_bucket{event_type="unknown",le="0.016"} 33
+kafka_handler_duration_seconds_bucket{event_type="unknown",le="0.032"} 33
+kafka_handler_duration_seconds_bucket{event_type="unknown",le="0.064"} 33
+kafka_handler_duration_seconds_bucket{event_type="unknown",le="0.128"} 33
+kafka_handler_duration_seconds_bucket{event_type="unknown",le="0.256"} 33
+kafka_handler_duration_seconds_bucket{event_type="unknown",le="0.512"} 33
+kafka_handler_duration_seconds_bucket{event_type="unknown",le="1.024"} 33
+kafka_handler_duration_seconds_bucket{event_type="unknown",le="2.048"} 33
+kafka_handler_duration_seconds_bucket{event_type="unknown",le="4.096"} 33
+kafka_handler_duration_seconds_bucket{event_type="unknown",le="8.192"} 33
+kafka_handler_duration_seconds_bucket{event_type="unknown",le="16.384"} 33
+kafka_handler_duration_seconds_bucket{event_type="unknown",le="+Inf"} 33
+kafka_handler_duration_seconds_sum{event_type="unknown"} 0.030220609000000002
+kafka_handler_duration_seconds_count{event_type="unknown"} 33
+# HELP matching_attempts_total Total matching attempts
+# TYPE matching_attempts_total counter
+matching_attempts_total{result="success"} 11
+# HELP matching_duration_seconds Matching engine duration
+# TYPE matching_duration_seconds histogram
+matching_duration_seconds_bucket{le="0.005"} 0
+matching_duration_seconds_bucket{le="0.01"} 8
+matching_duration_seconds_bucket{le="0.025"} 11
+matching_duration_seconds_bucket{le="0.05"} 11
+matching_duration_seconds_bucket{le="0.1"} 11
+matching_duration_seconds_bucket{le="0.25"} 11
+matching_duration_seconds_bucket{le="0.5"} 11
+matching_duration_seconds_bucket{le="1"} 11
+matching_duration_seconds_bucket{le="2.5"} 11
+matching_duration_seconds_bucket{le="5"} 11
+matching_duration_seconds_bucket{le="10"} 11
+matching_duration_seconds_bucket{le="+Inf"} 11
+matching_duration_seconds_sum 0.10432258
+matching_duration_seconds_count 11
+# HELP offer_expiration_backlog Outstanding offers eligible for deadline recovery
+# TYPE offer_expiration_backlog gauge
+offer_expiration_backlog 0
+# HELP offer_expiration_delay_seconds Delay between offer deadline and durable expiration
+# TYPE offer_expiration_delay_seconds histogram
+offer_expiration_delay_seconds_bucket{le="0.1"} 0
+offer_expiration_delay_seconds_bucket{le="0.2"} 0
+offer_expiration_delay_seconds_bucket{le="0.4"} 0
+offer_expiration_delay_seconds_bucket{le="0.8"} 0
+offer_expiration_delay_seconds_bucket{le="1.6"} 0
+offer_expiration_delay_seconds_bucket{le="3.2"} 0
+offer_expiration_delay_seconds_bucket{le="6.4"} 0
+offer_expiration_delay_seconds_bucket{le="12.8"} 0
+offer_expiration_delay_seconds_bucket{le="25.6"} 0
+offer_expiration_delay_seconds_bucket{le="51.2"} 0
+offer_expiration_delay_seconds_bucket{le="102.4"} 0
+offer_expiration_delay_seconds_bucket{le="204.8"} 0
+offer_expiration_delay_seconds_bucket{le="+Inf"} 0
+offer_expiration_delay_seconds_sum 0
+offer_expiration_delay_seconds_count 0
+# HELP offer_persistence_duration_seconds Offer row and outbox insertion before transaction commit
+# TYPE offer_persistence_duration_seconds histogram
+offer_persistence_duration_seconds_bucket{le="0.0005"} 10
+offer_persistence_duration_seconds_bucket{le="0.001"} 25
+offer_persistence_duration_seconds_bucket{le="0.002"} 32
+offer_persistence_duration_seconds_bucket{le="0.004"} 33
+offer_persistence_duration_seconds_bucket{le="0.008"} 33
+offer_persistence_duration_seconds_bucket{le="0.016"} 33
+offer_persistence_duration_seconds_bucket{le="0.032"} 33
+offer_persistence_duration_seconds_bucket{le="0.064"} 33
+offer_persistence_duration_seconds_bucket{le="0.128"} 33
+offer_persistence_duration_seconds_bucket{le="0.256"} 33
+offer_persistence_duration_seconds_bucket{le="0.512"} 33
+offer_persistence_duration_seconds_bucket{le="1.024"} 33
+offer_persistence_duration_seconds_bucket{le="2.048"} 33
+offer_persistence_duration_seconds_bucket{le="4.096"} 33
+offer_persistence_duration_seconds_bucket{le="+Inf"} 33
+offer_persistence_duration_seconds_sum 0.023789510000000007
+offer_persistence_duration_seconds_count 33
+# HELP offer_route_subscriber_healthy Whether this API process has an active offer route subscription
+# TYPE offer_route_subscriber_healthy gauge
+offer_route_subscriber_healthy 0
+# HELP outbox_claim_age_seconds Age since outbox row insertion at claim, including pre-commit time and clock skew
+# TYPE outbox_claim_age_seconds histogram
+outbox_claim_age_seconds_bucket{le="0.01"} 72
+outbox_claim_age_seconds_bucket{le="0.02"} 150
+outbox_claim_age_seconds_bucket{le="0.04"} 202
+outbox_claim_age_seconds_bucket{le="0.08"} 298
+outbox_claim_age_seconds_bucket{le="0.16"} 438
+outbox_claim_age_seconds_bucket{le="0.32"} 538
+outbox_claim_age_seconds_bucket{le="0.64"} 588
+outbox_claim_age_seconds_bucket{le="1.28"} 588
+outbox_claim_age_seconds_bucket{le="2.56"} 588
+outbox_claim_age_seconds_bucket{le="5.12"} 588
+outbox_claim_age_seconds_bucket{le="10.24"} 588
+outbox_claim_age_seconds_bucket{le="20.48"} 588
+outbox_claim_age_seconds_bucket{le="40.96"} 588
+outbox_claim_age_seconds_bucket{le="+Inf"} 588
+outbox_claim_age_seconds_sum 68.79683774400003
+outbox_claim_age_seconds_count 588
+# HELP outbox_claim_duration_seconds Outbox claim query duration
+# TYPE outbox_claim_duration_seconds histogram
+outbox_claim_duration_seconds_bucket{le="0.0005"} 1744
+outbox_claim_duration_seconds_bucket{le="0.001"} 2701
+outbox_claim_duration_seconds_bucket{le="0.002"} 2763
+outbox_claim_duration_seconds_bucket{le="0.004"} 2772
+outbox_claim_duration_seconds_bucket{le="0.008"} 2775
+outbox_claim_duration_seconds_bucket{le="0.016"} 2780
+outbox_claim_duration_seconds_bucket{le="0.032"} 2780
+outbox_claim_duration_seconds_bucket{le="0.064"} 2780
+outbox_claim_duration_seconds_bucket{le="0.128"} 2781
+outbox_claim_duration_seconds_bucket{le="0.256"} 2781
+outbox_claim_duration_seconds_bucket{le="0.512"} 2781
+outbox_claim_duration_seconds_bucket{le="1.024"} 2781
+outbox_claim_duration_seconds_bucket{le="2.048"} 2781
+outbox_claim_duration_seconds_bucket{le="4.096"} 2781
+outbox_claim_duration_seconds_bucket{le="+Inf"} 2781
+outbox_claim_duration_seconds_sum 1.5310996679999949
+outbox_claim_duration_seconds_count 2781
+# HELP outbox_claimed_total Claimed outbox rows including replays
+# TYPE outbox_claimed_total counter
+outbox_claimed_total 588
+# HELP outbox_due_age_seconds Database-clock age since next_attempt_at at claim; may include precommit, lease and aggregate blocking
+# TYPE outbox_due_age_seconds histogram
+outbox_due_age_seconds_bucket{le="0.001"} 3
+outbox_due_age_seconds_bucket{le="0.002"} 13
+outbox_due_age_seconds_bucket{le="0.005"} 40
+outbox_due_age_seconds_bucket{le="0.01"} 78
+outbox_due_age_seconds_bucket{le="0.02"} 155
+outbox_due_age_seconds_bucket{le="0.05"} 235
+outbox_due_age_seconds_bucket{le="0.075"} 290
+outbox_due_age_seconds_bucket{le="0.1"} 404
+outbox_due_age_seconds_bucket{le="0.15"} 438
+outbox_due_age_seconds_bucket{le="0.25"} 488
+outbox_due_age_seconds_bucket{le="0.5"} 588
+outbox_due_age_seconds_bucket{le="1"} 588
+outbox_due_age_seconds_bucket{le="2"} 588
+outbox_due_age_seconds_bucket{le="5"} 588
+outbox_due_age_seconds_bucket{le="10"} 588
+outbox_due_age_seconds_bucket{le="30"} 588
+outbox_due_age_seconds_bucket{le="60"} 588
+outbox_due_age_seconds_bucket{le="+Inf"} 588
+outbox_due_age_seconds_sum 68.26205600000003
+outbox_due_age_seconds_count 588
+# HELP outbox_eligible_pending Due unclaimed earliest unpublished aggregate rows
+# TYPE outbox_eligible_pending gauge
+outbox_eligible_pending 0
+# HELP outbox_empty_claims_total Claim queries returning no eligible event
+# TYPE outbox_empty_claims_total counter
+outbox_empty_claims_total 2193
+# HELP outbox_finalize_duration_seconds Outbox publication finalization query duration
+# TYPE outbox_finalize_duration_seconds histogram
+outbox_finalize_duration_seconds_bucket{le="0.0005"} 327
+outbox_finalize_duration_seconds_bucket{le="0.001"} 563
+outbox_finalize_duration_seconds_bucket{le="0.002"} 570
+outbox_finalize_duration_seconds_bucket{le="0.004"} 577
+outbox_finalize_duration_seconds_bucket{le="0.008"} 579
+outbox_finalize_duration_seconds_bucket{le="0.016"} 588
+outbox_finalize_duration_seconds_bucket{le="0.032"} 588
+outbox_finalize_duration_seconds_bucket{le="0.064"} 588
+outbox_finalize_duration_seconds_bucket{le="0.128"} 588
+outbox_finalize_duration_seconds_bucket{le="0.256"} 588
+outbox_finalize_duration_seconds_bucket{le="0.512"} 588
+outbox_finalize_duration_seconds_bucket{le="1.024"} 588
+outbox_finalize_duration_seconds_bucket{le="2.048"} 588
+outbox_finalize_duration_seconds_bucket{le="4.096"} 588
+outbox_finalize_duration_seconds_bucket{le="+Inf"} 588
+outbox_finalize_duration_seconds_sum 0.4289930160000002
+outbox_finalize_duration_seconds_count 588
+# HELP outbox_oldest_eligible_age_seconds Due timestamp age of oldest eligible aggregate head
+# TYPE outbox_oldest_eligible_age_seconds gauge
+outbox_oldest_eligible_age_seconds 0
+# HELP outbox_oldest_unpublished_age_seconds Age of the oldest unpublished outbox row
+# TYPE outbox_oldest_unpublished_age_seconds gauge
+outbox_oldest_unpublished_age_seconds 0
+# HELP outbox_pending Outstanding unpublished outbox rows
+# TYPE outbox_pending gauge
+outbox_pending 0
+# HELP outbox_polls_total Outbox RunOnce calls, each reading backlog once
+# TYPE outbox_polls_total counter
+outbox_polls_total 2198
+# HELP outbox_publication_duration_seconds Full synchronous producer call including queue, request acknowledgement and retries
+# TYPE outbox_publication_duration_seconds histogram
+outbox_publication_duration_seconds_bucket{le="0.005"} 588
+outbox_publication_duration_seconds_bucket{le="0.01"} 588
+outbox_publication_duration_seconds_bucket{le="0.025"} 588
+outbox_publication_duration_seconds_bucket{le="0.05"} 588
+outbox_publication_duration_seconds_bucket{le="0.1"} 588
+outbox_publication_duration_seconds_bucket{le="0.25"} 588
+outbox_publication_duration_seconds_bucket{le="0.5"} 588
+outbox_publication_duration_seconds_bucket{le="1"} 588
+outbox_publication_duration_seconds_bucket{le="2.5"} 588
+outbox_publication_duration_seconds_bucket{le="5"} 588
+outbox_publication_duration_seconds_bucket{le="10"} 588
+outbox_publication_duration_seconds_bucket{le="+Inf"} 588
+outbox_publication_duration_seconds_sum 0.14572407999999998
+outbox_publication_duration_seconds_count 588
+# HELP outbox_publication_results_total Outbox claim, publication, and finalization outcomes
+# TYPE outbox_publication_results_total counter
+outbox_publication_results_total{result="published"} 588
+# HELP outbox_retry_attempts_total Outbox claims after a previous attempt
+# TYPE outbox_retry_attempts_total counter
+outbox_retry_attempts_total 0
+# HELP postgres_pool_idle_connections Idle PostgreSQL pool connections
+# TYPE postgres_pool_idle_connections gauge
+postgres_pool_idle_connections 4
+# HELP postgres_pool_in_use_connections In-use PostgreSQL pool connections
+# TYPE postgres_pool_in_use_connections gauge
+postgres_pool_in_use_connections 0
+# HELP postgres_pool_max_open_connections Configured PostgreSQL pool open-connection cap
+# TYPE postgres_pool_max_open_connections gauge
+postgres_pool_max_open_connections 10
+# HELP postgres_pool_open_connections Open PostgreSQL pool connections
+# TYPE postgres_pool_open_connections gauge
+postgres_pool_open_connections 4
+# HELP postgres_pool_wait_count Cumulative PostgreSQL pool waits
+# TYPE postgres_pool_wait_count gauge
+postgres_pool_wait_count 0
+# HELP postgres_pool_wait_duration_seconds Cumulative PostgreSQL pool wait duration
+# TYPE postgres_pool_wait_duration_seconds gauge
+postgres_pool_wait_duration_seconds 0
+# HELP postgres_transaction_duration_seconds Time from successful BeginTx to Commit or Rollback
+# TYPE postgres_transaction_duration_seconds histogram
+postgres_transaction_duration_seconds_bucket{outcome="committed",le="0.001"} 480
+postgres_transaction_duration_seconds_bucket{outcome="committed",le="0.002"} 546
+postgres_transaction_duration_seconds_bucket{outcome="committed",le="0.004"} 549
+postgres_transaction_duration_seconds_bucket{outcome="committed",le="0.008"} 562
+postgres_transaction_duration_seconds_bucket{outcome="committed",le="0.016"} 566
+postgres_transaction_duration_seconds_bucket{outcome="committed",le="0.032"} 569
+postgres_transaction_duration_seconds_bucket{outcome="committed",le="0.064"} 569
+postgres_transaction_duration_seconds_bucket{outcome="committed",le="0.128"} 569
+postgres_transaction_duration_seconds_bucket{outcome="committed",le="0.256"} 569
+postgres_transaction_duration_seconds_bucket{outcome="committed",le="0.512"} 569
+postgres_transaction_duration_seconds_bucket{outcome="committed",le="1.024"} 569
+postgres_transaction_duration_seconds_bucket{outcome="committed",le="2.048"} 569
+postgres_transaction_duration_seconds_bucket{outcome="committed",le="4.096"} 569
+postgres_transaction_duration_seconds_bucket{outcome="committed",le="8.192"} 569
+postgres_transaction_duration_seconds_bucket{outcome="committed",le="16.384"} 569
+postgres_transaction_duration_seconds_bucket{outcome="committed",le="+Inf"} 569
+postgres_transaction_duration_seconds_sum{outcome="committed"} 0.5578695130000004
+postgres_transaction_duration_seconds_count{outcome="committed"} 569
+# HELP process_cpu_seconds_total Total user and system CPU time spent in seconds.
+# TYPE process_cpu_seconds_total counter
+process_cpu_seconds_total 1.77
+# HELP process_max_fds Maximum number of open file descriptors.
+# TYPE process_max_fds gauge
+process_max_fds 524287
+# HELP process_network_receive_bytes_total Number of bytes received by the process over the network.
+# TYPE process_network_receive_bytes_total counter
+process_network_receive_bytes_total 4.574574e+06
+# HELP process_network_transmit_bytes_total Number of bytes sent by the process over the network.
+# TYPE process_network_transmit_bytes_total counter
+process_network_transmit_bytes_total 9.739922e+06
+# HELP process_open_fds Number of open file descriptors.
+# TYPE process_open_fds gauge
+process_open_fds 17
+# HELP process_resident_memory_bytes Resident memory size in bytes.
+# TYPE process_resident_memory_bytes gauge
+process_resident_memory_bytes 4.9811456e+07
+# HELP process_start_time_seconds Start time of the process since unix epoch in seconds.
+# TYPE process_start_time_seconds gauge
+process_start_time_seconds 1.7972574915e+09
+# HELP process_virtual_memory_bytes Virtual memory size in bytes.
+# TYPE process_virtual_memory_bytes gauge
+process_virtual_memory_bytes 2.779353088e+09
+# HELP process_virtual_memory_max_bytes Maximum amount of virtual memory available in bytes.
+# TYPE process_virtual_memory_max_bytes gauge
+process_virtual_memory_max_bytes 1.8446744073709552e+19
+# HELP projection_recovery_duration_seconds Recovery pass duration in seconds
+# TYPE projection_recovery_duration_seconds histogram
+projection_recovery_duration_seconds_bucket{projection="demand",le="0.005"} 0
+projection_recovery_duration_seconds_bucket{projection="demand",le="0.01"} 1
+projection_recovery_duration_seconds_bucket{projection="demand",le="0.025"} 1
+projection_recovery_duration_seconds_bucket{projection="demand",le="0.05"} 1
+projection_recovery_duration_seconds_bucket{projection="demand",le="0.1"} 1
+projection_recovery_duration_seconds_bucket{projection="demand",le="0.25"} 1
+projection_recovery_duration_seconds_bucket{projection="demand",le="0.5"} 1
+projection_recovery_duration_seconds_bucket{projection="demand",le="1"} 1
+projection_recovery_duration_seconds_bucket{projection="demand",le="2.5"} 1
+projection_recovery_duration_seconds_bucket{projection="demand",le="5"} 1
+projection_recovery_duration_seconds_bucket{projection="demand",le="10"} 1
+projection_recovery_duration_seconds_bucket{projection="demand",le="+Inf"} 1
+projection_recovery_duration_seconds_sum{projection="demand"} 0.005570011
+projection_recovery_duration_seconds_count{projection="demand"} 1
+projection_recovery_duration_seconds_bucket{projection="spatial",le="0.005"} 0
+projection_recovery_duration_seconds_bucket{projection="spatial",le="0.01"} 1
+projection_recovery_duration_seconds_bucket{projection="spatial",le="0.025"} 1
+projection_recovery_duration_seconds_bucket{projection="spatial",le="0.05"} 1
+projection_recovery_duration_seconds_bucket{projection="spatial",le="0.1"} 1
+projection_recovery_duration_seconds_bucket{projection="spatial",le="0.25"} 1
+projection_recovery_duration_seconds_bucket{projection="spatial",le="0.5"} 1
+projection_recovery_duration_seconds_bucket{projection="spatial",le="1"} 1
+projection_recovery_duration_seconds_bucket{projection="spatial",le="2.5"} 1
+projection_recovery_duration_seconds_bucket{projection="spatial",le="5"} 1
+projection_recovery_duration_seconds_bucket{projection="spatial",le="10"} 1
+projection_recovery_duration_seconds_bucket{projection="spatial",le="+Inf"} 1
+projection_recovery_duration_seconds_sum{projection="spatial"} 0.007079472
+projection_recovery_duration_seconds_count{projection="spatial"} 1
+# HELP projection_recovery_records_total Records examined or repaired by recovery
+# TYPE projection_recovery_records_total counter
+projection_recovery_records_total{action="examined",projection="demand"} 0
+projection_recovery_records_total{action="examined",projection="spatial"} 0
+projection_recovery_records_total{action="repaired",projection="spatial"} 0
+# HELP projection_recovery_runs_total Recovery passes by projection and outcome
+# TYPE projection_recovery_runs_total counter
+projection_recovery_runs_total{outcome="success",projection="demand"} 1
+projection_recovery_runs_total{outcome="success",projection="spatial"} 1
+# HELP promhttp_metric_handler_requests_in_flight Current number of scrapes being served.
+# TYPE promhttp_metric_handler_requests_in_flight gauge
+promhttp_metric_handler_requests_in_flight 1
+# HELP promhttp_metric_handler_requests_total Total number of scrapes by HTTP status code.
+# TYPE promhttp_metric_handler_requests_total counter
+promhttp_metric_handler_requests_total{code="200"} 1
+promhttp_metric_handler_requests_total{code="500"} 0
+promhttp_metric_handler_requests_total{code="503"} 0
+# HELP realtime_websocket_connections Current driver WebSocket connections on this API process
+# TYPE realtime_websocket_connections gauge
+realtime_websocket_connections 0
+# HELP rideforge_auth_duration_seconds Credential verification and internal account resolution latency.
+# TYPE rideforge_auth_duration_seconds histogram
+rideforge_auth_duration_seconds_bucket{le="0.005"} 0
+rideforge_auth_duration_seconds_bucket{le="0.01"} 0
+rideforge_auth_duration_seconds_bucket{le="0.025"} 0
+rideforge_auth_duration_seconds_bucket{le="0.05"} 0
+rideforge_auth_duration_seconds_bucket{le="0.1"} 0
+rideforge_auth_duration_seconds_bucket{le="0.25"} 0
+rideforge_auth_duration_seconds_bucket{le="0.5"} 0
+rideforge_auth_duration_seconds_bucket{le="1"} 0
+rideforge_auth_duration_seconds_bucket{le="2.5"} 0
+rideforge_auth_duration_seconds_bucket{le="5"} 0
+rideforge_auth_duration_seconds_bucket{le="10"} 0
+rideforge_auth_duration_seconds_bucket{le="+Inf"} 0
+rideforge_auth_duration_seconds_sum 0
+rideforge_auth_duration_seconds_count 0
+# HELP websocket_offer_queue_duration_seconds Time between offer enqueue and WebSocket write pump dequeue
+# TYPE websocket_offer_queue_duration_seconds histogram
+websocket_offer_queue_duration_seconds_bucket{le="0.0001"} 0
+websocket_offer_queue_duration_seconds_bucket{le="0.0002"} 0
+websocket_offer_queue_duration_seconds_bucket{le="0.0004"} 0
+websocket_offer_queue_duration_seconds_bucket{le="0.0008"} 0
+websocket_offer_queue_duration_seconds_bucket{le="0.0016"} 0
+websocket_offer_queue_duration_seconds_bucket{le="0.0032"} 0
+websocket_offer_queue_duration_seconds_bucket{le="0.0064"} 0
+websocket_offer_queue_duration_seconds_bucket{le="0.0128"} 0
+websocket_offer_queue_duration_seconds_bucket{le="0.0256"} 0
+websocket_offer_queue_duration_seconds_bucket{le="0.0512"} 0
+websocket_offer_queue_duration_seconds_bucket{le="0.1024"} 0
+websocket_offer_queue_duration_seconds_bucket{le="0.2048"} 0
+websocket_offer_queue_duration_seconds_bucket{le="0.4096"} 0
+websocket_offer_queue_duration_seconds_bucket{le="0.8192"} 0
+websocket_offer_queue_duration_seconds_bucket{le="1.6384"} 0
+websocket_offer_queue_duration_seconds_bucket{le="+Inf"} 0
+websocket_offer_queue_duration_seconds_sum 0
+websocket_offer_queue_duration_seconds_count 0
+# HELP websocket_offer_write_duration_seconds Offer WebSocket write duration
+# TYPE websocket_offer_write_duration_seconds histogram
+websocket_offer_write_duration_seconds_bucket{le="0.0001"} 0
+websocket_offer_write_duration_seconds_bucket{le="0.0002"} 0
+websocket_offer_write_duration_seconds_bucket{le="0.0004"} 0
+websocket_offer_write_duration_seconds_bucket{le="0.0008"} 0
+websocket_offer_write_duration_seconds_bucket{le="0.0016"} 0
+websocket_offer_write_duration_seconds_bucket{le="0.0032"} 0
+websocket_offer_write_duration_seconds_bucket{le="0.0064"} 0
+websocket_offer_write_duration_seconds_bucket{le="0.0128"} 0
+websocket_offer_write_duration_seconds_bucket{le="0.0256"} 0
+websocket_offer_write_duration_seconds_bucket{le="0.0512"} 0
+websocket_offer_write_duration_seconds_bucket{le="0.1024"} 0
+websocket_offer_write_duration_seconds_bucket{le="0.2048"} 0
+websocket_offer_write_duration_seconds_bucket{le="0.4096"} 0
+websocket_offer_write_duration_seconds_bucket{le="0.8192"} 0
+websocket_offer_write_duration_seconds_bucket{le="1.6384"} 0
+websocket_offer_write_duration_seconds_bucket{le="+Inf"} 0
+websocket_offer_write_duration_seconds_sum 0
+websocket_offer_write_duration_seconds_count 0

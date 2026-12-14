@@ -1,13 +1,28 @@
 # Stage 9 authentication verification
 
-Status: IMPLEMENTED — FINAL LOCAL SECURITY/REPOSITORY VERIFICATION PASSED. Fully guarded performance acceptance is resource-blocked; Stage 9 COMPLETE is not asserted.
+Status: COMPLETE — LOCALLY VERIFIED for the implemented Stage 9 foundation and isolated emulator workload scope. Managed Firebase, mobile OTP, production security and public launch remain pending.
 Verification dates: 2026-12-13–14. No remote CI, paid provisioning, managed Firebase or actual mobile OTP is claimed.
+
+## Continuation checkpoint — 2026-12-14, Linux host
+
+Current branch `staging`, HEAD `40f76b76852f5da305482be3cf5293e3e6cfb442` (`feat(auth): add Firebase identity and authorization foundation`). The repository started this continuation with no staged or unstaged tracked changes; `.serena/` was untracked. Prior Stage 9 implementation and evidence are in HEAD. The earlier Windows resource preflight and failed guarded retry remain historical artifacts, not results from this host.
+
+| Requirement | Implementation status | Previous verification evidence | Remaining action | Final status |
+| --- | --- | --- | --- | --- |
+| Firebase verification, identity mapping, route and resource authorization | Implemented | SDK RSA contract, emulator, PostgreSQL, deployed security and accepted Linux race/coverage artifacts listed below | Retain evidence on unchanged Go source | Locally verified |
+| Driver approval/suspension, durable worker fences, WebSocket expiry/reconnect, Redis loss | Implemented | Final deployed scenario and accepted required-service Linux race/coverage | Retain evidence on unchanged Go source | Locally verified |
+| Native suite, coverage, vet, migration/sqlc, vulnerability, secret and configuration checks | Implemented | Final exit records and logs below | Python syntax, Compose and whitespace rechecked on Linux | Locally verified |
+| Fully guarded 100-driver authenticated workload | Implemented harness | Earlier 17 rides/1,200 GPS functional screen, before complete resource guard | Completed fresh Linux run with full guard | Passed: 18 rides, 1,200 GPS, zero failures |
+| Fully guarded 500-driver authenticated workload | Implemented harness | Earlier 18 rides/6,000 GPS functional screen, before complete resource guard | Completed separate fresh Linux run with full guard | Passed: 18 rides, 6,000 GPS, zero failures |
+| Managed Firebase, mobile OTP/App Check, administrative MFA, production IAM and remote CI | External acceptance | No managed/mobile/production evidence | Configure and execute outside local synthetic test environment | Pending externally |
+
+The interrupted command was the integration-tag `TestStage9AuthenticatedWorkload` 100-driver guarded retry. It failed at preflight with 861,622,272 available host bytes, below the approved 1 GiB reserve, before traffic. Later Windows preflight also found less than the 5 GiB disk guard. Neither is an application test failure or a passed workload. This Linux host initially had 8,005,357,568 available RAM bytes and 20,982,333,440 free disk bytes; swap was nearly fully allocated, so paging activity was checked throughout the run. The task-owned Stage 9 services were stopped at handoff; unrelated running containers were left untouched. The verification sampler was made Linux-capable without changing the production application.
 
 ## Separate acceptance verdicts
 
 | Boundary | Verdict |
 | --- | --- |
-| Local authentication implementation | Implemented and locally security-verified; final guarded performance acceptance open |
+| Local authentication implementation | COMPLETE — LOCALLY VERIFIED within the isolated emulator and local distributed scope |
 | Firebase Auth Emulator | PASS for exercised local phone/SDK/disabled/revoked contracts; not managed-provider acceptance |
 | Managed Firebase staging | NOT RUN — configured staging project and authorized credentials unavailable |
 | Actual Android/iOS OTP | NOT RUN — registered applications/device acceptance unavailable |
@@ -111,9 +126,9 @@ Follow the [Firebase configuration/runbook](../runbooks/firebase_authentication.
 
 Apply schema first, map existing identities only through verified ownership, then cut over all APIs together; mixed legacy/Firebase ingress is unsupported. Roll back only to a compatible secure binary/configuration; keep mappings/audits and use forward corrections/backups. Down migration destroys identity data and is disposable-test-only. Redis loss cannot recreate authorization grants. No authentication microservice, custom OTP/JWT/refresh database, Firestore, functions, matching redesign or unrelated infrastructure was added.
 
-## Final resource acceptance gate
+## Historical resource acceptance checkpoint (superseded by the Linux continuation)
 
-The complete guard requires fresh complete evidence, at least 1 GiB available host RAM and 5 GiB host disk, no owned-container/new VM OOM and no sustained VM swap pressure (over 10,240 pages for three consecutive samples). Memory/disk/evidence/OOM/swap failure cases pass in [guard tests](stage_9_evidence/resource-guard-final.log). A fully guarded 100-driver retry stopped before traffic because available host RAM was 861,622,272 bytes; later samples also had disk below 5 GiB. See [stopped attempt](stage_9_evidence/load100-guarded.log). The user offered to free resources. At the final verification checkpoint C: remained approximately 2.9 GiB free, below the 5 GiB minimum. No further load was scheduled. The two-second watchdog also cancels blocked fixture/offer/lifecycle I/O when evidence fails, so safety checks are not limited to between-request loops. Do not relabel the prior memory-only screens as fully guarded or mark local completion while this acceptance remains open.
+The complete guard requires fresh complete evidence, at least 1 GiB available host RAM and 5 GiB host disk, no owned-container/new VM OOM and no sustained VM swap pressure (over 10,240 pages for three consecutive samples). Memory/disk/evidence/OOM/swap failure cases pass in [guard tests](stage_9_evidence/resource-guard-final.log). A fully guarded 100-driver retry stopped before traffic because available host RAM was 861,622,272 bytes; later samples also had disk below 5 GiB. See [stopped attempt](stage_9_evidence/load100-guarded.log). At that checkpoint C: remained approximately 2.9 GiB free, below the 5 GiB minimum, so no further load was scheduled there. The two-second watchdog also cancels blocked fixture/offer/lifecycle I/O when evidence fails, so safety checks are not limited to between-request loops. The prior memory-only screens remain preliminary evidence; the later Linux runs below are the accepted fully guarded screens.
 
 Only task-created reproducible native build/module caches were removed to recover space. Older caches, unrelated projects/containers, business data and historical artifacts were preserved. Native Go tooling can download those modules/toolchain again when next needed. Cleanup manifests record relative cache paths only.
 
@@ -128,3 +143,33 @@ Final accepted test logs: [Linux required-service race](stage_9_evidence/linux-r
 The [evidence manifest](stage_9_evidence/manifest.json) indexes retained files with SHA-256. [Resource history](stage_9_evidence/resource-guard-v2-history.jsonl) and the [last resource snapshot](stage_9_evidence/resource-final-state.json) retain the guard boundary. Task-owned containers/emulator were stopped after verification to reduce idle resource use; their files/volumes were retained. Restart the isolated services/emulator and fresh sampler before continuing the already authorized guarded screens.
 
 Resume resource check: 3.12 GiB RAM available, but C: has 2.82 GiB free against the unchanged 5 GiB reserve. No workload or test service was started. The retained executable still matches the verified d5c3e024... hash. See [resume preflight](stage_9_evidence/resource-resume-preflight.json).
+
+## Completed Linux guarded continuation — 2026-12-14
+
+The later Linux host had sufficient resources, so the pending acceptance screens were executed sequentially against isolated `rideforge-stage9` Compose services and the pinned Firebase Auth Emulator 15.39.0. The Docker test topology had two API and two worker containers, plus PostgreSQL, Redis and Redpanda. All four application containers ran the same fresh executable SHA-256 `bf46a475fc78c7b4dfd9218116c8068f30b0a5b8a2eeb6009b11117cb5cc8910`. No Go application source changed from HEAD; this freshly built executable is distinct from the prior Windows-session binary. Each accepted screen used a newly recreated anonymous PostgreSQL/broker volume and Redis container. The application test used Go 1.26.12, `-p 1`, integration tag, `-count=1` and the explicit workload flag; test output and JSON results are retained.
+
+The Linux verifier initially returned HTTP 503 during driver setup because `host.docker.internal` did not resolve inside the API container. [Failure log](stage_9_evidence/load100-linux-guarded.log) proves the setup failure. The isolated Stage 9 Compose app service now maps that name through `host-gateway`; container-to-emulator connectivity and zero-account fresh database state were checked before retry. The next run completed its workload and reconnect checks but failed at artifact writing because `STAGE9_RESULT_FILE` was relative to the package test directory. Its [log](stage_9_evidence/load100-linux-guarded-retry.log) and [resource series](stage_9_evidence/load100-linux-guarded-retry-resources.jsonl) are retained as failed evidence. Accepted reruns use an absolute result path. Neither failure was a memory guard trip or production authorization defect.
+
+The Linux-only verification sampler now reads host `MemAvailable` and inspects the actual seven task-owned Compose containers. It preserves the previous 1 GiB memory, 5 GiB disk, fresh-evidence, OOM and sustained-swap guards; no threshold was reduced. The first sample after the topology correction was valid. The read-only observer's database allowlist was left intact after automatic approval review rejected broadening it to the generic `rideforge` name. The accepted workload JSON, guard histories, private API/worker metrics and Redis/container snapshots provide the measurements below; the optional detailed PostgreSQL table observer was not run in this continuation.
+
+| Fully guarded workload | Measured duration | Completed rides | GPS attempts / failures | GPS p95 | Creation p95 | Offer p95 | Reconnect successes | Result |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| [100 drivers](stage_9_evidence/load100-linux-guarded-final-result.json) | 60.283 s | 18 | 1,200 / 0 (19.9/s) | 11.266 ms | 15.533 ms | 234.311 ms | 20/20 | PASS |
+| [500 drivers](stage_9_evidence/load500-linux-guarded-final-result.json) | 60.361 s | 18 | 6,000 / 0 (99.4/s) | 8.542 ms | 18.135 ms | 232.875 ms | 20/20 | PASS |
+
+Both runs had zero active assignment conflicts, real authenticated ride creation/offer/lifecycle flow and concurrent short-token expiry followed by refreshed-token reconnect. The 500-driver lifecycle p95 was 2,219.876 ms including the harness's deliberate two-second BUSY interval. All three provisional local latency objectives passed in these fresh screens. [100 log](stage_9_evidence/load100-linux-guarded-final.log), [500 log](stage_9_evidence/load500-linux-guarded-final.log).
+
+| Guard evidence | 100 drivers | 500 drivers |
+| --- | ---: | ---: |
+| Samples / measured-period samples | 49 / 29 | 76 / 29 |
+| Lowest available host RAM | 6,628,225,024 bytes | 6,997,647,360 bytes |
+| Lowest host disk free | 15,912,054,784 bytes | 15,797,444,608 bytes |
+| Invalid / OOM / sustained-paging samples | 0 / 0 / 0 | 0 / 0 / 0 |
+
+[100 resource series](stage_9_evidence/load100-linux-guarded-final-resources.jsonl), [500 resource series](stage_9_evidence/load500-linux-guarded-final-resources.jsonl). These minima cover setup and measurement. The guard continued sampling after the measured window until the test process completed.
+
+The [500-driver final private metrics](stage_9_evidence/load500-linux-api1-final-metrics.txt) and the second API's companion snapshot record 20,414 setup-inclusive official-SDK local verification calls, 1,329 explicit provider-revocation checks, 4,310 PostgreSQL account resolutions and 16,086 derived account-cache observations. Combined verification mean was approximately 2.33 ms; account resolution approximately 0.73 ms. Both APIs reported zero PostgreSQL pool waits. [Worker metrics](stage_9_evidence/load500-linux-worker1-final-metrics.txt), [Redis snapshot](stage_9_evidence/load500-linux-redis-info.txt), and [container snapshot](stage_9_evidence/load500-linux-container-stats.txt) are retained. These counters include fixture ramp and other setup, and emulator verification can itself make local provider calls; they do not measure managed Firebase network cost or production signed-token end-to-end latency. Earlier RSA fixture benchmark remains the separate signed-token contract evidence.
+
+**Current local verdict:** the previously interrupted fully guarded verification is complete. Both authenticated workload levels and all retained local security, required-service coverage and Linux race gates pass for the unchanged Go source. Stage 9 is **COMPLETE — LOCALLY VERIFIED** within its stated local/emulator scope. Managed Firebase staging, real mobile OTP, mobile App Check enforcement, production administrative MFA/IAM and remote CI remain pending; public launch and production security acceptance are not asserted.
+
+The task-owned Stage 9 containers and emulator were stopped after verification; their disposable volumes and evidence were preserved. The new artifacts are SHA-256 indexed in the existing [evidence manifest](stage_9_evidence/manifest.json). No unrelated services were stopped.

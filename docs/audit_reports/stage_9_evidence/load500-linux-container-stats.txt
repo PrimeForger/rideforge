@@ -1,0 +1,7 @@
+rideforge-stage9-api-1-1 57.95MiB / 256MiB 0.04%
+rideforge-stage9-api-2-1 57.99MiB / 256MiB 0.03%
+rideforge-stage9-worker-1-1 17.39MiB / 256MiB 0.44%
+rideforge-stage9-worker-2-1 18.3MiB / 256MiB 0.47%
+rideforge-stage9-postgres-1 93.29MiB / 512MiB 1.60%
+rideforge-stage9-redis-1 8.055MiB / 192MiB 2.26%
+rideforge-stage9-redpanda-1 130.4MiB / 768MiB 0.41%

@@ -340,6 +340,36 @@
     "sha256": "b8d88b708b61606eb25a6f83ed8bee3d3609d5d5055861419aeab51593122133"
   },
   {
+    "file": "load100-linux-guarded-final-resources.jsonl",
+    "bytes": 17435,
+    "sha256": "283428c1672fa0a1d5d39621eee6e7e449e4888b4531db01075179bd11527bb2"
+  },
+  {
+    "file": "load100-linux-guarded-final-result.json",
+    "bytes": 736,
+    "sha256": "404e843ad3efa4370de6aa14b8f35cfab2f42a857af7522f5716fdbf250437ab"
+  },
+  {
+    "file": "load100-linux-guarded-final.log",
+    "bytes": 1090,
+    "sha256": "d47cca9e6e91884032e5a599225c50be55884bf481b5e113f32364cffdc55d6a"
+  },
+  {
+    "file": "load100-linux-guarded-retry-resources.jsonl",
+    "bytes": 20626,
+    "sha256": "b12a257b64766413845a4447c948e53061380a18f11599e5f3fa65252e1381d2"
+  },
+  {
+    "file": "load100-linux-guarded-retry.log",
+    "bytes": 314,
+    "sha256": "d42f159e519c5ff26b95d7ab0afb5307852fecbe68ea466d6df7a071c4e1b9ef"
+  },
+  {
+    "file": "load100-linux-guarded.log",
+    "bytes": 229,
+    "sha256": "68b1743596aa2323c798fc1251a8167d44032c2c05807e2fcddcd6aa19fdcc1d"
+  },
+  {
     "file": "load100-resources.jsonl",
     "bytes": 1177030,
     "sha256": "f0d06bcf0c24afcab1e5bdee6ba5053798d3a295b9a4f02de4c19ad4c43456da"
@@ -373,6 +403,71 @@
     "file": "load500-final.log",
     "bytes": 835,
     "sha256": "dfafdbf35387c6623607ec7987cffb5d87a4e68b51fd34bf7a16f01e5ac7d11b"
+  },
+  {
+    "file": "load500-linux-api1-final-metrics.txt",
+    "bytes": 45166,
+    "sha256": "bd0f4030312216c9085a87f4999e23cdbec7520fa6c3f507a2bf625baa3ae3c5"
+  },
+  {
+    "file": "load500-linux-api1-metrics.txt",
+    "bytes": 40318,
+    "sha256": "602d394dd922d136bcbc4c66560dd88a2f8837351a65822c9a0ce9c3e902b9d7"
+  },
+  {
+    "file": "load500-linux-api2-final-metrics.txt",
+    "bytes": 45176,
+    "sha256": "169a64a2d3022af19ce938c459425eb00140ebc94e4e54f2f3cdecfdb77e1043"
+  },
+  {
+    "file": "load500-linux-api2-metrics.txt",
+    "bytes": 40320,
+    "sha256": "11cb02145ccec33cf2fc3cd48b75e56cf05a956ab5129a20b6cf2968ba1d0239"
+  },
+  {
+    "file": "load500-linux-container-stats.txt",
+    "bytes": 354,
+    "sha256": "a339df053d52efe31e951e9cc1e9651e778da1ce01efcf2568e98927d0531f5e"
+  },
+  {
+    "file": "load500-linux-guarded-final-resources.jsonl",
+    "bytes": 27026,
+    "sha256": "b81dbeab5fd0eb105691099e58e5712a820445a0b55c4807e8396b42e472b284"
+  },
+  {
+    "file": "load500-linux-guarded-final-result.json",
+    "bytes": 740,
+    "sha256": "b0c5c5371bb55a4df5e4f3863b1027c2a8d98a46118d0e65ea7dc7da784a8a48"
+  },
+  {
+    "file": "load500-linux-guarded-final.log",
+    "bytes": 1096,
+    "sha256": "631398b8bdf205ce9bcc67fa6f19084bc5d69ae5fac337143e52c50e2a7e3f84"
+  },
+  {
+    "file": "load500-linux-redis-info.txt",
+    "bytes": 1748,
+    "sha256": "552d77a3b7bf62cd7ff9775d0d5af2f845f111f364f73eaf8f9e37022728deca"
+  },
+  {
+    "file": "load500-linux-worker1-final-metrics.txt",
+    "bytes": 71726,
+    "sha256": "8ae38b1e6fe5efaf097264131eb0d5e4a61d7149f0fa278bfa6e5fd36b6a563d"
+  },
+  {
+    "file": "load500-linux-worker1-metrics.txt",
+    "bytes": 37028,
+    "sha256": "f89c8f6f231f2b1673a02f27579cf57714363496d17f13155e0c586fc146b665"
+  },
+  {
+    "file": "load500-linux-worker2-final-metrics.txt",
+    "bytes": 72018,
+    "sha256": "051d80fc07cf50204b975c9421583a0ec967e978e91e94745a2335b23fff64d7"
+  },
+  {
+    "file": "load500-linux-worker2-metrics.txt",
+    "bytes": 37022,
+    "sha256": "2adc28e138f13b4cbbf2858a563fdfdfc0858dfa41e141843b949d16a349bd57"
   },
   {
     "file": "load500-ramp-resources.jsonl",

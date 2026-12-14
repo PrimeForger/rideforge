@@ -1,0 +1,6 @@
+=== RUN   TestStage9AuthenticatedWorkload
+    stage9_workload_integration_test.go:411: open docs/audit_reports/stage_9_evidence/load100-linux-guarded-retry-result.json: no such file or directory
+--- FAIL: TestStage9AuthenticatedWorkload (76.41s)
+FAIL
+FAIL	github.com/ashadashraf/ride-hail-app/cmd/api	76.418s
+FAIL

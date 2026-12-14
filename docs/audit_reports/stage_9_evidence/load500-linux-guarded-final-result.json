@@ -1,0 +1,20 @@
+{
+  "assignment_conflicts": 0,
+  "completed_rides": 18,
+  "completed_unix": 1797257649.027694,
+  "concurrent_expiry_reconnects": 20,
+  "creation_p95_ms": 18.134528,
+  "drivers": 500,
+  "duration_seconds": 60.360696999,
+  "expiry_to_reconnect_total_p95_ms": 3167.8745010000002,
+  "gps_attempts": 6000,
+  "gps_failures": 0,
+  "gps_p95_ms": 8.542396,
+  "lifecycle_p95_ms": 2219.876264,
+  "measurement_ended_unix": 1797257645.855821,
+  "measurement_started_unix": 1797257585.4951239,
+  "offer_p95_ms": 232.875106,
+  "provider": "Firebase Auth Emulator (unsigned test credentials)",
+  "resource_guards": "1 GiB available host memory; 5 GiB host disk; OOM; sustained VM swap; fresh complete evidence",
+  "setup_started_unix": 1797257521.1933105
+}

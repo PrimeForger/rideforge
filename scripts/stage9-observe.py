@@ -7,13 +7,17 @@ import math
 import urllib.request
 from pathlib import Path
 
+guard_spec = importlib.util.spec_from_file_location("stage9_guard", Path(__file__).with_name("stage9-memory-guard.py"))
+guard = importlib.util.module_from_spec(guard_spec)
+guard_spec.loader.exec_module(guard)
+
 spec = importlib.util.spec_from_file_location("rideforge_sampler", Path(__file__).with_name("stage85b-resource-sampler.py"))
 sampler = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(sampler)
 
 
 def collect(database):
-    item = {"sampled_unix": time.time(), "host": sampler.windows_resource(), "roles": {}}
+    item = {"sampled_unix": time.time(), "host": guard.host_resource(), "roles": {}}
     for role, port in [("api1", 18191), ("api2", 18192), ("worker1", 18193), ("worker2", 18194)]:
         try:
             with urllib.request.urlopen(f"http://127.0.0.1:{port}/metrics", timeout=2) as response:
@@ -21,7 +25,7 @@ def collect(database):
             item["roles"][role] = {parts[0]: (value if math.isfinite(value := float(parts[1])) else None) for line in lines if not line.startswith("#") and len(parts := line.split()) == 2 and not parts[0].split("{")[0].endswith("_created")}
         except Exception as error:
             item["roles"][role] = {"error": type(error).__name__}
-    result = sampler.command(["docker", "stats", "--no-stream", "--format", "{{json .}}", "rideforge-stage9-verify", "rideforge-stage9-postgres-1", "rideforge-stage9-redis-1", "rideforge-stage9-redpanda-1"])
+    result = sampler.command(["docker", "stats", "--no-stream", "--format", "{{json .}}", *[f"rideforge-stage9-{role}-1" for role in ("api-1", "api-2", "worker-1", "worker-2", "postgres", "redis", "redpanda")]])
     item["containers"] = [json.loads(line) for line in result.get("stdout", "").splitlines()]
     result = sampler.command(["docker", "exec", "rideforge-stage9-postgres-1", "psql", "-U", "postgres", "-d", database, "-Atc", sampler.PG_QUERY])
     try:

@@ -1,0 +1,6 @@
+=== RUN   TestStage9AuthenticatedWorkload
+    stage9_workload_integration_test.go:218: driver online status=503
+--- FAIL: TestStage9AuthenticatedWorkload (3.25s)
+FAIL
+FAIL	github.com/ashadashraf/ride-hail-app/cmd/api	3.263s
+FAIL
