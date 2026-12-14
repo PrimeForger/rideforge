@@ -1,0 +1,36 @@
+=== RUN   TestMatchingAttemptClaimSerializesRetryEventsAndFencesStaleWorker
+--- PASS: TestMatchingAttemptClaimSerializesRetryEventsAndFencesStaleWorker (0.13s)
+=== RUN   TestSuspensionFencesNewOffersAndDelayedAcceptance
+--- PASS: TestSuspensionFencesNewOffersAndDelayedAcceptance (0.10s)
+=== RUN   TestConcurrentIdentityBootstrapAndSuspension
+--- PASS: TestConcurrentIdentityBootstrapAndSuspension (0.11s)
+=== RUN   TestPersistedMatchingPolicyCapsAllAttempts
+--- PASS: TestPersistedMatchingPolicyCapsAllAttempts (0.48s)
+=== RUN   TestMatchingDeadlineWorkerAndOfferCap
+--- PASS: TestMatchingDeadlineWorkerAndOfferCap (0.18s)
+=== RUN   TestOfferExpirationTransitionIsConditional
+--- PASS: TestOfferExpirationTransitionIsConditional (0.06s)
+=== RUN   TestOfferExpirationWorkersCommitOneTimeoutAndRetry
+--- PASS: TestOfferExpirationWorkersCommitOneTimeoutAndRetry (0.06s)
+=== RUN   TestOfferExpirationOutboxFailureRollsBackAndRestartRecovers
+--- PASS: TestOfferExpirationOutboxFailureRollsBackAndRestartRecovers (0.06s)
+=== RUN   TestOfferExpirationStaleGenerationDoesNotRetry
+--- PASS: TestOfferExpirationStaleGenerationDoesNotRetry (0.07s)
+=== RUN   TestOfferExpirationBoundedBatchAndRestart
+--- PASS: TestOfferExpirationBoundedBatchAndRestart (0.21s)
+=== RUN   TestMultipleExpiredOffersOnOneRideEmitOneRetry
+--- PASS: TestMultipleExpiredOffersOnOneRideEmitOneRetry (0.09s)
+=== RUN   TestOfferExpirationWinsBeforeAcceptance
+--- PASS: TestOfferExpirationWinsBeforeAcceptance (0.09s)
+=== RUN   TestOfferExpirationSurvivesRedisReservationLossAndCleanupOutage
+--- PASS: TestOfferExpirationSurvivesRedisReservationLossAndCleanupOutage (0.11s)
+=== RUN   TestOfferExpirationDatabaseOutageLeavesWorkRecoverable
+--- PASS: TestOfferExpirationDatabaseOutageLeavesWorkRecoverable (0.06s)
+=== RUN   TestExpiredOfferOutboxSurvivesKafkaOutage
+--- PASS: TestExpiredOfferOutboxSurvivesKafkaOutage (0.05s)
+PASS
+ok  	github.com/ashadashraf/ride-hail-app/internal/infrastructure/postgres	1.870s
+=== RUN   TestDistributedAbuseLimitAndExpiry
+--- PASS: TestDistributedAbuseLimitAndExpiry (0.36s)
+PASS
+ok  	github.com/ashadashraf/ride-hail-app/internal/infrastructure/redis	0.367s

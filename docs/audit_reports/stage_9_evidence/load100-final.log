@@ -1,0 +1,19 @@
+=== RUN   TestStage9AuthenticatedWorkload
+    stage9_workload_integration_test.go:356: {
+          "assignment_conflicts": 0,
+          "completed_rides": 17,
+          "concurrent_expiry_reconnects": 20,
+          "creation_p95_ms": 58.176738,
+          "drivers": 100,
+          "duration_seconds": 60.995251644,
+          "expiry_to_reconnect_total_p95_ms": 3160.4636610000002,
+          "gps_attempts": 1200,
+          "gps_failures": 0,
+          "gps_p95_ms": 85.724811,
+          "lifecycle_p95_ms": 2338.84422,
+          "offer_p95_ms": 382.143786,
+          "provider": "Firebase Auth Emulator (unsigned test credentials)"
+        }
+--- PASS: TestStage9AuthenticatedWorkload (86.18s)
+PASS
+ok  	github.com/ashadashraf/ride-hail-app/cmd/api	86.218s

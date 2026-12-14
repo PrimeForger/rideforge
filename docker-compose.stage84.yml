@@ -7,6 +7,7 @@ x-app-env: &app-env
   KAFKA_CONSUMER_GROUP: matching-group
   OUTBOX_POLL_INTERVAL: ${OUTBOX_POLL_INTERVAL:-100ms}
   TRACING_ENABLED: "false"
+  ENVIRONMENT: ${ENVIRONMENT:-production}
   DATABASE_MAX_OPEN_CONNS: "10"
   DATABASE_MAX_IDLE_CONNS: "5"
   PROBE_ADDR: :8082
@@ -102,32 +103,36 @@ services:
     environment:
       <<: *app-env
       RIDEFORGE_ROLE: api
-      DRIVER_WS_JWT_SECRET: ${DRIVER_WS_JWT_SECRET:?Set DRIVER_WS_JWT_SECRET}
+      FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID:?Set FIREBASE_PROJECT_ID}
+      FIREBASE_PROJECT_NUMBER: ${FIREBASE_PROJECT_NUMBER:?Set FIREBASE_PROJECT_NUMBER}
+      FIREBASE_APP_CHECK_MODE: enforce
       HTTP_ADDR: :8080
-    ports: ["8080:8080", "8082:8082"]
+    ports: ["8080:8080", "127.0.0.1:8082:8082"]
 
   api-2:
     <<: *app
     environment:
       <<: *app-env
       RIDEFORGE_ROLE: api
-      DRIVER_WS_JWT_SECRET: ${DRIVER_WS_JWT_SECRET:?Set DRIVER_WS_JWT_SECRET}
+      FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID:?Set FIREBASE_PROJECT_ID}
+      FIREBASE_PROJECT_NUMBER: ${FIREBASE_PROJECT_NUMBER:?Set FIREBASE_PROJECT_NUMBER}
+      FIREBASE_APP_CHECK_MODE: enforce
       HTTP_ADDR: :8080
-    ports: ["8083:8080", "8084:8082"]
+    ports: ["8083:8080", "127.0.0.1:8084:8082"]
 
   worker-1:
     <<: *app
     environment:
       <<: *app-env
       RIDEFORGE_ROLE: worker
-    ports: ["8085:8082"]
+    ports: ["127.0.0.1:8085:8082"]
 
   worker-2:
     <<: *app
     environment:
       <<: *app-env
       RIDEFORGE_ROLE: worker
-    ports: ["8086:8082"]
+    ports: ["127.0.0.1:8086:8082"]
 
 volumes:
   stage84-pg:

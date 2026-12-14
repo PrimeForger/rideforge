@@ -2,14 +2,24 @@ package handlers
 
 import (
 	"encoding/json"
+	"io"
 	"net/http"
 
+	"github.com/ashadashraf/ride-hail-app/internal/infrastructure/observability"
 	"github.com/google/uuid"
 )
 
 func decodeJSON(r *http.Request, dst any) error {
 	defer r.Body.Close()
-	return json.NewDecoder(r.Body).Decode(dst)
+	d := json.NewDecoder(io.LimitReader(r.Body, 8193))
+	d.DisallowUnknownFields()
+	if err := d.Decode(dst); err != nil {
+		return err
+	}
+	if err := d.Decode(&struct{}{}); err != io.EOF {
+		return io.ErrUnexpectedEOF
+	}
+	return nil
 }
 
 func writeJSON(w http.ResponseWriter, status int, data any) {
@@ -19,6 +29,9 @@ func writeJSON(w http.ResponseWriter, status int, data any) {
 }
 
 func writeError(w http.ResponseWriter, status int, message string) {
+	if status == http.StatusForbidden {
+		observability.RecordAuthorizationDenial()
+	}
 	writeJSON(w, status, map[string]string{
 		"error": message,
 	})

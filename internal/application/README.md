@@ -4,12 +4,17 @@
 Coordinates domain use cases, manages transactional workflows, orchestrates dispatch, and delegates persistence and messaging to ports. Stage 7 Phase C adds locality coverage orchestration, per-locality surge calculation, and bounded policy snapshot refresh with base-fare fallback.
 
 ## Public Interface
+
+`RideService.SetAuthorizer` installs authoritative principal-aware transaction checks at the composition root.
 `RideService`, `MatchingEngine`, `EventRouter`, and DTOs. Feature-specific services are owned by `demand`, `driver`, `location`, `locality`, `occupancy`, and `surge` subpackages.
 
 ## Dependencies
 `internal/domain/*`, `internal/ports`, `internal/application/events`, `internal/application/matching`, `internal/infrastructure`, `go.uber.org/zap`, `go.opentelemetry.io/otel`.
 
 ## Invariants & Gotchas
+
+`RideService.SetAuthorizer` injects transactional account/ownership checks for principal-bearing creation and lifecycle commands. Account status is checked under row locks independently of cached HTTP evidence. Existing context-free internal/test calls remain trusted composition responsibilities; external handlers always require the authentication boundary.
+
 
 Transactional event cleanup releases acquisition-owned reservations after known
 rollback, but retains them when the transaction manager reports

@@ -3137,3 +3137,12 @@ semantics. Optional standard Go profiling is disabled by default on a separate
 literal-loopback listener, never the public API/probe mux, with bounded duration
 and sampling. See docs/runbooks/stage_8_5b_profiling.md for private artifact handling.
 General availability-route authorization and trusted issuance remain launch work.
+
+
+# Stage 9 accepted implementation contract (2026-12-13)
+
+The user-approved consumer provider is Firebase Authentication phone OTP, verified inside the existing Go API through the official Admin SDK. Internal accounts and profile IDs remain provider-independent UUIDs; unique trusted project/issuer plus opaque subject mappings never infer ownership from contact data. PostgreSQL owns business status, approval and resource authorization. Redis supports derived sessions and abuse limits, and cannot grant approval. Workers recheck durable authorization without Firebase calls. No custom identity service, JWT issuer, OTP store, refresh-token platform or Firestore migration is introduced.
+
+Account suspension differs from driver operational suspension. The latter denies new work while preserving an existing passenger assignment when the overall account remains active. Public administrative access remains absent pending a stronger MFA policy. Production rejects emulator/legacy signing configurations and requires App Check client acceptance. See [configuration and failure behavior](../runbooks/firebase_authentication.md) and the separate [verification verdicts](../audit_reports/stage_9_authentication_verification_report.md). Historical trusted-issuer guidance is superseded by this selected provider contract.
+
+Active-assignment safety: authenticated offline requests cannot clear BUSY while an assignment exists. The existing driver-row lock and PostgreSQL assignment check return 409 without a status/event write, preserving passenger GPS and lifecycle. This enforces the approved Stage 9 continuity requirement without introducing another availability protocol.

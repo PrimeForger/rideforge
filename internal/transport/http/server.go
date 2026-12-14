@@ -1,6 +1,7 @@
 package httptransport
 
 import (
+	"context"
 	"github.com/ashadashraf/ride-hail-app/internal/application"
 	applicationdriver "github.com/ashadashraf/ride-hail-app/internal/application/driver"
 	applicationlocation "github.com/ashadashraf/ride-hail-app/internal/application/location"
@@ -17,6 +18,15 @@ type Server struct {
 	rideHandler      *handlers.RideHandler
 	driverHandler    *handlers.DriverHandler
 	webSocketHandler *handlers.WebSocketHandler
+}
+
+// SetSessionRevalidator installs bounded credential/account checks for long-lived sockets.
+func (s *Server) SetSessionRevalidator(check func(context.Context, string) (ports.Principal, error)) {
+	s.webSocketHandler.Revalidate = check
+}
+
+func (s *Server) SetSessionSecurityObserver(observer ports.SessionSecurityObserver) {
+	s.webSocketHandler.SessionObserver = observer
 }
 
 func NewServer(

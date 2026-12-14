@@ -8,6 +8,7 @@ import (
 
 	"github.com/ashadashraf/ride-hail-app/internal/infrastructure/postgres"
 	"github.com/ashadashraf/ride-hail-app/internal/ports"
+	"github.com/ashadashraf/ride-hail-app/internal/testsupport/identityfixture"
 	"github.com/google/uuid"
 )
 
@@ -40,6 +41,7 @@ func TestGeographicResolutionRoutesAndDriverGrantsAgainstPostGIS(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	identityfixture.ApproveDriver(t, db, driverID)
 	t.Cleanup(func() {
 		cleanupCtx, done := context.WithTimeout(context.Background(), 5*time.Second)
 		defer done()

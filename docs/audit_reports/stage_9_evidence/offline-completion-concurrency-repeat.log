@@ -1,0 +1,42 @@
+=== RUN   TestConcurrentFirstCompletionAndOfflineRetryPreservesIntent
+--- PASS: TestConcurrentFirstCompletionAndOfflineRetryPreservesIntent (0.20s)
+=== RUN   TestConcurrentFirstCompletionAndOfflineRetryPreservesIntent
+--- PASS: TestConcurrentFirstCompletionAndOfflineRetryPreservesIntent (0.21s)
+=== RUN   TestConcurrentFirstCompletionAndOfflineRetryPreservesIntent
+--- PASS: TestConcurrentFirstCompletionAndOfflineRetryPreservesIntent (0.20s)
+=== RUN   TestConcurrentFirstCompletionAndOfflineRetryPreservesIntent
+--- PASS: TestConcurrentFirstCompletionAndOfflineRetryPreservesIntent (0.58s)
+=== RUN   TestConcurrentFirstCompletionAndOfflineRetryPreservesIntent
+--- PASS: TestConcurrentFirstCompletionAndOfflineRetryPreservesIntent (0.79s)
+=== RUN   TestConcurrentFirstCompletionAndOfflineRetryPreservesIntent
+--- PASS: TestConcurrentFirstCompletionAndOfflineRetryPreservesIntent (0.42s)
+=== RUN   TestConcurrentFirstCompletionAndOfflineRetryPreservesIntent
+--- PASS: TestConcurrentFirstCompletionAndOfflineRetryPreservesIntent (0.31s)
+=== RUN   TestConcurrentFirstCompletionAndOfflineRetryPreservesIntent
+--- PASS: TestConcurrentFirstCompletionAndOfflineRetryPreservesIntent (0.19s)
+=== RUN   TestConcurrentFirstCompletionAndOfflineRetryPreservesIntent
+--- PASS: TestConcurrentFirstCompletionAndOfflineRetryPreservesIntent (0.21s)
+=== RUN   TestConcurrentFirstCompletionAndOfflineRetryPreservesIntent
+--- PASS: TestConcurrentFirstCompletionAndOfflineRetryPreservesIntent (0.20s)
+=== RUN   TestConcurrentFirstCompletionAndOfflineRetryPreservesIntent
+--- PASS: TestConcurrentFirstCompletionAndOfflineRetryPreservesIntent (0.21s)
+=== RUN   TestConcurrentFirstCompletionAndOfflineRetryPreservesIntent
+--- PASS: TestConcurrentFirstCompletionAndOfflineRetryPreservesIntent (0.21s)
+=== RUN   TestConcurrentFirstCompletionAndOfflineRetryPreservesIntent
+--- PASS: TestConcurrentFirstCompletionAndOfflineRetryPreservesIntent (0.19s)
+=== RUN   TestConcurrentFirstCompletionAndOfflineRetryPreservesIntent
+--- PASS: TestConcurrentFirstCompletionAndOfflineRetryPreservesIntent (0.19s)
+=== RUN   TestConcurrentFirstCompletionAndOfflineRetryPreservesIntent
+--- PASS: TestConcurrentFirstCompletionAndOfflineRetryPreservesIntent (0.20s)
+=== RUN   TestConcurrentFirstCompletionAndOfflineRetryPreservesIntent
+--- PASS: TestConcurrentFirstCompletionAndOfflineRetryPreservesIntent (0.26s)
+=== RUN   TestConcurrentFirstCompletionAndOfflineRetryPreservesIntent
+--- PASS: TestConcurrentFirstCompletionAndOfflineRetryPreservesIntent (0.23s)
+=== RUN   TestConcurrentFirstCompletionAndOfflineRetryPreservesIntent
+--- PASS: TestConcurrentFirstCompletionAndOfflineRetryPreservesIntent (0.23s)
+=== RUN   TestConcurrentFirstCompletionAndOfflineRetryPreservesIntent
+--- PASS: TestConcurrentFirstCompletionAndOfflineRetryPreservesIntent (0.21s)
+=== RUN   TestConcurrentFirstCompletionAndOfflineRetryPreservesIntent
+--- PASS: TestConcurrentFirstCompletionAndOfflineRetryPreservesIntent (0.21s)
+PASS
+ok  	github.com/ashadashraf/ride-hail-app/internal/infrastructure/postgres	6.546s

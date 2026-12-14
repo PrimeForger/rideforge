@@ -138,6 +138,7 @@ func (q *Queries) GeographyGetDriverAuthorizedRegions(ctx context.Context, arg G
 const geographyGetEligibleDriverIDs = `-- name: GeographyGetEligibleDriverIDs :many
 SELECT driver_id FROM driver_region_authorizations
 WHERE driver_id = ANY($1::uuid[]) AND active
+  AND rideforge_driver_operational(driver_id)
   AND administrative_region_id = ANY($2::uuid[])
 GROUP BY driver_id HAVING count(DISTINCT administrative_region_id) = $3::bigint
 `

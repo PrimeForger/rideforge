@@ -4,6 +4,8 @@
 Provides PostgreSQL database access, connection management, repository implementations, generated SQL queries, and transaction orchestration.
 
 ## Public Interface
+
+`NewIdentityRepository` / `IdentityRepository` implement `Resolve`, `Bootstrap`, `AuthorizeTx`, `AuthorizeOfferTx` and `SessionEnded` for account mapping, current business authorization and minimal security audit records.
 `OfferDeliveryRepository` implements bounded eligible-offer lookup for dispatch routing and driver reconnect.
 `PostGISResolver`, `ServiceAreaPolicyRepository`, and `DriverAuthorizationRepository` implement separate geographic boundary, operational route, and durable driver grant contracts. PostGIS resolves every configured covering polygon regardless of operational status; the policy checks active pickup coverage and explicit routes. Multiple covering areas fail closed. Migration 000006 adds reviewed polygons, explicit routes, destination coordinates, and grants without seeding a market.
 
@@ -16,6 +18,12 @@ Provides PostgreSQL database access, connection management, repository implement
 Install the pinned [sqlc v1.30.0 release](https://github.com/sqlc-dev/sqlc/releases/tag/v1.30.0) for your platform and run `sqlc generate` from the repository root after editing SQL or migrations. The generated Go files are committed with the source SQL.
 
 ## Invariants & Gotchas
+
+`SessionEnded` records bounded best-effort session security events. Mapping insert/immutable-link and driver-region grant audit triggers retain minimal security events. Region audit does not acquire an account UPDATE lock after a grant lock; region authorization remains a direct PostgreSQL read and has no principal cache.
+
+
+`IdentityRepository` implements opaque issuer/subject mapping, serialized idempotent account/rider bootstrap, current account resolution, transactional ownership and offer checks. Migration 000009 defaults existing drivers to unmapped/PENDING. sqlc-generated candidate and delivery predicates exclude unapproved/suspended/inactive-account supply. Database final offer guards serialize against committed account/approval changes. Security records contain internal account IDs and event names only. Explicit reviewed migration preserves historical business IDs; no phone/email linking.
+
 `OfferDeliveryRepository.ListEligiblePage` uses the generated `queries/offer_delivery.sql` statement and a ride/driver UUID cursor, capped at 128 rows. It applies PostgreSQL-clock offer/overall deadlines, current generation and unassigned MATCHING state. Connected recovery introduces no schema or index migration and never makes an offer authoritative merely by reading it.
 
 `TxManager` classifies commit errors with `ports.ErrTransactionOutcomeUnknown`

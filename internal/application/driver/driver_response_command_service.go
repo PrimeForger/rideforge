@@ -14,8 +14,25 @@ import (
 )
 
 type DriverResponseCommandService struct {
+	authorizer ports.BusinessAuthorizer
 	txManager  ports.TransactionManager
 	outboxRepo ports.OutboxRepository
+}
+
+func (s *DriverResponseCommandService) SetAuthorizer(a ports.BusinessAuthorizer) { s.authorizer = a }
+
+func (s *DriverResponseCommandService) authorize(ctx context.Context, tx *sql.Tx, rideID, driverID uuid.UUID, operational bool) error {
+	if s.authorizer == nil {
+		return ports.ErrForbidden
+	}
+	p, ok := ports.PrincipalFromContext(ctx)
+	if !ok || p.DriverID != driverID {
+		return ports.ErrForbidden
+	}
+	if err := s.authorizer.AuthorizeTx(ctx, tx, p, true, operational); err != nil {
+		return err
+	}
+	return s.authorizer.AuthorizeOfferTx(ctx, tx, rideID, driverID)
 }
 
 func NewDriverResponseCommandService(
@@ -34,6 +51,9 @@ func (s *DriverResponseCommandService) AcceptRide(
 	driverID uuid.UUID,
 ) error {
 	return s.txManager.WithinTx(ctx, func(tx *sql.Tx) error {
+		if err := s.authorize(ctx, tx, rideID, driverID, true); err != nil {
+			return err
+		}
 		event := events.DriverAcceptedEvent{
 			RideID:   rideID,
 			DriverID: driverID,
@@ -49,6 +69,9 @@ func (s *DriverResponseCommandService) RejectRide(
 	driverID uuid.UUID,
 ) error {
 	return s.txManager.WithinTx(ctx, func(tx *sql.Tx) error {
+		if err := s.authorize(ctx, tx, rideID, driverID, false); err != nil {
+			return err
+		}
 		event := events.DriverRejectedEvent{
 			RideID:   rideID,
 			DriverID: driverID,

@@ -1,0 +1,5 @@
+vet_exit=0
+tagged_vet_exit=0
+vulnerability_exit=0
+linux_required_race_exit=0
+required_coverage_exit=1

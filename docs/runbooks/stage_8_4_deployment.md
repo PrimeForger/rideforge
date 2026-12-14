@@ -66,3 +66,8 @@ The capacity override introduces no deployment schema or production setting.
 To roll back the experiment, recreate the disposable base topology without the
 override and remove only its owned orphan replicas. Preserve durable production
 data, topic offsets and all historical measurement artifacts.
+
+
+## Stage 9 credential cutover
+
+The historical HS256 deployment contract in this runbook is superseded for current consumer APIs by [Firebase authentication configuration](firebase_authentication.md). Configure explicit environment/project/ADC and App Check acceptance, apply migration 000009 and reviewed identity/driver mappings, and cut over APIs together. Do not deploy legacy body-identity routes as rollback. Workers continue PostgreSQL-authoritative processing without Firebase credentials. Probe/metrics ports must remain private; public API metrics registration is removed. Stage 8 historical artifacts remain evidence for their original source and credential fixtures only.

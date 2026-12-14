@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/ashadashraf/ride-hail-app/internal/ports"
 	"github.com/google/uuid"
 )
 
@@ -19,6 +20,7 @@ func TestCreateRideRejectsInvalidOrClientSelectedGeography(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			request := httptest.NewRequest(http.MethodPost, "/rides", strings.NewReader(tc.body))
+			request = request.WithContext(ports.WithPrincipal(request.Context(), ports.Principal{AccountID: uuid.New(), RiderID: uuid.MustParse(id)}))
 			response := httptest.NewRecorder()
 			NewRideHandler(nil).CreateRide(response, request)
 			if response.Code != http.StatusBadRequest {

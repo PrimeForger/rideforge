@@ -21,6 +21,8 @@ Connected recovery uses one paged PostgreSQL sweep per API: at most 128 eligible
 Socket registration atomically installs both existing Redis session keys, then installs the local client under a separate five-second registration gate. The gate excludes welcome writes and offer reads. Welcome precedes offers. Immutable predecessor checks fence stale Redis command retries; cleanup uses session and client identity. A location session replaced by HTTP does not displace the live offer route. Both transports use the same application location service and Redis sequence fence. Queued offer validation retains the caller context and caps socket writes at ten seconds or the caller deadline.
 The write pump observes offer queue wait and the `WriteJSON` call separately. A successful write still does not prove device receipt; the benchmark measures a client-side receive timestamp.
 
+PostgreSQL-backed offer routing and recovery tests provision an ACTIVE internal account and an APPROVED driver through `internal/testsupport/identityfixture.ApproveDriver`. A legacy driver row alone does not establish operational eligibility. These fixtures exercise the authoritative account and approval checks while retaining the existing cross-process routing, reconnect, and pending-offer recovery assertions; they do not verify Firebase credentials.
+
 ## Human-Approval Required
 
 Yes.

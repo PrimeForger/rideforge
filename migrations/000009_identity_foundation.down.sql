@@ -1,0 +1,17 @@
+DROP TRIGGER audit_driver_authorization ON drivers;
+DROP FUNCTION rideforge_audit_driver();
+DROP TRIGGER audit_account_status ON accounts;
+DROP FUNCTION rideforge_audit_account();
+DROP TRIGGER guard_new_offer ON ride_driver_offers;
+DROP FUNCTION rideforge_guard_new_offer();
+DROP FUNCTION rideforge_driver_operational(UUID);
+DROP TRIGGER audit_driver_region_grant ON driver_region_authorizations;
+DROP FUNCTION rideforge_audit_region_grant();
+DROP TRIGGER fence_external_identity ON external_identities;
+DROP TRIGGER audit_external_identity ON external_identities;
+DROP FUNCTION rideforge_audit_identity();
+DROP TABLE security_audit_records;
+ALTER TABLE drivers DROP COLUMN approval_status, DROP COLUMN account_id;
+DROP TABLE riders;
+DROP TABLE external_identities;
+DROP TABLE accounts;

@@ -1,0 +1,277 @@
+=== RUN   TestLocalityBoundaryAndH3CoverageCommitTogether
+--- PASS: TestLocalityBoundaryAndH3CoverageCommitTogether (0.00s)
+=== RUN   TestLocalityCoverageInsertFailureRollsBackBoundaryUpdate
+--- PASS: TestLocalityCoverageInsertFailureRollsBackBoundaryUpdate (0.00s)
+=== RUN   TestRepositoriesAgainstMigratedPostgres
+--- PASS: TestRepositoriesAgainstMigratedPostgres (0.03s)
+=== RUN   TestRideRepositorySaveTxUpdatesExistingVersionZeroRide
+--- PASS: TestRideRepositorySaveTxUpdatesExistingVersionZeroRide (0.00s)
+=== RUN   TestRideRepositorySaveTxPropagatesDatabaseErrors
+--- PASS: TestRideRepositorySaveTxPropagatesDatabaseErrors (0.00s)
+=== RUN   TestRideRepositoryPersistsAndLoadsPickupCoordinates
+--- PASS: TestRideRepositoryPersistsAndLoadsPickupCoordinates (0.00s)
+=== RUN   TestRideRepositoryInsertTxUsesExplicitInsertForVersionZero
+--- PASS: TestRideRepositoryInsertTxUsesExplicitInsertForVersionZero (0.00s)
+=== RUN   TestRideRepositoryActiveRideQueryLoadsPickupCoordinates
+--- PASS: TestRideRepositoryActiveRideQueryLoadsPickupCoordinates (0.00s)
+=== RUN   TestSurgePolicyRepositoryLoadsOrderedTiers
+--- PASS: TestSurgePolicyRepositoryLoadsOrderedTiers (0.00s)
+=== RUN   TestDiscoveryAuthorizationDatabaseFailureRollsBackAttempt
+--- PASS: TestDiscoveryAuthorizationDatabaseFailureRollsBackAttempt (0.07s)
+=== RUN   TestMatchingAttemptClaimSerializesRetryEventsAndFencesStaleWorker
+    dispatch_authority_integration_test.go:167: persist first-generation offer: pq: driver operational authorization denied (42501)
+--- FAIL: TestMatchingAttemptClaimSerializesRetryEventsAndFencesStaleWorker (0.09s)
+=== RUN   TestStaleOfferInsertWaitsForClaimAndRejectsOldGeneration
+--- PASS: TestStaleOfferInsertWaitsForClaimAndRejectsOldGeneration (0.08s)
+=== RUN   TestConcurrentAcceptsOneRideHaveOneWinner
+--- PASS: TestConcurrentAcceptsOneRideHaveOneWinner (0.16s)
+=== RUN   TestConcurrentAcceptsOneDriverAcrossRidesHaveOneWinner
+--- PASS: TestConcurrentAcceptsOneDriverAcrossRidesHaveOneWinner (1.18s)
+=== RUN   TestAcceptanceRejectsMissingOfferBusyDriverAndUnmatchableRide
+=== RUN   TestAcceptanceRejectsMissingOfferBusyDriverAndUnmatchableRide/missing_offer
+=== RUN   TestAcceptanceRejectsMissingOfferBusyDriverAndUnmatchableRide/expired_offer
+=== RUN   TestAcceptanceRejectsMissingOfferBusyDriverAndUnmatchableRide/busy_driver
+=== RUN   TestAcceptanceRejectsMissingOfferBusyDriverAndUnmatchableRide/unmatchable_ride
+=== RUN   TestAcceptanceRejectsMissingOfferBusyDriverAndUnmatchableRide/ineligible_REJECTED
+=== RUN   TestAcceptanceRejectsMissingOfferBusyDriverAndUnmatchableRide/ineligible_TIMEOUT
+=== RUN   TestAcceptanceRejectsMissingOfferBusyDriverAndUnmatchableRide/offline_driver
+--- PASS: TestAcceptanceRejectsMissingOfferBusyDriverAndUnmatchableRide (0.30s)
+    --- PASS: TestAcceptanceRejectsMissingOfferBusyDriverAndUnmatchableRide/missing_offer (0.02s)
+    --- PASS: TestAcceptanceRejectsMissingOfferBusyDriverAndUnmatchableRide/expired_offer (0.06s)
+    --- PASS: TestAcceptanceRejectsMissingOfferBusyDriverAndUnmatchableRide/busy_driver (0.03s)
+    --- PASS: TestAcceptanceRejectsMissingOfferBusyDriverAndUnmatchableRide/unmatchable_ride (0.02s)
+    --- PASS: TestAcceptanceRejectsMissingOfferBusyDriverAndUnmatchableRide/ineligible_REJECTED (0.06s)
+    --- PASS: TestAcceptanceRejectsMissingOfferBusyDriverAndUnmatchableRide/ineligible_TIMEOUT (0.02s)
+    --- PASS: TestAcceptanceRejectsMissingOfferBusyDriverAndUnmatchableRide/offline_driver (0.02s)
+=== RUN   TestAcceptanceRollbackKeepsRideDriverAndOfferConsistent
+--- PASS: TestAcceptanceRollbackKeepsRideDriverAndOfferConsistent (0.06s)
+=== RUN   TestRepeatedAcceptanceDoesNotDuplicateAssignmentOrOutbox
+--- PASS: TestRepeatedAcceptanceDoesNotDuplicateAssignmentOrOutbox (0.10s)
+=== RUN   TestActiveRideAssignmentUniqueIndexRejectsSecondRide
+=== RUN   TestActiveRideAssignmentUniqueIndexRejectsSecondRide/ACCEPTED
+=== RUN   TestActiveRideAssignmentUniqueIndexRejectsSecondRide/ARRIVED
+=== RUN   TestActiveRideAssignmentUniqueIndexRejectsSecondRide/STARTED
+--- PASS: TestActiveRideAssignmentUniqueIndexRejectsSecondRide (0.09s)
+    --- PASS: TestActiveRideAssignmentUniqueIndexRejectsSecondRide/ACCEPTED (0.00s)
+    --- PASS: TestActiveRideAssignmentUniqueIndexRejectsSecondRide/ARRIVED (0.00s)
+    --- PASS: TestActiveRideAssignmentUniqueIndexRejectsSecondRide/STARTED (0.00s)
+=== RUN   TestAcceptanceRechecksRevokedGrantAndChangedAreaRoute
+--- PASS: TestAcceptanceRechecksRevokedGrantAndChangedAreaRoute (0.08s)
+=== RUN   TestDriverGrantRevocationWaitsForAcceptedRideCommit
+--- PASS: TestDriverGrantRevocationWaitsForAcceptedRideCommit (0.11s)
+=== RUN   TestGeographicResolutionRoutesAndDriverGrantsAgainstPostGIS
+--- PASS: TestGeographicResolutionRoutesAndDriverGrantsAgainstPostGIS (0.13s)
+=== RUN   TestSuspensionFencesNewOffersAndDelayedAcceptance
+--- PASS: TestSuspensionFencesNewOffersAndDelayedAcceptance (0.10s)
+=== RUN   TestConcurrentIdentityBootstrapAndSuspension
+--- PASS: TestConcurrentIdentityBootstrapAndSuspension (0.12s)
+=== RUN   TestMatchingTransactionRedisContention
+=== RUN   TestMatchingTransactionRedisContention/healthy
+    matching_contention_integration_test.go:292: {"case":"healthy","redis_response_pause_ms":0,"transaction_ms":13.418882,"begin_acquisition_ms":0.143106,"claim_lock_wait_ms":1.916169,"ride_lock_hold_lower_ms":11.468341,"ride_lock_hold_upper_ms":13.38451,"finalization_ms":1.453664,"concurrent_operation_ms":0,"activity_state":"idle in transaction","wait_event":"ClientRead","server_transaction_age_ms":11.506,"connections_in_use_snapshot":1,"pool_wait_count_delta":0,"blocked_backends_observed":0,"server_blocked_wait_lower_ms":0,"final_status":"MATCHING","generation":1,"offers":0}
+=== RUN   TestMatchingTransactionRedisContention/delay100
+    matching_contention_integration_test.go:292: {"case":"delay100","redis_response_pause_ms":100,"transaction_ms":133.818119,"begin_acquisition_ms":0.146719,"claim_lock_wait_ms":1.925685,"ride_lock_hold_lower_ms":131.869393,"ride_lock_hold_upper_ms":133.795078,"finalization_ms":2.40129,"concurrent_operation_ms":0,"activity_state":"idle in transaction","wait_event":"ClientRead","server_transaction_age_ms":11.853,"connections_in_use_snapshot":1,"pool_wait_count_delta":0,"blocked_backends_observed":0,"server_blocked_wait_lower_ms":0,"final_status":"MATCHING","generation":1,"offers":0}
+=== RUN   TestMatchingTransactionRedisContention/delay500
+    matching_contention_integration_test.go:292: {"case":"delay500","redis_response_pause_ms":500,"transaction_ms":568.826055,"begin_acquisition_ms":0.141241,"claim_lock_wait_ms":1.66241,"ride_lock_hold_lower_ms":567.145208,"ride_lock_hold_upper_ms":568.807618,"finalization_ms":2.83122,"concurrent_operation_ms":0,"activity_state":"idle in transaction","wait_event":"ClientRead","server_transaction_age_ms":10.613,"connections_in_use_snapshot":1,"pool_wait_count_delta":0,"blocked_backends_observed":0,"server_blocked_wait_lower_ms":0,"final_status":"MATCHING","generation":1,"offers":0}
+=== RUN   TestMatchingTransactionRedisContention/delay1000
+    matching_contention_integration_test.go:292: {"case":"delay1000","redis_response_pause_ms":1000,"transaction_ms":1022.619476,"begin_acquisition_ms":0.270807,"claim_lock_wait_ms":2.820774,"ride_lock_hold_lower_ms":1019.76812,"ride_lock_hold_upper_ms":1022.588894,"finalization_ms":3.982941,"concurrent_operation_ms":0,"activity_state":"idle in transaction","wait_event":"ClientRead","server_transaction_age_ms":13.924,"connections_in_use_snapshot":1,"pool_wait_count_delta":0,"blocked_backends_observed":0,"server_blocked_wait_lower_ms":0,"final_status":"MATCHING","generation":1,"offers":0}
+=== RUN   TestMatchingTransactionRedisContention/beyond_discovery_timeout
+    matching_contention_integration_test.go:292: {"case":"beyond_discovery_timeout","redis_response_pause_ms":2500,"transaction_ms":2012.200601,"begin_acquisition_ms":0.168243,"claim_lock_wait_ms":2.719428,"ride_lock_hold_lower_ms":2009.450494,"ride_lock_hold_upper_ms":2012.169922,"finalization_ms":0.651155,"concurrent_operation_ms":0,"activity_state":"idle in transaction","wait_event":"ClientRead","server_transaction_age_ms":18.723,"connections_in_use_snapshot":1,"pool_wait_count_delta":0,"blocked_backends_observed":0,"server_blocked_wait_lower_ms":0,"final_status":"MATCHING","generation":0,"offers":0,"matching_error":"context deadline exceeded"}
+=== RUN   TestMatchingTransactionRedisContention/cancellation
+    matching_contention_integration_test.go:292: {"case":"cancellation","redis_response_pause_ms":1000,"transaction_ms":1023.533522,"begin_acquisition_ms":0.302848,"claim_lock_wait_ms":6.287942,"ride_lock_hold_lower_ms":1017.21062,"ride_lock_hold_upper_ms":1023.498562,"finalization_ms":3.613083,"concurrent_operation_ms":992.636038,"activity_state":"idle in transaction","wait_event":"ClientRead","server_transaction_age_ms":31.553,"connections_in_use_snapshot":2,"pool_wait_count_delta":0,"blocked_backends_observed":1,"server_blocked_wait_lower_ms":968.533,"final_status":"CANCELLED","generation":1,"offers":0}
+=== RUN   TestMatchingTransactionRedisContention/deadline
+    matching_contention_integration_test.go:292: {"case":"deadline","redis_response_pause_ms":1000,"transaction_ms":1028.422073,"begin_acquisition_ms":0.349528,"claim_lock_wait_ms":3.183675,"ride_lock_hold_lower_ms":1025.213698,"ride_lock_hold_upper_ms":1028.397373,"finalization_ms":2.925698,"concurrent_operation_ms":1017.876646,"activity_state":"idle in transaction","wait_event":"ClientRead","server_transaction_age_ms":13.938,"connections_in_use_snapshot":2,"pool_wait_count_delta":0,"blocked_backends_observed":1,"server_blocked_wait_lower_ms":823.427,"deadline_transition_delay_ms":826.875,"final_status":"MATCHING_FAILED","generation":1,"offers":0}
+=== RUN   TestMatchingTransactionRedisContention/route_revocation
+    matching_contention_integration_test.go:292: {"case":"route_revocation","redis_response_pause_ms":1000,"transaction_ms":1033.948052,"begin_acquisition_ms":0.148456,"claim_lock_wait_ms":2.399332,"ride_lock_hold_lower_ms":1031.531032,"ride_lock_hold_upper_ms":1033.930364,"finalization_ms":2.547549,"concurrent_operation_ms":1022.705356,"activity_state":"idle in transaction","wait_event":"ClientRead","server_transaction_age_ms":12.527,"connections_in_use_snapshot":2,"pool_wait_count_delta":0,"blocked_backends_observed":1,"server_blocked_wait_lower_ms":1014.57,"final_status":"MATCHING","generation":1,"offers":1}
+=== RUN   TestMatchingTransactionRedisContention/grant_revocation
+    matching_contention_integration_test.go:292: {"case":"grant_revocation","redis_response_pause_ms":1000,"transaction_ms":1023.679771,"begin_acquisition_ms":0.267044,"claim_lock_wait_ms":3.698237,"ride_lock_hold_lower_ms":1019.953668,"ride_lock_hold_upper_ms":1023.651905,"finalization_ms":2.047507,"concurrent_operation_ms":2.134227,"activity_state":"idle in transaction","wait_event":"ClientRead","server_transaction_age_ms":18.942,"connections_in_use_snapshot":1,"pool_wait_count_delta":0,"blocked_backends_observed":0,"server_blocked_wait_lower_ms":0,"final_status":"MATCHING","generation":1,"offers":0}
+--- PASS: TestMatchingTransactionRedisContention (9.08s)
+    --- PASS: TestMatchingTransactionRedisContention/healthy (0.09s)
+    --- PASS: TestMatchingTransactionRedisContention/delay100 (0.17s)
+    --- PASS: TestMatchingTransactionRedisContention/delay500 (0.61s)
+    --- PASS: TestMatchingTransactionRedisContention/delay1000 (1.10s)
+    --- PASS: TestMatchingTransactionRedisContention/beyond_discovery_timeout (2.62s)
+    --- PASS: TestMatchingTransactionRedisContention/cancellation (1.10s)
+    --- PASS: TestMatchingTransactionRedisContention/deadline (1.13s)
+    --- PASS: TestMatchingTransactionRedisContention/route_revocation (1.12s)
+    --- PASS: TestMatchingTransactionRedisContention/grant_revocation (1.12s)
+=== RUN   TestMatchingOutcomeDurableRetryAndTerminal
+--- PASS: TestMatchingOutcomeDurableRetryAndTerminal (0.14s)
+=== RUN   TestMatchingContinuesAfterRealReservationConflict
+--- PASS: TestMatchingContinuesAfterRealReservationConflict (0.21s)
+=== RUN   TestPersistedMatchingPolicyCapsAllAttempts
+    matching_policy_integration_test.go:56: pq: driver operational authorization denied (42501)
+--- FAIL: TestPersistedMatchingPolicyCapsAllAttempts (0.07s)
+=== RUN   TestDelayedRetryDoesNotBlockAuthoritativeCancellation
+    matching_policy_integration_test.go:158: authoritative cancellation commit=4.655663ms; later cancellation-row claim eligibility=10.12617481s after commit (not client delivery)
+--- PASS: TestDelayedRetryDoesNotBlockAuthoritativeCancellation (10.18s)
+=== RUN   TestMatchingDeadlineWorkerAndOfferCap
+    matching_policy_integration_test.go:174: pq: driver operational authorization denied (42501)
+--- FAIL: TestMatchingDeadlineWorkerAndOfferCap (0.03s)
+=== RUN   TestMatchingPolicyMigrationRejectsActiveRideReset
+--- PASS: TestMatchingPolicyMigrationRejectsActiveRideReset (0.05s)
+=== RUN   TestMatchingPoolPressureIndependentRides
+=== RUN   TestMatchingPoolPressureIndependentRides/2
+    matching_pool_integration_test.go:131: {"component_matching_concurrency":2,"in_use_at_barrier":2,"pool_wait_count_delta":0,"pool_wait_duration_sum_ms":0,"elapsed_ms":25.658077,"infrastructure_failures":0,"committed_generations":2}
+=== RUN   TestMatchingPoolPressureIndependentRides/10
+    matching_pool_integration_test.go:131: {"component_matching_concurrency":10,"in_use_at_barrier":10,"pool_wait_count_delta":10,"pool_wait_duration_sum_ms":19836.110054,"elapsed_ms":2035.028912,"infrastructure_failures":1,"committed_generations":9}
+--- PASS: TestMatchingPoolPressureIndependentRides (2.27s)
+    --- PASS: TestMatchingPoolPressureIndependentRides/2 (0.08s)
+    --- PASS: TestMatchingPoolPressureIndependentRides/10 (2.19s)
+=== RUN   TestMatchingCrashProcessHelper
+    matching_process_crash_integration_test.go:73: bounded application subprocess helper
+--- SKIP: TestMatchingCrashProcessHelper (0.00s)
+=== RUN   TestMatchingProcessDeathAtReservationAndCommit
+=== RUN   TestMatchingProcessDeathAtReservationAndCommit/after_reservation
+=== RUN   TestMatchingProcessDeathAtReservationAndCommit/after_commit
+--- PASS: TestMatchingProcessDeathAtReservationAndCommit (68.41s)
+    --- PASS: TestMatchingProcessDeathAtReservationAndCommit/after_reservation (36.26s)
+    --- PASS: TestMatchingProcessDeathAtReservationAndCommit/after_commit (32.01s)
+=== RUN   TestUnassignedRideRepositoryPersistsNullDriverAndAllowsOfferDelivery
+--- PASS: TestUnassignedRideRepositoryPersistsNullDriverAndAllowsOfferDelivery (0.42s)
+=== RUN   TestOfferDeliveryReaderUsesAuthoritativeEligibility
+=== RUN   TestOfferDeliveryReaderUsesAuthoritativeEligibility/expired
+=== RUN   TestOfferDeliveryReaderUsesAuthoritativeEligibility/accepted
+=== RUN   TestOfferDeliveryReaderUsesAuthoritativeEligibility/superseded
+=== RUN   TestOfferDeliveryReaderUsesAuthoritativeEligibility/assigned
+--- PASS: TestOfferDeliveryReaderUsesAuthoritativeEligibility (2.93s)
+    --- PASS: TestOfferDeliveryReaderUsesAuthoritativeEligibility/expired (0.05s)
+    --- PASS: TestOfferDeliveryReaderUsesAuthoritativeEligibility/accepted (0.05s)
+    --- PASS: TestOfferDeliveryReaderUsesAuthoritativeEligibility/superseded (0.80s)
+    --- PASS: TestOfferDeliveryReaderUsesAuthoritativeEligibility/assigned (0.94s)
+=== RUN   TestConnectedOfferPageDoesNotSkipDriversOfSameRide
+--- PASS: TestConnectedOfferPageDoesNotSkipDriversOfSameRide (0.40s)
+=== RUN   TestOfferDeadlineIsRequiredForEveryOffer
+--- PASS: TestOfferDeadlineIsRequiredForEveryOffer (0.04s)
+=== RUN   TestOfferDeadlineRejectsLateAcceptance
+--- PASS: TestOfferDeadlineRejectsLateAcceptance (0.05s)
+=== RUN   TestOfferExpirationTransitionIsConditional
+    offer_expiration_integration_test.go:159: pq: driver operational authorization denied (42501)
+--- FAIL: TestOfferExpirationTransitionIsConditional (0.03s)
+=== RUN   TestOfferExpirationWorkersCommitOneTimeoutAndRetry
+    offer_expiration_integration_test.go:202: pq: driver operational authorization denied (42501)
+--- FAIL: TestOfferExpirationWorkersCommitOneTimeoutAndRetry (0.03s)
+=== RUN   TestOfferExpirationOutboxFailureRollsBackAndRestartRecovers
+    offer_expiration_integration_test.go:239: pq: driver operational authorization denied (42501)
+--- FAIL: TestOfferExpirationOutboxFailureRollsBackAndRestartRecovers (0.03s)
+=== RUN   TestOfferExpirationStaleGenerationDoesNotRetry
+    offer_expiration_integration_test.go:267: pq: driver operational authorization denied (42501)
+--- FAIL: TestOfferExpirationStaleGenerationDoesNotRetry (0.03s)
+=== RUN   TestOfferExpirationBoundedBatchAndRestart
+    offer_expiration_integration_test.go:300: pq: driver operational authorization denied (42501)
+--- FAIL: TestOfferExpirationBoundedBatchAndRestart (0.03s)
+=== RUN   TestMultipleExpiredOffersOnOneRideEmitOneRetry
+    offer_expiration_integration_test.go:336: pq: driver operational authorization denied (42501)
+--- FAIL: TestMultipleExpiredOffersOnOneRideEmitOneRetry (0.03s)
+=== RUN   TestOfferAcceptanceWinsBeforeDeadline
+--- PASS: TestOfferAcceptanceWinsBeforeDeadline (0.06s)
+=== RUN   TestAcceptanceCommitWinsOverConcurrentExpiration
+--- PASS: TestAcceptanceCommitWinsOverConcurrentExpiration (2.16s)
+=== RUN   TestExpirationCommitWinsOverConcurrentAcceptance
+--- PASS: TestExpirationCommitWinsOverConcurrentAcceptance (0.18s)
+=== RUN   TestOfferExpirationWinsBeforeAcceptance
+--- PASS: TestOfferExpirationWinsBeforeAcceptance (0.07s)
+=== RUN   TestOfferExpirationSurvivesRedisReservationLossAndCleanupOutage
+    offer_expiration_integration_test.go:562: pq: driver operational authorization denied (42501)
+--- FAIL: TestOfferExpirationSurvivesRedisReservationLossAndCleanupOutage (0.13s)
+=== RUN   TestOfferExpirationDatabaseOutageLeavesWorkRecoverable
+    offer_expiration_integration_test.go:607: pq: driver operational authorization denied (42501)
+--- FAIL: TestOfferExpirationDatabaseOutageLeavesWorkRecoverable (0.07s)
+=== RUN   TestExpiredOfferOutboxSurvivesKafkaOutage
+    offer_expiration_integration_test.go:634: pq: driver operational authorization denied (42501)
+--- FAIL: TestExpiredOfferOutboxSurvivesKafkaOutage (0.05s)
+=== RUN   TestOutboxClaimsPreserveAggregateOrderAndIndependentProgress
+--- PASS: TestOutboxClaimsPreserveAggregateOrderAndIndependentProgress (0.07s)
+=== RUN   TestOutboxLeaseTakeoverRejectsStaleFinalization
+--- PASS: TestOutboxLeaseTakeoverRejectsStaleFinalization (0.08s)
+=== RUN   TestOutboxFailureBackoffBlocksOnlyItsAggregate
+--- PASS: TestOutboxFailureBackoffBlocksOnlyItsAggregate (0.09s)
+=== RUN   TestOutboxInsertSerializesOneAggregateBeforeAssigningOrder
+--- PASS: TestOutboxInsertSerializesOneAggregateBeforeAssigningOrder (0.24s)
+=== RUN   TestOutboxClaimCannotBypassLockedHead
+--- PASS: TestOutboxClaimCannotBypassLockedHead (0.06s)
+=== RUN   TestLifecycleAtomicityConcurrentReplayAndNewAssignment
+--- PASS: TestLifecycleAtomicityConcurrentReplayAndNewAssignment (0.12s)
+=== RUN   TestConcurrentFirstCompletionAndOfflinePreservesIntent
+--- PASS: TestConcurrentFirstCompletionAndOfflinePreservesIntent (0.08s)
+=== RUN   TestCompletionRacingNewAcceptancePreservesOneActiveAssignment
+--- PASS: TestCompletionRacingNewAcceptancePreservesOneActiveAssignment (0.11s)
+=== RUN   TestCompletionPreservesOfflineAndSerializesAvailability
+--- PASS: TestCompletionPreservesOfflineAndSerializesAvailability (0.05s)
+=== RUN   TestTransactionManagerCommitErrorPreservesUnknownAndCause
+--- PASS: TestTransactionManagerCommitErrorPreservesUnknownAndCause (0.03s)
+FAIL
+FAIL	github.com/ashadashraf/ride-hail-app/internal/infrastructure/postgres	100.841s
+=== RUN   TestDistributedAbuseLimitAndExpiry
+--- PASS: TestDistributedAbuseLimitAndExpiry (0.36s)
+=== RUN   TestClientSocketHonorsCallerDeadline
+    client_deadline_test.go:39: socket_delay_ms=1200 caller_budget_ms=100 elapsed_ms=101.096 error=context deadline exceeded
+--- PASS: TestClientSocketHonorsCallerDeadline (1.41s)
+=== RUN   TestRedisDemandStoreAddRemoveAndReconcile
+--- PASS: TestRedisDemandStoreAddRemoveAndReconcile (0.01s)
+=== RUN   TestRedisDemandStoreConcurrentUpdates
+--- PASS: TestRedisDemandStoreConcurrentUpdates (0.02s)
+=== RUN   TestRedisOccupancyReadsLoadScriptsOnColdCache
+--- PASS: TestRedisOccupancyReadsLoadScriptsOnColdCache (0.01s)
+=== RUN   TestBoundedDiscoveryRefinesAcceptedLocationsAndStalePopulations
+--- PASS: TestBoundedDiscoveryRefinesAcceptedLocationsAndStalePopulations (0.02s)
+=== RUN   TestDiscoveryMovementUsesNewAcceptedPosition
+--- PASS: TestDiscoveryMovementUsesNewAcceptedPosition (0.00s)
+=== RUN   TestDiscoveryDensityProbeRespectsCellLimit
+--- PASS: TestDiscoveryDensityProbeRespectsCellLimit (0.00s)
+=== RUN   TestDiscoveryRadiusBoundaryAcrossLatitudes
+--- PASS: TestDiscoveryRadiusBoundaryAcrossLatitudes (0.01s)
+=== RUN   TestDriverLockerContention
+--- PASS: TestDriverLockerContention (0.00s)
+=== RUN   TestDriverSessionRegistryFencesOlderSession
+--- PASS: TestDriverSessionRegistryFencesOlderSession (0.00s)
+=== RUN   TestDriverSessionRegistryExpiresAbandonedRoute
+--- PASS: TestDriverSessionRegistryExpiresAbandonedRoute (0.05s)
+=== RUN   TestConnectionRegistrationReplayCannotReplaceNewOwner
+=== RUN   TestConnectionRegistrationReplayCannotReplaceNewOwner/http_location
+=== RUN   TestConnectionRegistrationReplayCannotReplaceNewOwner/socket_and_location
+--- PASS: TestConnectionRegistrationReplayCannotReplaceNewOwner (0.00s)
+    --- PASS: TestConnectionRegistrationReplayCannotReplaceNewOwner/http_location (0.00s)
+    --- PASS: TestConnectionRegistrationReplayCannotReplaceNewOwner/socket_and_location (0.00s)
+PASS
+ok  	github.com/ashadashraf/ride-hail-app/internal/infrastructure/redis	1.913s
+=== RUN   TestOfferValidationHonorsCallerCancellation
+--- PASS: TestOfferValidationHonorsCallerCancellation (0.02s)
+=== RUN   TestOfferRecoveryBudgetAndAcknowledgement
+--- PASS: TestOfferRecoveryBudgetAndAcknowledgement (0.00s)
+=== RUN   TestOfferWriterEligibilityAndSessionFences
+=== RUN   TestOfferWriterEligibilityAndSessionFences/valid
+=== RUN   TestOfferWriterEligibilityAndSessionFences/missing
+=== RUN   TestOfferWriterEligibilityAndSessionFences/stale_generation
+=== RUN   TestOfferWriterEligibilityAndSessionFences/read_error
+=== RUN   TestOfferWriterEligibilityAndSessionFences/replaced_session
+=== RUN   TestOfferWriterEligibilityAndSessionFences/cancelled_before_queue
+--- PASS: TestOfferWriterEligibilityAndSessionFences (0.01s)
+    --- PASS: TestOfferWriterEligibilityAndSessionFences/valid (0.00s)
+    --- PASS: TestOfferWriterEligibilityAndSessionFences/missing (0.00s)
+    --- PASS: TestOfferWriterEligibilityAndSessionFences/stale_generation (0.00s)
+    --- PASS: TestOfferWriterEligibilityAndSessionFences/read_error (0.00s)
+    --- PASS: TestOfferWriterEligibilityAndSessionFences/replaced_session (0.00s)
+    --- PASS: TestOfferWriterEligibilityAndSessionFences/cancelled_before_queue (0.00s)
+=== RUN   TestConnectedRecoveryPagingPressureAndCancellation
+--- PASS: TestConnectedRecoveryPagingPressureAndCancellation (4.00s)
+=== RUN   TestSocketRegistrationInterleavings
+=== RUN   TestSocketRegistrationInterleavings/route_location_atomicity
+=== RUN   TestSocketRegistrationInterleavings/late_local_installation
+--- PASS: TestSocketRegistrationInterleavings (0.01s)
+    --- PASS: TestSocketRegistrationInterleavings/route_location_atomicity (0.01s)
+    --- PASS: TestSocketRegistrationInterleavings/late_local_installation (0.00s)
+=== RUN   TestConnectedOfferRecoversWithoutRouteOrReconnect
+    connected_offer_process_test.go:63: connected pending offer recovered without route or reconnect in 991.377561ms
+--- PASS: TestConnectedOfferRecoversWithoutRouteOrReconnect (1.04s)
+=== RUN   TestOfferRouteProcessHelper
+--- PASS: TestOfferRouteProcessHelper (0.00s)
+=== RUN   TestLocationOrderingAcrossIndependentAPIProcesses
+--- PASS: TestLocationOrderingAcrossIndependentAPIProcesses (0.09s)
+=== RUN   TestOfferRouteAcrossIndependentProcessesAndReconnect
+    offer_route_process_integration_test.go:463: worker publish to remote WebSocket read: 4.098087ms
+--- PASS: TestOfferRouteAcrossIndependentProcessesAndReconnect (0.10s)
+=== RUN   TestOfferRouteSubscriberStopInterruptsBlockedReceive
+--- PASS: TestOfferRouteSubscriberStopInterruptsBlockedReceive (0.00s)
+PASS
+ok  	github.com/ashadashraf/ride-hail-app/internal/infrastructure/realtime	5.285s
+FAIL

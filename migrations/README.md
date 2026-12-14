@@ -24,3 +24,8 @@ The complete schema snapshot at `internal/infrastructure/postgres/migrations.sql
 ## Policy version 000008
 
 000008 adds persisted five-attempt/ten-second/120-second ride policy and a bounded deadline-scan index. Both up and down reject active REQUESTED/MATCHING rides; drain or recreate the disposable prelaunch database first. Defaults apply once at ride insertion, never at replay or worker restart. Stage 8.5A originally used 000012 before the December 3 consolidation into committed 000006. New 000007 stores acquisition owners, and 000008 adds this policy. The old 000012 sequence is incompatible with the consolidated chain: rebuild prelaunch data; never force a migration version to hide the mismatch.
+
+
+## Identity version 000009
+
+000009 expands the consolidated 000001–000008 history with accounts, issuer/opaque-subject identity mappings, rider profiles, nullable unique driver ownership, pending/approved/rejected/suspended driver approval and minimal security records. Existing driver IDs/rider references are untouched. No implicit identity backfill occurs; unmapped/PENDING supply cannot receive or accept new work. Reviewed explicit mappings must preserve business IDs and never match by phone/email. PostgreSQL final offer triggers serialize new work with account/approval changes, and status/approval audits advance authorization revisions. Down removes identity/audit data and is disposable-only; production rollback uses a compatible secure binary or forward corrective migration.

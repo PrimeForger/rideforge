@@ -1,0 +1,15 @@
+{
+  "assignment_conflicts": 0,
+  "completed_rides": 18,
+  "concurrent_expiry_reconnects": 20,
+  "creation_p95_ms": 73.192949,
+  "drivers": 500,
+  "duration_seconds": 63.332445744,
+  "expiry_to_reconnect_total_p95_ms": 3280.590236,
+  "gps_attempts": 6000,
+  "gps_failures": 4092,
+  "gps_p95_ms": 54.143271,
+  "lifecycle_p95_ms": 2336.000378,
+  "offer_p95_ms": 348.29567099999997,
+  "provider": "Firebase Auth Emulator (unsigned test credentials)"
+}

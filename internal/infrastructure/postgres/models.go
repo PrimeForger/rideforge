@@ -12,6 +12,13 @@ import (
 	"github.com/google/uuid"
 )
 
+type Account struct {
+	ID                    uuid.UUID
+	Status                string
+	AuthorizationRevision int64
+	CreatedAt             time.Time
+}
+
 type AdministrativeRegion struct {
 	ID        uuid.UUID
 	CountryID uuid.UUID
@@ -42,6 +49,8 @@ type Driver struct {
 	Lat              sql.NullFloat64
 	Lng              sql.NullFloat64
 	StatusRevision   int64
+	AccountID        uuid.NullUUID
+	ApprovalStatus   string
 }
 
 type DriverMetric struct {
@@ -84,6 +93,13 @@ type DriverRegionAuthorization struct {
 	DriverID               uuid.UUID
 	AdministrativeRegionID uuid.UUID
 	Active                 bool
+}
+
+type ExternalIdentity struct {
+	Issuer    string
+	Subject   string
+	AccountID uuid.UUID
+	CreatedAt time.Time
 }
 
 type Locality struct {
@@ -155,6 +171,18 @@ type RideDriverOffer struct {
 	CreatedAt        sql.NullTime
 	ExpiresAt        time.Time
 	ReservationOwner uuid.NullUUID
+}
+
+type Rider struct {
+	ID        uuid.UUID
+	AccountID uuid.UUID
+}
+
+type SecurityAuditRecord struct {
+	ID         int64
+	AccountID  uuid.NullUUID
+	EventType  string
+	OccurredAt time.Time
 }
 
 type ServiceArea struct {

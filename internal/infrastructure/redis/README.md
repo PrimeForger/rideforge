@@ -4,6 +4,8 @@
 Manages transient real-time state in Redis: driver location indexes, atomic distributed locks, and membership-based cell demand.
 
 ## Public Interface
+
+`NewAbuseLimiter`, `AbuseLimiter.Allow` implement shared atomic bounded-window API quotas with hashed trusted keys.
 `DriverSessionRegistry` owns compare-and-refresh/delete routing hints; `OfferDeliveryTelemetry` records generation-scoped transport observations.
 `RegisterConnection` atomically installs the socket and initial location owner on the two existing keys. Registration compares an immutable observed predecessor; stale transport command replays cannot overwrite a newer owner. An idempotent current-socket replay does not replace an independent HTTP location owner. Concurrent losing registrations fail and require a fresh connection. Refresh and removal remain owner-fenced. These multi-key operations assume standalone Redis. API processes using old unconditional registration must be drained during rollout.
 
@@ -14,6 +16,9 @@ Manages transient real-time state in Redis: driver location indexes, atomic dist
 `github.com/redis/go-redis/v9`, `internal/ports`, `internal/infrastructure/redis/scripts`.
 
 ## Invariants & Gotchas
+
+`AbuseLimiter`, `NewAbuseLimiter` and `Allow` provide atomic fixed-window distributed limits with one-second I/O deadlines and digest-only keys under rf:abuse:v1. Redis is never an authority for accounts, approval or grants. Existing socket/location atomic registration and replacement scripts are unchanged.
+
 
 The shared client enables go-redis `ContextTimeoutEnabled`: caller deadlines also
 bound socket reads/writes, including discovery's existing two-second budget.

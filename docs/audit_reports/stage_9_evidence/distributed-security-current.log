@@ -1,0 +1,6 @@
+=== RUN   TestStage9FirebaseDistributedSecurity
+    stage9_authentication_integration_test.go:64: real worker offer missing read tcp 127.0.0.1:59714->127.0.0.1:8081: i/o timeout
+--- FAIL: TestStage9FirebaseDistributedSecurity (10.95s)
+FAIL
+FAIL	github.com/ashadashraf/ride-hail-app/cmd/api	10.975s
+FAIL

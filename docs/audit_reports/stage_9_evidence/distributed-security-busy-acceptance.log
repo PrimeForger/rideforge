@@ -1,0 +1,6 @@
+=== RUN   TestStage9FirebaseDistributedSecurity
+    stage9_authentication_integration_test.go:216: /driver/offline returned 503 want 409: {"error":"command unavailable; retry safely"}
+--- FAIL: TestStage9FirebaseDistributedSecurity (2.09s)
+FAIL
+FAIL	github.com/ashadashraf/ride-hail-app/cmd/api	2.125s
+FAIL

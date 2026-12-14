@@ -36,6 +36,9 @@ func (h *RideLifecycleHandler) Complete(w http.ResponseWriter, r *http.Request) 
 }
 
 func authenticatedCommandDriver(w http.ResponseWriter, r *http.Request, secret string) (uuid.UUID, bool) {
+	if p, ok := ports.PrincipalFromContext(r.Context()); ok && p.DriverID != uuid.Nil {
+		return p.DriverID, true
+	}
 	const prefix = "Bearer "
 	auth := r.Header.Get("Authorization")
 	if !strings.HasPrefix(auth, prefix) {
@@ -89,6 +92,8 @@ func (h *RideLifecycleHandler) advance(w http.ResponseWriter, r *http.Request, n
 	current, err := h.service.AdvanceRide(r.Context(), id, owner, next)
 	if err != nil {
 		switch {
+		case errors.Is(err, ports.ErrForbidden):
+			writeError(w, 403, "access denied")
 		case errors.Is(err, ride.ErrAssignmentOwnership):
 			writeError(w, 403, "driver does not own ride assignment")
 		case errors.Is(err, ride.ErrLifecycleTransition):

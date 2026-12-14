@@ -1,0 +1,6 @@
+=== RUN   TestStage9FirebaseDistributedSecurity
+    stage9_authentication_integration_test.go:64: real worker offer missing <nil>
+--- FAIL: TestStage9FirebaseDistributedSecurity (1.10s)
+FAIL
+FAIL	github.com/ashadashraf/ride-hail-app/cmd/api	1.132s
+FAIL

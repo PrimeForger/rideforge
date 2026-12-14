@@ -1,0 +1,6 @@
+COMPLETED|18
+0
+account_created|501
+driver_region_grant_changed|500
+identity_linked|501
+session_expired|20

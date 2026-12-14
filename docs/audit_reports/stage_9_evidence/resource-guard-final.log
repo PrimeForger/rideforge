@@ -1,0 +1,20 @@
+=== RUN   TestStage9WorkloadMemoryGuard
+=== RUN   TestStage9WorkloadMemoryGuard/reserve_met
+=== RUN   TestStage9WorkloadMemoryGuard/reserve_breached
+=== RUN   TestStage9WorkloadMemoryGuard/stale
+=== RUN   TestStage9WorkloadMemoryGuard/future_evidence
+=== RUN   TestStage9WorkloadMemoryGuard/host_disk_free_bytes
+=== RUN   TestStage9WorkloadMemoryGuard/resource_evidence_valid
+=== RUN   TestStage9WorkloadMemoryGuard/container_oom_killed
+=== RUN   TestStage9WorkloadMemoryGuard/sustained_swap_pressure
+--- PASS: TestStage9WorkloadMemoryGuard (0.03s)
+    --- PASS: TestStage9WorkloadMemoryGuard/reserve_met (0.00s)
+    --- PASS: TestStage9WorkloadMemoryGuard/reserve_breached (0.00s)
+    --- PASS: TestStage9WorkloadMemoryGuard/stale (0.00s)
+    --- PASS: TestStage9WorkloadMemoryGuard/future_evidence (0.00s)
+    --- PASS: TestStage9WorkloadMemoryGuard/host_disk_free_bytes (0.00s)
+    --- PASS: TestStage9WorkloadMemoryGuard/resource_evidence_valid (0.00s)
+    --- PASS: TestStage9WorkloadMemoryGuard/container_oom_killed (0.00s)
+    --- PASS: TestStage9WorkloadMemoryGuard/sustained_swap_pressure (0.00s)
+PASS
+ok  	github.com/ashadashraf/ride-hail-app/cmd/api	1.072s

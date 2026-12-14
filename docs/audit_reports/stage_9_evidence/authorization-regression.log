@@ -1,0 +1,40 @@
+=== RUN   TestMatchingAttemptClaimSerializesRetryEventsAndFencesStaleWorker
+    dispatch_authority_integration_test.go:246: persist recovered offer: pq: driver operational authorization denied (42501)
+--- FAIL: TestMatchingAttemptClaimSerializesRetryEventsAndFencesStaleWorker (0.12s)
+=== RUN   TestSuspensionFencesNewOffersAndDelayedAcceptance
+--- PASS: TestSuspensionFencesNewOffersAndDelayedAcceptance (0.12s)
+=== RUN   TestConcurrentIdentityBootstrapAndSuspension
+--- PASS: TestConcurrentIdentityBootstrapAndSuspension (0.15s)
+=== RUN   TestPersistedMatchingPolicyCapsAllAttempts
+--- PASS: TestPersistedMatchingPolicyCapsAllAttempts (0.28s)
+=== RUN   TestMatchingDeadlineWorkerAndOfferCap
+--- PASS: TestMatchingDeadlineWorkerAndOfferCap (0.09s)
+=== RUN   TestOfferExpirationTransitionIsConditional
+    offer_expiration_integration_test.go:163: pq: driver operational authorization denied (42501)
+--- FAIL: TestOfferExpirationTransitionIsConditional (0.03s)
+=== RUN   TestOfferExpirationWorkersCommitOneTimeoutAndRetry
+--- PASS: TestOfferExpirationWorkersCommitOneTimeoutAndRetry (0.06s)
+=== RUN   TestOfferExpirationOutboxFailureRollsBackAndRestartRecovers
+--- PASS: TestOfferExpirationOutboxFailureRollsBackAndRestartRecovers (0.06s)
+=== RUN   TestOfferExpirationStaleGenerationDoesNotRetry
+    offer_expiration_integration_test.go:272: insert test offer: pq: driver operational authorization denied (42501)
+--- FAIL: TestOfferExpirationStaleGenerationDoesNotRetry (0.05s)
+=== RUN   TestOfferExpirationBoundedBatchAndRestart
+--- PASS: TestOfferExpirationBoundedBatchAndRestart (0.11s)
+=== RUN   TestMultipleExpiredOffersOnOneRideEmitOneRetry
+--- PASS: TestMultipleExpiredOffersOnOneRideEmitOneRetry (0.09s)
+=== RUN   TestOfferExpirationWinsBeforeAcceptance
+--- PASS: TestOfferExpirationWinsBeforeAcceptance (0.06s)
+=== RUN   TestOfferExpirationSurvivesRedisReservationLossAndCleanupOutage
+--- PASS: TestOfferExpirationSurvivesRedisReservationLossAndCleanupOutage (0.09s)
+=== RUN   TestOfferExpirationDatabaseOutageLeavesWorkRecoverable
+--- PASS: TestOfferExpirationDatabaseOutageLeavesWorkRecoverable (0.08s)
+=== RUN   TestExpiredOfferOutboxSurvivesKafkaOutage
+--- PASS: TestExpiredOfferOutboxSurvivesKafkaOutage (0.09s)
+FAIL
+FAIL	github.com/ashadashraf/ride-hail-app/internal/infrastructure/postgres	1.512s
+=== RUN   TestDistributedAbuseLimitAndExpiry
+--- PASS: TestDistributedAbuseLimitAndExpiry (0.36s)
+PASS
+ok  	github.com/ashadashraf/ride-hail-app/internal/infrastructure/redis	0.369s
+FAIL

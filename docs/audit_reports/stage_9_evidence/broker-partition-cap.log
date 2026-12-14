@@ -1,0 +1,8 @@
+WARN  2026-12-13 23:02:29,343 [shard 0:main] cluster - partition_allocator.cc:209 - Refusing to create 1 new partitions as total partition count 129 would exceed memory limit 128
+WARN  2026-12-13 23:02:29,399 [shard 0:main] cluster - partition_allocator.cc:209 - Refusing to create 1 new partitions as total partition count 129 would exceed memory limit 128
+WARN  2026-12-13 23:02:29,460 [shard 0:main] cluster - partition_allocator.cc:209 - Refusing to create 3 new partitions as total partition count 131 would exceed memory limit 128
+WARN  2026-12-13 23:02:32,128 [shard 0:main] cluster - partition_allocator.cc:209 - Refusing to create 1 new partitions as total partition count 129 would exceed memory limit 128
+WARN  2026-12-13 23:02:32,182 [shard 0:main] cluster - partition_allocator.cc:209 - Refusing to create 1 new partitions as total partition count 129 would exceed memory limit 128
+WARN  2026-12-13 23:03:01,504 [shard 0:main] cluster - partition_allocator.cc:209 - Refusing to create 1 new partitions as total partition count 129 would exceed memory limit 128
+WARN  2026-12-13 23:03:01,505 [shard 0:main] cluster - partition_allocator.cc:209 - Refusing to create 1 new partitions as total partition count 129 would exceed memory limit 128
+WARN  2026-12-13 23:03:01,548 [shard 0:main] cluster - partition_allocator.cc:209 - Refusing to create 1 new partitions as total partition count 129 would exceed memory limit 128

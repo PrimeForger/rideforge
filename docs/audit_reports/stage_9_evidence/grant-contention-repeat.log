@@ -1,0 +1,52 @@
+=== RUN   TestMatchingTransactionRedisContention
+=== RUN   TestMatchingTransactionRedisContention/grant_revocation
+    matching_contention_integration_test.go:292: {"case":"grant_revocation","redis_response_pause_ms":1000,"transaction_ms":1035.428774,"begin_acquisition_ms":0.261356,"claim_lock_wait_ms":2.493824,"ride_lock_hold_lower_ms":1032.805865,"ride_lock_hold_upper_ms":1035.299689,"finalization_ms":2.786661,"concurrent_operation_ms":3.6194,"activity_state":"idle in transaction","wait_event":"ClientRead","server_transaction_age_ms":27.831,"connections_in_use_snapshot":1,"pool_wait_count_delta":0,"blocked_backends_observed":0,"server_blocked_wait_lower_ms":0,"final_status":"MATCHING","generation":1,"offers":0}
+--- PASS: TestMatchingTransactionRedisContention (1.11s)
+    --- PASS: TestMatchingTransactionRedisContention/grant_revocation (1.10s)
+=== RUN   TestMatchingTransactionRedisContention
+=== RUN   TestMatchingTransactionRedisContention/grant_revocation
+    matching_contention_integration_test.go:292: {"case":"grant_revocation","redis_response_pause_ms":1000,"transaction_ms":1031.721402,"begin_acquisition_ms":0.177511,"claim_lock_wait_ms":2.26688,"ride_lock_hold_lower_ms":1029.406604,"ride_lock_hold_upper_ms":1031.673484,"finalization_ms":2.155429,"concurrent_operation_ms":4.03906,"activity_state":"idle in transaction","wait_event":"ClientRead","server_transaction_age_ms":29.206,"connections_in_use_snapshot":1,"pool_wait_count_delta":0,"blocked_backends_observed":0,"server_blocked_wait_lower_ms":0,"final_status":"MATCHING","generation":1,"offers":0}
+--- PASS: TestMatchingTransactionRedisContention (1.10s)
+    --- PASS: TestMatchingTransactionRedisContention/grant_revocation (1.10s)
+=== RUN   TestMatchingTransactionRedisContention
+=== RUN   TestMatchingTransactionRedisContention/grant_revocation
+    matching_contention_integration_test.go:292: {"case":"grant_revocation","redis_response_pause_ms":1000,"transaction_ms":1048.304493,"begin_acquisition_ms":0.157281,"claim_lock_wait_ms":1.741129,"ride_lock_hold_lower_ms":1046.5308,"ride_lock_hold_upper_ms":1048.271929,"finalization_ms":3.595358,"concurrent_operation_ms":5.230522,"activity_state":"idle in transaction","wait_event":"ClientRead","server_transaction_age_ms":23.489,"connections_in_use_snapshot":1,"pool_wait_count_delta":0,"blocked_backends_observed":0,"server_blocked_wait_lower_ms":0,"final_status":"MATCHING","generation":1,"offers":0}
+--- PASS: TestMatchingTransactionRedisContention (1.11s)
+    --- PASS: TestMatchingTransactionRedisContention/grant_revocation (1.11s)
+=== RUN   TestMatchingTransactionRedisContention
+=== RUN   TestMatchingTransactionRedisContention/grant_revocation
+    matching_contention_integration_test.go:292: {"case":"grant_revocation","redis_response_pause_ms":1000,"transaction_ms":1049.793871,"begin_acquisition_ms":0.21798,"claim_lock_wait_ms":2.153864,"ride_lock_hold_lower_ms":1047.585392,"ride_lock_hold_upper_ms":1049.739256,"finalization_ms":4.320042,"concurrent_operation_ms":3.897415,"activity_state":"idle in transaction","wait_event":"ClientRead","server_transaction_age_ms":25.191,"connections_in_use_snapshot":1,"pool_wait_count_delta":0,"blocked_backends_observed":0,"server_blocked_wait_lower_ms":0,"final_status":"MATCHING","generation":1,"offers":0}
+--- PASS: TestMatchingTransactionRedisContention (1.12s)
+    --- PASS: TestMatchingTransactionRedisContention/grant_revocation (1.12s)
+=== RUN   TestMatchingTransactionRedisContention
+=== RUN   TestMatchingTransactionRedisContention/grant_revocation
+    matching_contention_integration_test.go:292: {"case":"grant_revocation","redis_response_pause_ms":1000,"transaction_ms":1045.773402,"begin_acquisition_ms":0.18281,"claim_lock_wait_ms":2.270242,"ride_lock_hold_lower_ms":1043.466384,"ride_lock_hold_upper_ms":1045.736626,"finalization_ms":3.355468,"concurrent_operation_ms":3.462141,"activity_state":"idle in transaction","wait_event":"ClientRead","server_transaction_age_ms":25.167,"connections_in_use_snapshot":1,"pool_wait_count_delta":0,"blocked_backends_observed":0,"server_blocked_wait_lower_ms":0,"final_status":"MATCHING","generation":1,"offers":0}
+--- PASS: TestMatchingTransactionRedisContention (1.12s)
+    --- PASS: TestMatchingTransactionRedisContention/grant_revocation (1.12s)
+=== RUN   TestMatchingTransactionRedisContention
+=== RUN   TestMatchingTransactionRedisContention/grant_revocation
+    matching_contention_integration_test.go:292: {"case":"grant_revocation","redis_response_pause_ms":1000,"transaction_ms":1065.104221,"begin_acquisition_ms":0.180365,"claim_lock_wait_ms":2.06206,"ride_lock_hold_lower_ms":1062.993374,"ride_lock_hold_upper_ms":1065.055434,"finalization_ms":5.978692,"concurrent_operation_ms":3.820944,"activity_state":"idle in transaction","wait_event":"ClientRead","server_transaction_age_ms":24.003,"connections_in_use_snapshot":1,"pool_wait_count_delta":0,"blocked_backends_observed":0,"server_blocked_wait_lower_ms":0,"final_status":"MATCHING","generation":1,"offers":0}
+--- PASS: TestMatchingTransactionRedisContention (1.17s)
+    --- PASS: TestMatchingTransactionRedisContention/grant_revocation (1.17s)
+=== RUN   TestMatchingTransactionRedisContention
+=== RUN   TestMatchingTransactionRedisContention/grant_revocation
+    matching_contention_integration_test.go:292: {"case":"grant_revocation","redis_response_pause_ms":1000,"transaction_ms":1045.232124,"begin_acquisition_ms":0.351968,"claim_lock_wait_ms":6.541063,"ride_lock_hold_lower_ms":1038.625958,"ride_lock_hold_upper_ms":1045.167021,"finalization_ms":3.809568,"concurrent_operation_ms":5.056554,"activity_state":"idle in transaction","wait_event":"ClientRead","server_transaction_age_ms":40.541,"connections_in_use_snapshot":1,"pool_wait_count_delta":0,"blocked_backends_observed":0,"server_blocked_wait_lower_ms":0,"final_status":"MATCHING","generation":1,"offers":0}
+--- PASS: TestMatchingTransactionRedisContention (1.15s)
+    --- PASS: TestMatchingTransactionRedisContention/grant_revocation (1.15s)
+=== RUN   TestMatchingTransactionRedisContention
+=== RUN   TestMatchingTransactionRedisContention/grant_revocation
+    matching_contention_integration_test.go:292: {"case":"grant_revocation","redis_response_pause_ms":1000,"transaction_ms":1021.201366,"begin_acquisition_ms":0.31422,"claim_lock_wait_ms":3.240558,"ride_lock_hold_lower_ms":1017.898329,"ride_lock_hold_upper_ms":1021.138887,"finalization_ms":3.572213,"concurrent_operation_ms":4.804241,"activity_state":"idle in transaction","wait_event":"ClientRead","server_transaction_age_ms":32.485,"connections_in_use_snapshot":1,"pool_wait_count_delta":0,"blocked_backends_observed":0,"server_blocked_wait_lower_ms":0,"final_status":"MATCHING","generation":1,"offers":0}
+--- PASS: TestMatchingTransactionRedisContention (1.11s)
+    --- PASS: TestMatchingTransactionRedisContention/grant_revocation (1.10s)
+=== RUN   TestMatchingTransactionRedisContention
+=== RUN   TestMatchingTransactionRedisContention/grant_revocation
+    matching_contention_integration_test.go:292: {"case":"grant_revocation","redis_response_pause_ms":1000,"transaction_ms":1021.603734,"begin_acquisition_ms":0.256432,"claim_lock_wait_ms":2.508717,"ride_lock_hold_lower_ms":1019.062101,"ride_lock_hold_upper_ms":1021.570818,"finalization_ms":3.58885,"concurrent_operation_ms":4.129856,"activity_state":"idle in transaction","wait_event":"ClientRead","server_transaction_age_ms":31.081,"connections_in_use_snapshot":1,"pool_wait_count_delta":0,"blocked_backends_observed":0,"server_blocked_wait_lower_ms":0,"final_status":"MATCHING","generation":1,"offers":0}
+--- PASS: TestMatchingTransactionRedisContention (1.10s)
+    --- PASS: TestMatchingTransactionRedisContention/grant_revocation (1.10s)
+=== RUN   TestMatchingTransactionRedisContention
+=== RUN   TestMatchingTransactionRedisContention/grant_revocation
+    matching_contention_integration_test.go:292: {"case":"grant_revocation","redis_response_pause_ms":1000,"transaction_ms":1039.892267,"begin_acquisition_ms":0.246009,"claim_lock_wait_ms":3.262408,"ride_lock_hold_lower_ms":1036.584664,"ride_lock_hold_upper_ms":1039.847072,"finalization_ms":1.813013,"concurrent_operation_ms":3.93994,"activity_state":"idle in transaction","wait_event":"ClientRead","server_transaction_age_ms":31.665,"connections_in_use_snapshot":1,"pool_wait_count_delta":0,"blocked_backends_observed":0,"server_blocked_wait_lower_ms":0,"final_status":"MATCHING","generation":1,"offers":0}
+--- PASS: TestMatchingTransactionRedisContention (1.11s)
+    --- PASS: TestMatchingTransactionRedisContention/grant_revocation (1.11s)
+PASS
+ok  	github.com/ashadashraf/ride-hail-app/internal/infrastructure/postgres	12.252s

@@ -1,0 +1,6 @@
+=== RUN   TestUnavailableDriverCommandIsStateConflict
+    identity_ownership_test.go:47: availability state returned 503 want 409
+--- FAIL: TestUnavailableDriverCommandIsStateConflict (0.00s)
+FAIL
+FAIL	github.com/ashadashraf/ride-hail-app/internal/transport/http/handlers	0.016s
+FAIL

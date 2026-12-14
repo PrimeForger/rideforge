@@ -268,6 +268,9 @@ func (r *DriverRepository) MarkDriverAcceptedTx(
 	rideID uuid.UUID,
 	driverID uuid.UUID,
 ) error {
+	if err := lockOperationalDriver(ctx, tx, driverID); err != nil {
+		return err
+	}
 
 	result, err := tx.ExecContext(ctx, driverAcceptPendingOfferTx, rideID, driverID)
 	if err != nil {

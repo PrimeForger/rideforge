@@ -1,0 +1,14 @@
+=== RUN   TestOfficialSDKAppCheckProjectNumberContract
+=== RUN   TestOfficialSDKAppCheckProjectNumberContract/wrong_numeric_audience
+=== RUN   TestOfficialSDKAppCheckProjectNumberContract/wrong_issuer_project
+=== RUN   TestOfficialSDKAppCheckProjectNumberContract/expired
+--- PASS: TestOfficialSDKAppCheckProjectNumberContract (0.05s)
+    --- PASS: TestOfficialSDKAppCheckProjectNumberContract/wrong_numeric_audience (0.00s)
+    --- PASS: TestOfficialSDKAppCheckProjectNumberContract/wrong_issuer_project (0.00s)
+    --- PASS: TestOfficialSDKAppCheckProjectNumberContract/expired (0.00s)
+PASS
+ok  	github.com/ashadashraf/ride-hail-app/internal/infrastructure/firebase	0.063s
+=== RUN   TestAppCheckRequiresTrustedNumericProject
+--- PASS: TestAppCheckRequiresTrustedNumericProject (0.00s)
+PASS
+ok  	github.com/ashadashraf/ride-hail-app/internal/config	0.004s

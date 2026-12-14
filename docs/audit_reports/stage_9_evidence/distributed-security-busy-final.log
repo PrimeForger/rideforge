@@ -1,0 +1,6 @@
+=== RUN   TestStage9FirebaseDistributedSecurity
+    stage9_authentication_integration_test.go:216: /driver/offline returned 400 want 409: {"error":"invalid request body"}
+--- FAIL: TestStage9FirebaseDistributedSecurity (2.58s)
+FAIL
+FAIL	github.com/ashadashraf/ride-hail-app/cmd/api	2.614s
+FAIL

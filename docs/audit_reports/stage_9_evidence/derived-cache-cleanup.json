@@ -1,0 +1,514 @@
+[
+  {
+    "relative": "cloud.google.com\\go\\auth\\oauth2adapt@v0.2.8",
+    "bytes": 35815
+  },
+  {
+    "relative": "cache\\download\\cloud.google.com\\go\\auth\\oauth2adapt\\@v\\v0.2.8.zip",
+    "bytes": 12498
+  },
+  {
+    "relative": "cloud.google.com\\go\\auth\\oauth2adapt@v0.3.1",
+    "bytes": 37674
+  },
+  {
+    "relative": "cache\\download\\cloud.google.com\\go\\auth\\oauth2adapt\\@v\\v0.3.1.zip",
+    "bytes": 13741
+  },
+  {
+    "relative": "cloud.google.com\\go\\auth@v0.20.0",
+    "bytes": 1055180
+  },
+  {
+    "relative": "cache\\download\\cloud.google.com\\go\\auth\\@v\\v0.20.0.zip",
+    "bytes": 358031
+  },
+  {
+    "relative": "cloud.google.com\\go\\auth@v0.24.3",
+    "bytes": 1128872
+  },
+  {
+    "relative": "cache\\download\\cloud.google.com\\go\\auth\\@v\\v0.24.3.zip",
+    "bytes": 382782
+  },
+  {
+    "relative": "cloud.google.com\\go\\compute\\metadata@v0.10.0",
+    "bytes": 90625
+  },
+  {
+    "relative": "cache\\download\\cloud.google.com\\go\\compute\\metadata\\@v\\v0.10.0.zip",
+    "bytes": 32856
+  },
+  {
+    "relative": "cloud.google.com\\go\\compute\\metadata@v0.9.0",
+    "bytes": 88051
+  },
+  {
+    "relative": "cache\\download\\cloud.google.com\\go\\compute\\metadata\\@v\\v0.9.0.zip",
+    "bytes": 31269
+  },
+  {
+    "relative": "cloud.google.com\\go\\firestore@v1.22.0",
+    "bytes": 2719044
+  },
+  {
+    "relative": "cache\\download\\cloud.google.com\\go\\firestore\\@v\\v1.22.0.zip",
+    "bytes": 620966
+  },
+  {
+    "relative": "cloud.google.com\\go\\firestore@v1.29.2",
+    "bytes": 2912602
+  },
+  {
+    "relative": "cache\\download\\cloud.google.com\\go\\firestore\\@v\\v1.29.2.zip",
+    "bytes": 662940
+  },
+  {
+    "relative": "cloud.google.com\\go\\iam@v1.11.0",
+    "bytes": 1591839
+  },
+  {
+    "relative": "cache\\download\\cloud.google.com\\go\\iam\\@v\\v1.11.0.zip",
+    "bytes": 298153
+  },
+  {
+    "relative": "cloud.google.com\\go\\iam@v1.15.1",
+    "bytes": 1966922
+  },
+  {
+    "relative": "cache\\download\\cloud.google.com\\go\\iam\\@v\\v1.15.1.zip",
+    "bytes": 407305
+  },
+  {
+    "relative": "cloud.google.com\\go\\logging@v1.21.1",
+    "bytes": 1292765
+  },
+  {
+    "relative": "cache\\download\\cloud.google.com\\go\\logging\\@v\\v1.21.1.zip",
+    "bytes": 290726
+  },
+  {
+    "relative": "cloud.google.com\\go\\longrunning@v1.0.0",
+    "bytes": 154069
+  },
+  {
+    "relative": "cache\\download\\cloud.google.com\\go\\longrunning\\@v\\v1.0.0.zip",
+    "bytes": 46846
+  },
+  {
+    "relative": "cloud.google.com\\go\\longrunning@v1.5.0",
+    "bytes": 203511
+  },
+  {
+    "relative": "cache\\download\\cloud.google.com\\go\\longrunning\\@v\\v1.5.0.zip",
+    "bytes": 62374
+  },
+  {
+    "relative": "cloud.google.com\\go\\monitoring@v1.29.0",
+    "bytes": 1811655
+  },
+  {
+    "relative": "cache\\download\\cloud.google.com\\go\\monitoring\\@v\\v1.29.0.zip",
+    "bytes": 393835
+  },
+  {
+    "relative": "cloud.google.com\\go\\monitoring@v1.32.1",
+    "bytes": 2039814
+  },
+  {
+    "relative": "cache\\download\\cloud.google.com\\go\\monitoring\\@v\\v1.32.1.zip",
+    "bytes": 486980
+  },
+  {
+    "relative": "cloud.google.com\\go\\storage@v1.62.1",
+    "bytes": 5911995
+  },
+  {
+    "relative": "cache\\download\\cloud.google.com\\go\\storage\\@v\\v1.62.1.zip",
+    "bytes": 892936
+  },
+  {
+    "relative": "cloud.google.com\\go\\storage@v1.70.0",
+    "bytes": 6708123
+  },
+  {
+    "relative": "cache\\download\\cloud.google.com\\go\\storage\\@v\\v1.70.0.zip",
+    "bytes": 1044029
+  },
+  {
+    "relative": "cloud.google.com\\go\\trace@v1.16.0",
+    "bytes": 232981
+  },
+  {
+    "relative": "cache\\download\\cloud.google.com\\go\\trace\\@v\\v1.16.0.zip",
+    "bytes": 67531
+  },
+  {
+    "relative": "cloud.google.com\\go@v0.123.0",
+    "bytes": 972917
+  },
+  {
+    "relative": "cache\\download\\cloud.google.com\\go\\@v\\v0.123.0.zip",
+    "bytes": 293498
+  },
+  {
+    "relative": "firebase.google.com\\go\\v4@v4.22.0",
+    "bytes": 1208240
+  },
+  {
+    "relative": "cache\\download\\firebase.google.com\\go\\v4\\@v\\v4.22.0.zip",
+    "bytes": 319803
+  },
+  {
+    "relative": "firebase.google.com\\go\\v4@v4.23.0",
+    "bytes": 1217467
+  },
+  {
+    "relative": "cache\\download\\firebase.google.com\\go\\v4\\@v\\v4.23.0.zip",
+    "bytes": 322169
+  },
+  {
+    "relative": "google.golang.org\\api@v0.279.0",
+    "bytes": 382109734
+  },
+  {
+    "relative": "cache\\download\\google.golang.org\\api\\@v\\v0.279.0.zip",
+    "bytes": 45371688
+  },
+  {
+    "relative": "google.golang.org\\api@v0.311.0",
+    "bytes": 427883264
+  },
+  {
+    "relative": "cache\\download\\google.golang.org\\api\\@v\\v0.311.0.zip",
+    "bytes": 52646660
+  },
+  {
+    "relative": "google.golang.org\\appengine\\v2@v2.0.6",
+    "bytes": 1658383
+  },
+  {
+    "relative": "cache\\download\\google.golang.org\\appengine\\v2\\@v\\v2.0.6.zip",
+    "bytes": 357379
+  },
+  {
+    "relative": "google.golang.org\\genproto\\googleapis\\api@v0.0.0-20261110000943-09e21b237f2c",
+    "bytes": 983423
+  },
+  {
+    "relative": "cache\\download\\google.golang.org\\genproto\\googleapis\\api\\@v\\v0.0.0-20261110000943-09e21b237f2c.zip",
+    "bytes": 240652
+  },
+  {
+    "relative": "google.golang.org\\genproto\\googleapis\\rpc@v0.0.0-20261110000943-09e21b237f2c",
+    "bytes": 168020
+  },
+  {
+    "relative": "cache\\download\\google.golang.org\\genproto\\googleapis\\rpc\\@v\\v0.0.0-20261110000943-09e21b237f2c.zip",
+    "bytes": 40889
+  },
+  {
+    "relative": "google.golang.org\\genproto@v0.0.0-20260511170946-3700d4141b60",
+    "bytes": 45296268
+  },
+  {
+    "relative": "cache\\download\\google.golang.org\\genproto\\@v\\v0.0.0-20260511170946-3700d4141b60.zip",
+    "bytes": 6964960
+  },
+  {
+    "relative": "google.golang.org\\genproto@v0.0.0-20261110000943-09e21b237f2c",
+    "bytes": 38837533
+  },
+  {
+    "relative": "cache\\download\\google.golang.org\\genproto\\@v\\v0.0.0-20261110000943-09e21b237f2c.zip",
+    "bytes": 6099061
+  },
+  {
+    "relative": "google.golang.org\\grpc@v1.83.1",
+    "bytes": 10593980
+  },
+  {
+    "relative": "cache\\download\\google.golang.org\\grpc\\@v\\v1.83.1.zip",
+    "bytes": 3001106
+  },
+  {
+    "relative": "google.golang.org\\grpc@v1.83.2",
+    "bytes": 10599287
+  },
+  {
+    "relative": "cache\\download\\google.golang.org\\grpc\\@v\\v1.83.2.zip",
+    "bytes": 3002440
+  },
+  {
+    "relative": "google.golang.org\\grpc@v1.85.0",
+    "bytes": 11320471
+  },
+  {
+    "relative": "cache\\download\\google.golang.org\\grpc\\@v\\v1.85.0.zip",
+    "bytes": 3165341
+  },
+  {
+    "relative": "google.golang.org\\protobuf@v1.36.12",
+    "bytes": 13872163
+  },
+  {
+    "relative": "cache\\download\\google.golang.org\\protobuf\\@v\\v1.36.12.zip",
+    "bytes": 2354385
+  },
+  {
+    "relative": "go.opentelemetry.io\\contrib\\detectors\\gcp@v1.44.0",
+    "bytes": 57613
+  },
+  {
+    "relative": "cache\\download\\go.opentelemetry.io\\contrib\\detectors\\gcp\\@v\\v1.44.0.zip",
+    "bytes": 21910
+  },
+  {
+    "relative": "go.opentelemetry.io\\contrib\\detectors\\gcp@v1.47.0",
+    "bytes": 110811
+  },
+  {
+    "relative": "cache\\download\\go.opentelemetry.io\\contrib\\detectors\\gcp\\@v\\v1.47.0.zip",
+    "bytes": 42222
+  },
+  {
+    "relative": "go.opentelemetry.io\\contrib\\instrumentation\\google.golang.org\\grpc\\otelgrpc@v0.68.0",
+    "bytes": 156128
+  },
+  {
+    "relative": "cache\\download\\go.opentelemetry.io\\contrib\\instrumentation\\google.golang.org\\grpc\\otelgrpc\\@v\\v0.68.0.zip",
+    "bytes": 47631
+  },
+  {
+    "relative": "go.opentelemetry.io\\contrib\\instrumentation\\google.golang.org\\grpc\\otelgrpc@v0.72.0",
+    "bytes": 178324
+  },
+  {
+    "relative": "cache\\download\\go.opentelemetry.io\\contrib\\instrumentation\\google.golang.org\\grpc\\otelgrpc\\@v\\v0.72.0.zip",
+    "bytes": 54516
+  },
+  {
+    "relative": "go.opentelemetry.io\\contrib\\instrumentation\\net\\http\\otelhttp@v0.72.0",
+    "bytes": 235413
+  },
+  {
+    "relative": "cache\\download\\go.opentelemetry.io\\contrib\\instrumentation\\net\\http\\otelhttp\\@v\\v0.72.0.zip",
+    "bytes": 74977
+  },
+  {
+    "relative": "go.opentelemetry.io\\otel\\exporters\\otlp\\otlptrace\\otlptracegrpc@v1.47.0",
+    "bytes": 206121
+  },
+  {
+    "relative": "cache\\download\\go.opentelemetry.io\\otel\\exporters\\otlp\\otlptrace\\otlptracegrpc\\@v\\v1.47.0.zip",
+    "bytes": 73753
+  },
+  {
+    "relative": "go.opentelemetry.io\\otel\\exporters\\otlp\\otlptrace@v1.47.0",
+    "bytes": 60382
+  },
+  {
+    "relative": "cache\\download\\go.opentelemetry.io\\otel\\exporters\\otlp\\otlptrace\\@v\\v1.47.0.zip",
+    "bytes": 24511
+  },
+  {
+    "relative": "go.opentelemetry.io\\otel\\exporters\\stdout\\stdoutmetric@v1.45.0",
+    "bytes": 74737
+  },
+  {
+    "relative": "cache\\download\\go.opentelemetry.io\\otel\\exporters\\stdout\\stdoutmetric\\@v\\v1.45.0.zip",
+    "bytes": 29256
+  },
+  {
+    "relative": "go.opentelemetry.io\\otel\\log@v1.47.0",
+    "bytes": 85926
+  },
+  {
+    "relative": "cache\\download\\go.opentelemetry.io\\otel\\log\\@v\\v1.47.0.zip",
+    "bytes": 33274
+  },
+  {
+    "relative": "go.opentelemetry.io\\otel\\metric\\x@v0.69.0",
+    "bytes": 28905
+  },
+  {
+    "relative": "cache\\download\\go.opentelemetry.io\\otel\\metric\\x\\@v\\v0.69.0.zip",
+    "bytes": 11318
+  },
+  {
+    "relative": "go.opentelemetry.io\\otel\\metric@v1.45.0",
+    "bytes": 149837
+  },
+  {
+    "relative": "cache\\download\\go.opentelemetry.io\\otel\\metric\\@v\\v1.45.0.zip",
+    "bytes": 38554
+  },
+  {
+    "relative": "go.opentelemetry.io\\otel\\metric@v1.47.0",
+    "bytes": 148649
+  },
+  {
+    "relative": "cache\\download\\go.opentelemetry.io\\otel\\metric\\@v\\v1.47.0.zip",
+    "bytes": 37911
+  },
+  {
+    "relative": "go.opentelemetry.io\\otel\\sdk\\metric@v1.45.0",
+    "bytes": 802912
+  },
+  {
+    "relative": "cache\\download\\go.opentelemetry.io\\otel\\sdk\\metric\\@v\\v1.45.0.zip",
+    "bytes": 212284
+  },
+  {
+    "relative": "go.opentelemetry.io\\otel\\sdk\\metric@v1.47.0",
+    "bytes": 875800
+  },
+  {
+    "relative": "cache\\download\\go.opentelemetry.io\\otel\\sdk\\metric\\@v\\v1.47.0.zip",
+    "bytes": 232556
+  },
+  {
+    "relative": "go.opentelemetry.io\\otel\\sdk@v1.45.0",
+    "bytes": 535264
+  },
+  {
+    "relative": "cache\\download\\go.opentelemetry.io\\otel\\sdk\\@v\\v1.45.0.zip",
+    "bytes": 174147
+  },
+  {
+    "relative": "go.opentelemetry.io\\otel\\sdk@v1.47.0",
+    "bytes": 604631
+  },
+  {
+    "relative": "cache\\download\\go.opentelemetry.io\\otel\\sdk\\@v\\v1.47.0.zip",
+    "bytes": 185089
+  },
+  {
+    "relative": "go.opentelemetry.io\\otel\\trace@v1.45.0",
+    "bytes": 240851
+  },
+  {
+    "relative": "cache\\download\\go.opentelemetry.io\\otel\\trace\\@v\\v1.45.0.zip",
+    "bytes": 77639
+  },
+  {
+    "relative": "go.opentelemetry.io\\otel\\trace@v1.47.0",
+    "bytes": 242445
+  },
+  {
+    "relative": "cache\\download\\go.opentelemetry.io\\otel\\trace\\@v\\v1.47.0.zip",
+    "bytes": 77902
+  },
+  {
+    "relative": "go.opentelemetry.io\\otel@v1.45.0",
+    "bytes": 28770402
+  },
+  {
+    "relative": "cache\\download\\go.opentelemetry.io\\otel\\@v\\v1.45.0.zip",
+    "bytes": 4274588
+  },
+  {
+    "relative": "go.opentelemetry.io\\otel@v1.47.0",
+    "bytes": 28898935
+  },
+  {
+    "relative": "cache\\download\\go.opentelemetry.io\\otel\\@v\\v1.47.0.zip",
+    "bytes": 4304206
+  },
+  {
+    "relative": "go.opentelemetry.io\\proto\\otlp@v1.11.0",
+    "bytes": 345328
+  },
+  {
+    "relative": "cache\\download\\go.opentelemetry.io\\proto\\otlp\\@v\\v1.11.0.zip",
+    "bytes": 73562
+  },
+  {
+    "relative": "golang.org\\x\\crypto@v0.52.0",
+    "bytes": 5264274
+  },
+  {
+    "relative": "cache\\download\\golang.org\\x\\crypto\\@v\\v0.52.0.zip",
+    "bytes": 2235936
+  },
+  {
+    "relative": "golang.org\\x\\crypto@v0.60.0",
+    "bytes": 5112587
+  },
+  {
+    "relative": "cache\\download\\golang.org\\x\\crypto\\@v\\v0.60.0.zip",
+    "bytes": 2196107
+  },
+  {
+    "relative": "golang.org\\x\\net@v0.64.0",
+    "bytes": 7542750
+  },
+  {
+    "relative": "cache\\download\\golang.org\\x\\net\\@v\\v0.64.0.zip",
+    "bytes": 1876993
+  },
+  {
+    "relative": "golang.org\\x\\oauth2@v0.38.0",
+    "bytes": 466139
+  },
+  {
+    "relative": "cache\\download\\golang.org\\x\\oauth2\\@v\\v0.38.0.zip",
+    "bytes": 159123
+  },
+  {
+    "relative": "golang.org\\x\\sync@v0.25.0",
+    "bytes": 60260
+  },
+  {
+    "relative": "cache\\download\\golang.org\\x\\sync\\@v\\v0.25.0.zip",
+    "bytes": 26257
+  },
+  {
+    "relative": "golang.org\\x\\sys@v0.47.0",
+    "bytes": 9555598
+  },
+  {
+    "relative": "cache\\download\\golang.org\\x\\sys\\@v\\v0.47.0.zip",
+    "bytes": 2022425
+  },
+  {
+    "relative": "golang.org\\x\\sys@v0.50.0",
+    "bytes": 9706905
+  },
+  {
+    "relative": "cache\\download\\golang.org\\x\\sys\\@v\\v0.50.0.zip",
+    "bytes": 2120584
+  },
+  {
+    "relative": "golang.org\\x\\text@v0.39.0",
+    "bytes": 29567703
+  },
+  {
+    "relative": "cache\\download\\golang.org\\x\\text\\@v\\v0.39.0.zip",
+    "bytes": 7015149
+  },
+  {
+    "relative": "golang.org\\x\\text@v0.44.0",
+    "bytes": 29577985
+  },
+  {
+    "relative": "cache\\download\\golang.org\\x\\text\\@v\\v0.44.0.zip",
+    "bytes": 7338565
+  },
+  {
+    "relative": "golang.org\\x\\time@v0.16.0",
+    "bytes": 39955
+  },
+  {
+    "relative": "cache\\download\\golang.org\\x\\time\\@v\\v0.16.0.zip",
+    "bytes": 15303
+  },
+  {
+    "relative": "golang.org\\toolchain@v0.0.1-go1.26.12.windows-amd64",
+    "bytes": 219396361
+  },
+  {
+    "relative": "cache\\download\\golang.org\\toolchain\\@v\\v0.0.1-go1.26.12.windows-amd64.zip",
+    "bytes": 73076488
+  }
+]

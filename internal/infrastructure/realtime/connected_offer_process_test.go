@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/ashadashraf/ride-hail-app/internal/infrastructure/postgres"
+	"github.com/ashadashraf/ride-hail-app/internal/testsupport/identityfixture"
 	"github.com/google/uuid"
 )
 
@@ -30,6 +31,7 @@ func TestConnectedOfferRecoversWithoutRouteOrReconnect(t *testing.T) {
 	if _, err := db.ExecContext(ctx, `INSERT INTO drivers(id,status) VALUES($1,'ONLINE')`, driverID); err != nil {
 		t.Fatal(err)
 	}
+	identityfixture.ApproveDriver(t, db, driverID)
 	t.Cleanup(func() {
 		cleanup, done := context.WithTimeout(context.Background(), 3*time.Second)
 		defer done()

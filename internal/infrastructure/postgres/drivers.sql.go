@@ -258,6 +258,7 @@ SELECT d.id, d.status,
 	FROM drivers d
 	WHERE d.id = ANY($1)
 	AND d.status = 'ONLINE'
+	AND rideforge_driver_operational(d.id)
 	AND NOT EXISTS (
 		SELECT 1 FROM ride_driver_offers rdo
 		WHERE rdo.ride_id = $2

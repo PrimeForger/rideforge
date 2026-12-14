@@ -1,0 +1,6 @@
+=== RUN   TestStage9FirebaseDistributedSecurity
+    stage9_authentication_integration_test.go:32: /rides returned 0 want 401: Post "http://127.0.0.1:8080/rides": dial tcp 127.0.0.1:8080: connect: connection refused
+--- FAIL: TestStage9FirebaseDistributedSecurity (0.02s)
+FAIL
+FAIL	github.com/ashadashraf/ride-hail-app/cmd/api	0.035s
+FAIL

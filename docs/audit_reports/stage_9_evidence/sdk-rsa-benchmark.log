@@ -1,0 +1,9 @@
+goos: linux
+goarch: amd64
+pkg: github.com/ashadashraf/ride-hail-app/internal/infrastructure/firebase
+cpu: 11th Gen Intel(R) Core(TM) i7-1165G7 @ 2.80GHz
+BenchmarkOfficialSDKLocalSignatureVerification-2   	   22809	     59212 ns/op	    8632 B/op	     103 allocs/op
+BenchmarkOfficialSDKLocalSignatureVerification-2   	   17218	     98000 ns/op	    8632 B/op	     103 allocs/op
+BenchmarkOfficialSDKLocalSignatureVerification-2   	    8353	    173822 ns/op	    8632 B/op	     103 allocs/op
+PASS
+ok  	github.com/ashadashraf/ride-hail-app/internal/infrastructure/firebase	8.936s

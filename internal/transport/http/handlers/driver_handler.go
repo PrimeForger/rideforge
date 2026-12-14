@@ -56,7 +56,7 @@ func (h *DriverHandler) GoOnline(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	driverID, ok := parseUUID(w, req.DriverID, "driver_id")
+	driverID, ok := actingDriver(w, r, req.DriverID)
 	if !ok {
 		return
 	}
@@ -71,7 +71,7 @@ func (h *DriverHandler) GoOnline(w http.ResponseWriter, r *http.Request) {
 			writeError(w, http.StatusConflict, "driver has an active assignment")
 			return
 		}
-		writeError(w, http.StatusInternalServerError, err.Error())
+		writeCommandError(w, err)
 		return
 	}
 
@@ -95,13 +95,13 @@ func (h *DriverHandler) GoOffline(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	driverID, ok := parseUUID(w, req.DriverID, "driver_id")
+	driverID, ok := actingDriver(w, r, req.DriverID)
 	if !ok {
 		return
 	}
 
 	if err := h.driverService.GoOffline(r.Context(), driverID, driver.DriverOfflineReasonManual); err != nil {
-		writeError(w, http.StatusInternalServerError, err.Error())
+		writeCommandError(w, err)
 		return
 	}
 
@@ -168,7 +168,7 @@ func (h *DriverHandler) UpdateLocation(w http.ResponseWriter, r *http.Request) {
 			writeError(w, http.StatusServiceUnavailable, "location storage unavailable")
 			return
 		}
-		writeError(w, http.StatusInternalServerError, err.Error())
+		writeCommandError(w, err)
 		return
 	}
 
@@ -179,6 +179,9 @@ func (h *DriverHandler) UpdateLocation(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *DriverHandler) authenticatedLocationDriver(w http.ResponseWriter, r *http.Request) (uuid.UUID, bool) {
+	if p, ok := ports.PrincipalFromContext(r.Context()); ok && p.DriverID != uuid.Nil {
+		return p.DriverID, true
+	}
 	const prefix = "Bearer "
 	authorization := r.Header.Get("Authorization")
 	if !strings.HasPrefix(authorization, prefix) {
@@ -220,7 +223,7 @@ func (h *DriverHandler) AcceptRide(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := h.responseService.AcceptRide(r.Context(), rideID, driverID); err != nil {
-		writeError(w, http.StatusInternalServerError, err.Error())
+		writeCommandError(w, err)
 		return
 	}
 
@@ -242,7 +245,7 @@ func (h *DriverHandler) RejectRide(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := h.responseService.RejectRide(r.Context(), rideID, driverID); err != nil {
-		writeError(w, http.StatusInternalServerError, err.Error())
+		writeCommandError(w, err)
 		return
 	}
 
@@ -301,7 +304,7 @@ func (h *DriverHandler) RegisterPushToken(w http.ResponseWriter, r *http.Request
 		return
 	}
 
-	driverID, ok := parseUUID(w, req.DriverID, "driver_id")
+	driverID, ok := actingDriver(w, r, req.DriverID)
 	if !ok {
 		return
 	}
@@ -321,4 +324,29 @@ func (h *DriverHandler) RegisterPushToken(w http.ResponseWriter, r *http.Request
 		"status":    "push_token_registered",
 		"driver_id": driverID.String(),
 	})
+}
+
+func actingDriver(w http.ResponseWriter, r *http.Request, requested string) (uuid.UUID, bool) {
+	p, ok := ports.PrincipalFromContext(r.Context())
+	if !ok {
+		writeError(w, 401, "authentication required")
+		return uuid.Nil, false
+	}
+	if p.DriverID == uuid.Nil || (requested != "" && p.DriverID.String() != requested) {
+		writeError(w, 403, "driver identity mismatch")
+		return uuid.Nil, false
+	}
+	return p.DriverID, true
+}
+
+func writeCommandError(w http.ResponseWriter, err error) {
+	if errors.Is(err, ports.ErrDriverUnavailable) {
+		writeError(w, http.StatusConflict, "driver unavailable for command")
+		return
+	}
+	if errors.Is(err, ports.ErrForbidden) || errors.Is(err, ports.ErrDriverUnauthorized) {
+		writeError(w, 403, "access denied")
+		return
+	}
+	writeError(w, 503, "command unavailable; retry safely")
 }

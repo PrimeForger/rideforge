@@ -1,0 +1,9 @@
+COMPLETED|2
+OFFLINE|APPROVED
+account_created|1
+account_status_changed|2
+driver_authorization_changed|3
+driver_region_grant_changed|1
+identity_linked|1
+session_expired|1
+session_revoked|2

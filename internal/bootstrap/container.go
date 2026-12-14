@@ -199,6 +199,8 @@ func NewContainer() (*Container, error) {
 
 	// --- Application Services ---
 	rideService := application.NewRideService(rideRepo, txManager, outboxRepo, geographyResolver, serviceAreaPolicy, driverRepo)
+	identityRepository := postgres.NewIdentityRepository(db)
+	rideService.SetAuthorizer(identityRepository)
 
 	// -----------------------------------------------------------------------------
 	// Candidate Discovery
@@ -240,8 +242,10 @@ func NewContainer() (*Container, error) {
 
 	driverLocationService := applicationlocation.NewDriverLocationService(driverCache, h3Service, cfg)
 	driverService := applicationdriver.NewDriverService(driverRepo, txManager, outboxRepo, driverLocationService)
+	driverService.SetAuthorizer(identityRepository)
 	driverResponseService := applicationdriver.NewDriverResponseService(rideRepo, driverRepo, driverLocker, outboxRepo, geographyResolver, serviceAreaPolicy, driverAuthorization, log)
 	driverResponseCommandService := applicationdriver.NewDriverResponseCommandService(txManager, outboxRepo)
+	driverResponseCommandService.SetAuthorizer(identityRepository)
 	driverDeviceService := applicationdriver.NewDriverDeviceService(txManager, driverPushTokenRepo, outboxRepo)
 	driverMetricsService := applicationdriver.NewDriverMetricsService(txManager, metricsRepo, driverCache)
 	h3RecoveryService := applicationlocation.NewH3RecoveryService(driverRepo, h3Service, driverCache, log)

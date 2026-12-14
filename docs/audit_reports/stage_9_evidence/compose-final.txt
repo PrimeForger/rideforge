@@ -1,0 +1,1 @@
+Compose: stage9, stage84 and dependency YAML valid using isolated explicit env; existing root .env is malformed and was preserved.

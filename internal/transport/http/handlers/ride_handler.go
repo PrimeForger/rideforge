@@ -49,11 +49,16 @@ func (h *RideHandler) CreateRide(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	riderUUID, err := uuid.Parse(req.RiderID)
-	if err != nil {
-		http.Error(w, "invalid rider id", http.StatusBadRequest)
+	p, ok := ports.PrincipalFromContext(r.Context())
+	if !ok || p.RiderID == uuid.Nil {
+		writeError(w, 401, "rider authentication required")
 		return
 	}
+	if req.RiderID != "" && req.RiderID != p.RiderID.String() {
+		writeError(w, 403, "rider identity mismatch")
+		return
+	}
+	riderUUID := p.RiderID
 
 	request := application.CreateRideRequest{
 		RiderID: riderUUID, PickupLatitude: req.PickupLatitude, PickupLongitude: req.PickupLongitude,

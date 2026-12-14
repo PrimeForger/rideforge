@@ -123,3 +123,8 @@ existing 5 GiB disk, OOM/swap and 30-second sampler freshness guards. Stop new
 schedules and drain on guard failure. Do not compile, cover or race-test during
 principal timed measurements. A partial endurance run cannot close the required
 60-minute gate. Historical B.1/B.2/B.3 results remain separate evidence snapshots.
+
+
+## Stage 9 identity dependency recovery
+
+Follow [Firebase authentication operations](firebase_authentication.md) for provider and account status checks. Cached evidence never extends beyond its original bound after failure. Expired evidence denies operations and closes sockets. Restore PostgreSQL/Redis before re-registering fenced sessions and fresh GPS; never clear identity/audit rows or manufacture location freshness. Worker authorization is local to PostgreSQL and does not depend on Firebase availability. Preserve active passenger assignments during driver suspension and invoke the staffed account-suspension incident policy.

@@ -1,0 +1,5 @@
+ok  	github.com/ashadashraf/ride-hail-app/internal/application/identity	0.094s	coverage: 80.0% of statements
+ok  	github.com/ashadashraf/ride-hail-app/internal/infrastructure/firebase	4.644s	coverage: 80.0% of statements
+ok  	github.com/ashadashraf/ride-hail-app/internal/config	0.017s	coverage: 87.6% of statements
+ok  	github.com/ashadashraf/ride-hail-app/internal/transport/http	0.049s	coverage: 67.7% of statements
+ok  	github.com/ashadashraf/ride-hail-app/internal/transport/http/handlers	0.010s	coverage: 50.3% of statements

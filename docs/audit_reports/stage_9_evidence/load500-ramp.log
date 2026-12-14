@@ -1,0 +1,6 @@
+=== RUN   TestStage9AuthenticatedWorkload
+    stage9_workload_integration_test.go:191: authenticated socket websocket: bad handshake
+--- FAIL: TestStage9AuthenticatedWorkload (8.49s)
+FAIL
+FAIL	github.com/ashadashraf/ride-hail-app/cmd/api	8.520s
+FAIL

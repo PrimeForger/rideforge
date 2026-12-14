@@ -1,0 +1,2 @@
+linux_required_race_exit=1
+required_coverage_exit=1

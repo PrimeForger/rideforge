@@ -68,14 +68,14 @@ func TestLoadDatabaseSettings(t *testing.T) {
 
 func TestRuntimeRoleAndPoolValidation(t *testing.T) {
 	t.Setenv("DATABASE_URL", "postgres://localhost/rideforge")
-	t.Setenv("DRIVER_WS_JWT_SECRET", "01234567890123456789012345678901")
+	t.Setenv("FIREBASE_PROJECT_ID", "demo-runtime-tests")
 	t.Setenv("RIDEFORGE_ROLE", "api")
 	if err := Load().ValidateRuntime(); err != nil {
 		t.Fatalf("valid API config: %v", err)
 	}
-	t.Setenv("DRIVER_WS_JWT_SECRET", "")
+	t.Setenv("FIREBASE_PROJECT_ID", "")
 	if err := Load().ValidateRuntime(); err == nil {
-		t.Fatal("API started without JWT verifier")
+		t.Fatal("API started without Firebase project")
 	}
 	t.Setenv("RIDEFORGE_ROLE", "worker")
 	if err := Load().ValidateRuntime(); err != nil {

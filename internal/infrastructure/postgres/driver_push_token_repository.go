@@ -3,6 +3,7 @@ package postgres
 import (
 	"context"
 	"database/sql"
+	"github.com/ashadashraf/ride-hail-app/internal/ports"
 
 	"github.com/google/uuid"
 )
@@ -23,6 +24,14 @@ func (r *DriverPushTokenRepository) UpsertTx(
 	platform string,
 	token string,
 ) error {
+	if p, ok := ports.PrincipalFromContext(ctx); ok {
+		if p.DriverID != driverID {
+			return ports.ErrForbidden
+		}
+		if err := NewIdentityRepository(r.db).AuthorizeTx(ctx, tx, p, true, false); err != nil {
+			return err
+		}
+	}
 	_, err := tx.ExecContext(ctx, driverPushTokenUpsertTx, driverID, deviceID, platform, token)
 
 	return err

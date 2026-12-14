@@ -17,6 +17,7 @@ import (
 )
 
 type RideService struct {
+	authorizer ports.BusinessAuthorizer
 	rideRepo   ports.RideRepository
 	txManager  ports.TransactionManager
 	outboxRepo ports.OutboxRepository
@@ -24,6 +25,8 @@ type RideService struct {
 	policy     ports.ServiceAreaPolicy
 	driverRepo ports.DriverRepository
 }
+
+func (s *RideService) SetAuthorizer(a ports.BusinessAuthorizer) { s.authorizer = a }
 
 func NewRideService(
 	rideRepo ports.RideRepository,
@@ -63,6 +66,17 @@ func (s *RideService) CreateRide(
 	r := ride.NewRide(req.RiderID, *req.PickupLatitude, *req.PickupLongitude)
 
 	err := s.txManager.WithinTx(ctx, func(tx *sql.Tx) error {
+		if p, ok := ports.PrincipalFromContext(ctx); ok {
+			if s.authorizer == nil {
+				return ports.ErrForbidden
+			}
+			if p.RiderID != req.RiderID {
+				return ports.ErrForbidden
+			}
+			if err := s.authorizer.AuthorizeTx(ctx, tx, p, false, false); err != nil {
+				return err
+			}
+		}
 		resolveStarted := time.Now()
 		pickup, err := s.resolver.ResolveTx(ctx, tx, *req.PickupLatitude, *req.PickupLongitude)
 		observability.GeographyResolutionDurationSeconds.WithLabelValues("pickup").Observe(time.Since(resolveStarted).Seconds())

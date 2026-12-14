@@ -1,0 +1,407 @@
+{
+  "load100-final": {
+    "samples": 23,
+    "host_min_available_bytes": 2659794944,
+    "first_sample_unix": 1797184174.7971594,
+    "last_sample_unix": 1797184306.3213885,
+    "roles": {
+      "api1": {
+        "postgres_pool_idle_connections": 5.0,
+        "postgres_pool_in_use_connections": 0.0,
+        "postgres_pool_max_open_connections": 10.0,
+        "postgres_pool_open_connections": 5.0,
+        "postgres_pool_wait_count": 0.0,
+        "postgres_pool_wait_duration_seconds": 0.0,
+        "process_cpu_seconds_total": 3.88,
+        "process_resident_memory_bytes": 44298240.0,
+        "rideforge_identity_operation_seconds_sum{stage=\"account_cache\"}": 6.637299999999989e-05,
+        "rideforge_identity_operation_seconds_count{stage=\"account_cache\"}": 1127.0,
+        "rideforge_identity_operation_seconds_sum{stage=\"account_resolution\"}": 0.9549528019999999,
+        "rideforge_identity_operation_seconds_count{stage=\"account_resolution\"}": 405.0,
+        "rideforge_identity_operation_seconds_sum{stage=\"local_verification\"}": 26.005457931999985,
+        "rideforge_identity_operation_seconds_count{stage=\"local_verification\"}": 1532.0,
+        "rideforge_identity_operation_seconds_sum{stage=\"provider_cache\"}": 0.0001125429999999998,
+        "rideforge_identity_operation_seconds_count{stage=\"provider_cache\"}": 1532.0,
+        "rideforge_identity_operation_seconds_sum{stage=\"provider_revocation\"}": 1.095710598,
+        "rideforge_identity_operation_seconds_count{stage=\"provider_revocation\"}": 112.0,
+        "rideforge_identity_operations_total{outcome=\"hit\",stage=\"account_cache\"}": 1127.0,
+        "rideforge_identity_operations_total{outcome=\"hit\",stage=\"provider_cache\"}": 1420.0,
+        "rideforge_identity_operations_total{outcome=\"miss\",stage=\"provider_cache\"}": 112.0,
+        "rideforge_identity_operations_total{outcome=\"ok\",stage=\"account_resolution\"}": 405.0,
+        "rideforge_identity_operations_total{outcome=\"ok\",stage=\"local_verification\"}": 1532.0,
+        "rideforge_identity_operations_total{outcome=\"ok\",stage=\"provider_revocation\"}": 112.0
+      },
+      "api2": {
+        "postgres_pool_idle_connections": 5.0,
+        "postgres_pool_in_use_connections": 0.0,
+        "postgres_pool_max_open_connections": 10.0,
+        "postgres_pool_open_connections": 5.0,
+        "postgres_pool_wait_count": 4.0,
+        "postgres_pool_wait_duration_seconds": 0.004939228,
+        "process_cpu_seconds_total": 3.72,
+        "process_resident_memory_bytes": 45494272.0,
+        "rideforge_identity_operation_seconds_sum{stage=\"account_resolution\"}": 0.960605285,
+        "rideforge_identity_operation_seconds_count{stage=\"account_resolution\"}": 417.0,
+        "rideforge_identity_operation_seconds_sum{stage=\"local_verification\"}": 26.832334445999972,
+        "rideforge_identity_operation_seconds_count{stage=\"local_verification\"}": 1559.0,
+        "rideforge_identity_operation_seconds_sum{stage=\"provider_cache\"}": 0.00012599399999999985,
+        "rideforge_identity_operation_seconds_count{stage=\"provider_cache\"}": 1559.0,
+        "rideforge_identity_operation_seconds_sum{stage=\"provider_revocation\"}": 1.5472334369999994,
+        "rideforge_identity_operation_seconds_count{stage=\"provider_revocation\"}": 130.0,
+        "rideforge_identity_operations_total{outcome=\"hit\",stage=\"provider_cache\"}": 1427.0,
+        "rideforge_identity_operations_total{outcome=\"miss\",stage=\"provider_cache\"}": 132.0,
+        "rideforge_identity_operations_total{outcome=\"ok\",stage=\"account_resolution\"}": 417.0,
+        "rideforge_identity_operations_total{outcome=\"ok\",stage=\"local_verification\"}": 1559.0,
+        "rideforge_identity_operations_total{outcome=\"ok\",stage=\"provider_revocation\"}": 130.0,
+        "rideforge_identity_operation_seconds_sum{stage=\"account_cache\"}": 6.814700000000002e-05,
+        "rideforge_identity_operation_seconds_count{stage=\"account_cache\"}": 1125.0,
+        "rideforge_identity_operations_total{outcome=\"hit\",stage=\"account_cache\"}": 1125.0
+      },
+      "worker1": {
+        "postgres_pool_idle_connections": 4.0,
+        "postgres_pool_in_use_connections": 1.0,
+        "postgres_pool_max_open_connections": 10.0,
+        "postgres_pool_open_connections": 4.0,
+        "postgres_pool_wait_count": 0.0,
+        "postgres_pool_wait_duration_seconds": 0.0,
+        "process_cpu_seconds_total": 3.41,
+        "process_resident_memory_bytes": 46284800.0
+      },
+      "worker2": {
+        "postgres_pool_idle_connections": 4.0,
+        "postgres_pool_in_use_connections": 1.0,
+        "postgres_pool_max_open_connections": 10.0,
+        "postgres_pool_open_connections": 4.0,
+        "postgres_pool_wait_count": 0.0,
+        "postgres_pool_wait_duration_seconds": 0.0,
+        "process_cpu_seconds_total": 3.01,
+        "process_resident_memory_bytes": 49704960.0
+      }
+    },
+    "postgres_last": {
+      "settings": {
+        "track_io_timing": "off",
+        "max_connections": "100"
+      },
+      "database": {
+        "xact_commit": 18020,
+        "xact_rollback": 0,
+        "blks_read": 1331,
+        "blks_hit": 368186,
+        "tup_returned": 520244,
+        "tup_fetched": 106861,
+        "tup_inserted": 18152,
+        "tup_updated": 1656,
+        "tup_deleted": 144,
+        "temp_files": 0,
+        "temp_bytes": 0,
+        "deadlocks": 0,
+        "blk_read_time": 0,
+        "blk_write_time": 0,
+        "stats_reset": null
+      },
+      "activity": {
+        "connections": 8,
+        "active": 0,
+        "idle": 8,
+        "idle_in_transaction": 0,
+        "blocked": 0,
+        "max_transaction_age_ms": 0
+      },
+      "driver_states": {
+        "ONLINE": 100
+      },
+      "rows": {
+        "drivers": 100,
+        "rides": 17,
+        "offers": 51,
+        "outbox": 287,
+        "processed_events": 338
+      },
+      "tables": [
+        {
+          "relname": "rides",
+          "seq_scan": 970,
+          "seq_tup_read": 10904,
+          "idx_scan": 2225,
+          "idx_tup_fetch": 619,
+          "n_tup_ins": 17,
+          "n_tup_upd": 102,
+          "n_tup_del": 0,
+          "n_live_tup": 18
+        },
+        {
+          "relname": "drivers",
+          "seq_scan": 1153,
+          "seq_tup_read": 113342,
+          "idx_scan": 3835,
+          "idx_tup_fetch": 3713,
+          "n_tup_ins": 100,
+          "n_tup_upd": 134,
+          "n_tup_del": 0,
+          "n_live_tup": 100
+        },
+        {
+          "relname": "ride_driver_offers",
+          "seq_scan": 474,
+          "seq_tup_read": 19591,
+          "idx_scan": 1068,
+          "idx_tup_fetch": 530,
+          "n_tup_ins": 51,
+          "n_tup_upd": 102,
+          "n_tup_del": 0,
+          "n_live_tup": 51
+        },
+        {
+          "relname": "outbox_events",
+          "seq_scan": 2392,
+          "seq_tup_read": 116818,
+          "idx_scan": 5906,
+          "idx_tup_fetch": 3527,
+          "n_tup_ins": 287,
+          "n_tup_upd": 574,
+          "n_tup_del": 0,
+          "n_live_tup": 290
+        },
+        {
+          "relname": "processed_events",
+          "seq_scan": 23,
+          "seq_tup_read": 3441,
+          "idx_scan": 625,
+          "idx_tup_fetch": 0,
+          "n_tup_ins": 338,
+          "n_tup_upd": 0,
+          "n_tup_del": 0,
+          "n_live_tup": 340
+        }
+      ]
+    },
+    "redis_first": {
+      "connected_clients": "7",
+      "used_memory": "2170448",
+      "used_memory_rss": "16723968",
+      "total_commands_processed": "11402",
+      "instantaneous_ops_per_sec": "0",
+      "rejected_connections": "0",
+      "evicted_keys": "0",
+      "total_error_replies": "101",
+      "used_cpu_sys": "6.742779",
+      "used_cpu_user": "18.454684"
+    },
+    "redis_last": {
+      "connected_clients": "4",
+      "used_memory": "2342520",
+      "used_memory_rss": "17432576",
+      "total_commands_processed": "65319",
+      "instantaneous_ops_per_sec": "0",
+      "rejected_connections": "0",
+      "evicted_keys": "0",
+      "total_error_replies": "102",
+      "used_cpu_sys": "7.543781",
+      "used_cpu_user": "19.280508"
+    }
+  },
+  "load500-retry": {
+    "samples": 39,
+    "host_min_available_bytes": 2139881472,
+    "first_sample_unix": 1797198112.5227258,
+    "last_sample_unix": 1797198330.097563,
+    "roles": {
+      "api1": {
+        "postgres_pool_idle_connections": 5.0,
+        "postgres_pool_in_use_connections": 1.0,
+        "postgres_pool_max_open_connections": 10.0,
+        "postgres_pool_open_connections": 5.0,
+        "postgres_pool_wait_count": 0.0,
+        "postgres_pool_wait_duration_seconds": 0.0,
+        "process_cpu_seconds_total": 18.45,
+        "process_resident_memory_bytes": 80793600.0,
+        "rideforge_identity_operation_seconds_sum{stage=\"account_resolution\"}": 5.119688217000001,
+        "rideforge_identity_operation_seconds_count{stage=\"account_resolution\"}": 2414.0,
+        "rideforge_identity_operation_seconds_sum{stage=\"local_verification\"}": 144.4886444460004,
+        "rideforge_identity_operation_seconds_count{stage=\"local_verification\"}": 11486.0,
+        "rideforge_identity_operation_seconds_sum{stage=\"provider_cache\"}": 0.0009213779999999948,
+        "rideforge_identity_operation_seconds_count{stage=\"provider_cache\"}": 11486.0,
+        "rideforge_identity_operation_seconds_sum{stage=\"provider_revocation\"}": 5.769964918,
+        "rideforge_identity_operation_seconds_count{stage=\"provider_revocation\"}": 765.0,
+        "rideforge_identity_operations_total{outcome=\"hit\",stage=\"provider_cache\"}": 10719.0,
+        "rideforge_identity_operations_total{outcome=\"miss\",stage=\"provider_cache\"}": 767.0,
+        "rideforge_identity_operations_total{outcome=\"ok\",stage=\"account_resolution\"}": 2414.0,
+        "rideforge_identity_operations_total{outcome=\"ok\",stage=\"local_verification\"}": 11486.0,
+        "rideforge_identity_operations_total{outcome=\"ok\",stage=\"provider_revocation\"}": 765.0,
+        "rideforge_identity_operation_seconds_sum{stage=\"account_cache\"}": 0.0004901710000000005,
+        "rideforge_identity_operation_seconds_count{stage=\"account_cache\"}": 9072.0,
+        "rideforge_identity_operations_total{outcome=\"hit\",stage=\"account_cache\"}": 9072.0
+      },
+      "api2": {
+        "postgres_pool_idle_connections": 5.0,
+        "postgres_pool_in_use_connections": 1.0,
+        "postgres_pool_max_open_connections": 10.0,
+        "postgres_pool_open_connections": 5.0,
+        "postgres_pool_wait_count": 0.0,
+        "postgres_pool_wait_duration_seconds": 0.0,
+        "process_cpu_seconds_total": 18.18,
+        "process_resident_memory_bytes": 81965056.0,
+        "rideforge_identity_operation_seconds_sum{stage=\"account_resolution\"}": 5.218928773000003,
+        "rideforge_identity_operation_seconds_count{stage=\"account_resolution\"}": 2437.0,
+        "rideforge_identity_operation_seconds_sum{stage=\"local_verification\"}": 147.0392267659996,
+        "rideforge_identity_operation_seconds_count{stage=\"local_verification\"}": 11513.0,
+        "rideforge_identity_operation_seconds_sum{stage=\"provider_cache\"}": 0.0008720419999999968,
+        "rideforge_identity_operation_seconds_count{stage=\"provider_cache\"}": 11513.0,
+        "rideforge_identity_operation_seconds_sum{stage=\"provider_revocation\"}": 6.472565663000003,
+        "rideforge_identity_operation_seconds_count{stage=\"provider_revocation\"}": 791.0,
+        "rideforge_identity_operations_total{outcome=\"hit\",stage=\"provider_cache\"}": 10714.0,
+        "rideforge_identity_operations_total{outcome=\"miss\",stage=\"provider_cache\"}": 799.0,
+        "rideforge_identity_operations_total{outcome=\"ok\",stage=\"account_resolution\"}": 2437.0,
+        "rideforge_identity_operations_total{outcome=\"ok\",stage=\"local_verification\"}": 11513.0,
+        "rideforge_identity_operations_total{outcome=\"ok\",stage=\"provider_revocation\"}": 791.0,
+        "rideforge_identity_operation_seconds_sum{stage=\"account_cache\"}": 0.0011089789999999987,
+        "rideforge_identity_operation_seconds_count{stage=\"account_cache\"}": 9058.0,
+        "rideforge_identity_operations_total{outcome=\"hit\",stage=\"account_cache\"}": 9058.0
+      },
+      "worker1": {
+        "postgres_pool_idle_connections": 4.0,
+        "postgres_pool_in_use_connections": 2.0,
+        "postgres_pool_max_open_connections": 10.0,
+        "postgres_pool_open_connections": 4.0,
+        "postgres_pool_wait_count": 0.0,
+        "postgres_pool_wait_duration_seconds": 0.0,
+        "process_cpu_seconds_total": 4.89,
+        "process_resident_memory_bytes": 47050752.0
+      },
+      "worker2": {
+        "postgres_pool_idle_connections": 4.0,
+        "postgres_pool_in_use_connections": 3.0,
+        "postgres_pool_max_open_connections": 10.0,
+        "postgres_pool_open_connections": 4.0,
+        "postgres_pool_wait_count": 0.0,
+        "postgres_pool_wait_duration_seconds": 0.0,
+        "process_cpu_seconds_total": 5.12,
+        "process_resident_memory_bytes": 49147904.0
+      }
+    },
+    "postgres_last": {
+      "settings": {
+        "track_io_timing": "off",
+        "max_connections": "100"
+      },
+      "database": {
+        "xact_commit": 44678,
+        "xact_rollback": 0,
+        "blks_read": 1502,
+        "blks_hit": 821005,
+        "tup_returned": 1221888,
+        "tup_fetched": 252462,
+        "tup_inserted": 22953,
+        "tup_updated": 3933,
+        "tup_deleted": 160,
+        "temp_files": 0,
+        "temp_bytes": 0,
+        "deadlocks": 0,
+        "blk_read_time": 0,
+        "blk_write_time": 0,
+        "stats_reset": null
+      },
+      "activity": {
+        "connections": 18,
+        "active": 0,
+        "idle": 18,
+        "idle_in_transaction": 0,
+        "blocked": 0,
+        "max_transaction_age_ms": 0
+      },
+      "driver_states": {
+        "OFFLINE": 499,
+        "ONLINE": 1
+      },
+      "rows": {
+        "drivers": 500,
+        "rides": 18,
+        "offers": 54,
+        "outbox": 1197,
+        "processed_events": 1251
+      },
+      "tables": [
+        {
+          "relname": "rides",
+          "seq_scan": 99,
+          "seq_tup_read": 1049,
+          "idx_scan": 9910,
+          "idx_tup_fetch": 717,
+          "n_tup_ins": 18,
+          "n_tup_upd": 108,
+          "n_tup_del": 0,
+          "n_live_tup": 18
+        },
+        {
+          "relname": "drivers",
+          "seq_scan": 33,
+          "seq_tup_read": 2418,
+          "idx_scan": 21389,
+          "idx_tup_fetch": 34409,
+          "n_tup_ins": 500,
+          "n_tup_upd": 898,
+          "n_tup_del": 0,
+          "n_live_tup": 500
+        },
+        {
+          "relname": "ride_driver_offers",
+          "seq_scan": 133,
+          "seq_tup_read": 5517,
+          "idx_scan": 2403,
+          "idx_tup_fetch": 453,
+          "n_tup_ins": 54,
+          "n_tup_upd": 108,
+          "n_tup_del": 0,
+          "n_live_tup": 54
+        },
+        {
+          "relname": "outbox_events",
+          "seq_scan": 2476,
+          "seq_tup_read": 165285,
+          "idx_scan": 14588,
+          "idx_tup_fetch": 27196,
+          "n_tup_ins": 1060,
+          "n_tup_upd": 2104,
+          "n_tup_del": 0,
+          "n_live_tup": 1060
+        },
+        {
+          "relname": "processed_events",
+          "seq_scan": 39,
+          "seq_tup_read": 16049,
+          "idx_scan": 2237,
+          "idx_tup_fetch": 0,
+          "n_tup_ins": 1149,
+          "n_tup_upd": 0,
+          "n_tup_del": 0,
+          "n_live_tup": 1149
+        }
+      ]
+    },
+    "redis_first": {
+      "connected_clients": "7",
+      "used_memory": "2204504",
+      "used_memory_rss": "17207296",
+      "total_commands_processed": "362169",
+      "instantaneous_ops_per_sec": "0",
+      "rejected_connections": "0",
+      "evicted_keys": "0",
+      "total_error_replies": "117",
+      "used_cpu_sys": "23.811749",
+      "used_cpu_user": "60.264036"
+    },
+    "redis_last": {
+      "connected_clients": "47",
+      "used_memory": "2950128",
+      "used_memory_rss": "18108416",
+      "total_commands_processed": "730793",
+      "instantaneous_ops_per_sec": "2096",
+      "rejected_connections": "0",
+      "evicted_keys": "0",
+      "total_error_replies": "118",
+      "used_cpu_sys": "27.492468",
+      "used_cpu_user": "64.036031"
+    }
+  }
+}

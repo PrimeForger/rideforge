@@ -1,0 +1,11 @@
+{
+  "memory_total_bytes": 21205123072,
+  "memory_available_bytes": 3354370048,
+  "host_idle_cpu_seconds": 1783770.65625,
+  "host_total_cpu_seconds": 1971306.3125,
+  "checked_unix": 1797207604.9444342,
+  "host_disk_free_bytes": 3029479424,
+  "memory_reserve_met": true,
+  "disk_reserve_met": false,
+  "workload_started": false
+}

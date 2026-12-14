@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"fmt"
 	"time"
 
 	appevents "github.com/ashadashraf/ride-hail-app/internal/application/events"
@@ -16,11 +17,14 @@ import (
 )
 
 type DriverService struct {
+	authorizer            ports.BusinessAuthorizer
 	driverRepo            ports.DriverRepository
 	txManager             ports.TransactionManager
 	outboxRepo            ports.OutboxRepository
 	driverLocationService *location.DriverLocationService
 }
+
+func (s *DriverService) SetAuthorizer(a ports.BusinessAuthorizer) { s.authorizer = a }
 
 func NewDriverService(
 	driverRepo ports.DriverRepository,
@@ -47,6 +51,14 @@ func (s *DriverService) GoOnline(
 		driver, err := s.driverRepo.GetByIDTx(ctx, tx, driverID)
 		if err != nil {
 			return err
+		}
+		if p, ok := ports.PrincipalFromContext(ctx); ok {
+			if s.authorizer == nil || p.DriverID != driverID {
+				return ports.ErrForbidden
+			}
+			if err := s.authorizer.AuthorizeTx(ctx, tx, p, true, true); err != nil {
+				return err
+			}
 		}
 
 		active, err := s.driverRepo.HasActiveAssignmentTx(ctx, tx, driverID)
@@ -85,7 +97,22 @@ func (s *DriverService) GoOffline(
 		if err != nil {
 			return err
 		}
+		if p, ok := ports.PrincipalFromContext(ctx); ok {
+			if s.authorizer == nil || p.DriverID != driverID {
+				return ports.ErrForbidden
+			}
+			if err := s.authorizer.AuthorizeTx(ctx, tx, p, true, false); err != nil {
+				return err
+			}
+		}
 
+		active, err := s.driverRepo.HasActiveAssignmentTx(ctx, tx, driverID)
+		if err != nil {
+			return fmt.Errorf("check active assignment before driver offline: %w", err)
+		}
+		if active {
+			return ports.ErrDriverUnavailable
+		}
 		driver.GoOffline()
 
 		if err := s.driverRepo.SaveTx(ctx, tx, driver); err != nil {

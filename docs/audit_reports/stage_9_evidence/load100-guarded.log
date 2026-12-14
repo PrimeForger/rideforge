@@ -1,0 +1,6 @@
+=== RUN   TestStage9AuthenticatedWorkload
+    stage9_workload_integration_test.go:103: host available memory below 1 GiB reserve: 861622272 bytes
+--- FAIL: TestStage9AuthenticatedWorkload (0.02s)
+FAIL
+FAIL	github.com/ashadashraf/ride-hail-app/cmd/api	0.077s
+FAIL

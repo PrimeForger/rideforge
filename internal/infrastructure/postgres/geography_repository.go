@@ -171,6 +171,9 @@ func (r *DriverAuthorizationRepository) EligibleDrivers(ctx context.Context, rid
 }
 
 func (r *DriverAuthorizationRepository) CheckDriverTx(ctx context.Context, tx *sql.Tx, ride ports.RideGeography, driverID uuid.UUID) error {
+	if err := lockOperationalDriver(ctx, tx, driverID); err != nil {
+		return err
+	}
 	regions := requiredRegions(ride)
 	rows, err := tx.QueryContext(ctx, geographyGetDriverAuthorizedRegions, driverID, pq.Array(regions))
 	if err != nil {

@@ -328,8 +328,13 @@ func (cfg *Config) ValidateRuntime() error {
 	if strings.TrimSpace(cfg.RedisAddr) == "" || strings.TrimSpace(cfg.KafkaBrokers) == "" {
 		return fmt.Errorf("REDIS_ADDR and KAFKA_BROKERS are required")
 	}
-	if cfg.Role == "api" && len(cfg.DriverWSJWTSecret) < 32 {
-		return fmt.Errorf("DRIVER_WS_JWT_SECRET must contain at least 32 bytes for API role")
+	if cfg.Role == "api" {
+		if err := LoadIdentity().Validate(); err != nil {
+			return err
+		}
+	}
+	if cfg.Role == "worker" && os.Getenv("ENVIRONMENT") == "production" && (os.Getenv("FIREBASE_AUTH_EMULATOR_HOST") != "" || os.Getenv("FIREBASE_AUTH_MODE") != "" || os.Getenv("DRIVER_WS_JWT_SECRET") != "") {
+		return fmt.Errorf("production workers reject emulator and legacy/test authentication configuration")
 	}
 	if cfg.DatabaseMaxOpenConns < 1 || cfg.DatabaseMaxOpenConns > 100 || cfg.DatabaseMaxIdleConns < 0 || cfg.DatabaseMaxIdleConns > cfg.DatabaseMaxOpenConns {
 		return fmt.Errorf("DATABASE_MAX_OPEN_CONNS must be 1..100 and DATABASE_MAX_IDLE_CONNS must be 0..max open")

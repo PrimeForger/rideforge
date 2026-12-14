@@ -5,6 +5,8 @@ Defines the abstract interface contracts (inbound and outbound ports) that decou
 
 ## Public Interface
 
+Stage 9 adds `VerifiedIdentity`, `IdentityVerifier`, `AppVerifier`, `Principal`, `IdentityRepository`, `BusinessAuthorizer`, `AbuseLimiter`, `IdentityTelemetry`, `SessionSecurityObserver`, identity error sentinels, and `WithPrincipal` / `PrincipalFromContext`.
+
 `TransactionManager` coordinates repository transactions;
 `ErrTransactionOutcomeUnknown` identifies failed commit acknowledgement without
 asserting rollback.
@@ -23,6 +25,12 @@ Interfaces include `RideRepository`, `DriverRepository`, `OfferExpirationReposit
 `context`, standard domain packages (including locality and surge policy), and `github.com/google/uuid`. No infrastructure imports.
 
 ## Invariants & Gotchas
+
+`SessionSecurityObserver` records trusted-account session expiry/revocation outcomes without passing credentials or provider-specific types across boundaries.
+
+
+`VerifiedIdentity`, `IdentityVerifier`, `AppVerifier`, `Principal`, `IdentityRepository`, `BusinessAuthorizer`, `AbuseLimiter` and `IdentityTelemetry` define Stage 9 contracts. `WithPrincipal` / `PrincipalFromContext` carry trusted internal IDs. SQL transaction types retain the existing transaction-port convention; provider types never enter domain/application code.
+
 
 `TransactionManager` returns an error matching `ErrTransactionOutcomeUnknown`
 when commit acknowledgement fails. Callers must retry idempotently and retain

@@ -1,0 +1,2 @@
+{"level":"info","ts":1797179506.5021024,"caller":"api/main.go:212","msg":"runtime ready","role":"api","probe_addr":":8082"}
+2026/12/13 16:32:15 traces export: exporter export timeout: rpc error: code = Unavailable desc = connection error: desc = "transport: Error while dialing: dial tcp 127.0.0.1:4317: connect: connection refused"

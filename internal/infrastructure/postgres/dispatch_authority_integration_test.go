@@ -13,6 +13,7 @@ import (
 	"github.com/ashadashraf/ride-hail-app/internal/domain/ride"
 	"github.com/ashadashraf/ride-hail-app/internal/infrastructure/postgres"
 	"github.com/ashadashraf/ride-hail-app/internal/ports"
+	"github.com/ashadashraf/ride-hail-app/internal/testsupport/identityfixture"
 	"github.com/google/uuid"
 	"github.com/lib/pq"
 	"go.uber.org/zap"
@@ -118,6 +119,7 @@ func insertDispatchDriver(t *testing.T, db *sql.DB, id uuid.UUID, status string)
 	if _, err := db.Exec(`INSERT INTO drivers (id, status, lat, lng) VALUES ($1, $2, 0, 0)`, id, status); err != nil {
 		t.Fatalf("insert test driver: %v", err)
 	}
+	identityfixture.ApproveDriver(t, db, id)
 	gAny, ok := dispatchGeography.Load(db)
 	if !ok {
 		t.Fatal("synthetic geography missing")
@@ -136,6 +138,13 @@ func insertDispatchDriver(t *testing.T, db *sql.DB, id uuid.UUID, status string)
 
 func insertDispatchOffer(t *testing.T, db *sql.DB, rideID, driverID uuid.UUID, status ride.OfferStatus, attempt int) {
 	t.Helper()
+	var exists bool
+	if err := db.QueryRow(`SELECT EXISTS(SELECT 1 FROM drivers WHERE id=$1)`, driverID).Scan(&exists); err != nil {
+		t.Fatal(err)
+	}
+	if !exists {
+		insertDispatchDriver(t, db, driverID, "ONLINE")
+	}
 	if _, err := db.Exec(`UPDATE rides SET dispatch_attempt = GREATEST(dispatch_attempt, $2) WHERE id = $1`, rideID, attempt); err != nil {
 		t.Fatalf("set test generation: %v", err)
 	}
@@ -161,6 +170,7 @@ func TestMatchingAttemptClaimSerializesRetryEventsAndFencesStaleWorker(t *testin
 		t.Fatalf("first claim = (%d, %v), want (1, nil)", generation, err)
 	}
 	firstDriver := uuid.New()
+	insertDispatchDriver(t, db, firstDriver, "ONLINE")
 	if err := drivers.InsertRideOfferTx(ctx, firstTx, rideID, firstDriver, generation, generation, time.Minute); err != nil {
 		t.Fatalf("persist first-generation offer: %v", err)
 	}
@@ -239,7 +249,9 @@ func TestMatchingAttemptClaimSerializesRetryEventsAndFencesStaleWorker(t *testin
 	if err != nil || recoveredGeneration != 2 {
 		t.Fatalf("recovered claim = (%d, %v), want (2, nil)", recoveredGeneration, err)
 	}
-	if err := drivers.InsertRideOfferTx(ctx, recoveryTx, rideID, uuid.New(), recoveredGeneration, recoveredGeneration, time.Minute); err != nil {
+	recoveredDriver := uuid.New()
+	insertDispatchDriver(t, db, recoveredDriver, "ONLINE")
+	if err := drivers.InsertRideOfferTx(ctx, recoveryTx, rideID, recoveredDriver, recoveredGeneration, recoveredGeneration, time.Minute); err != nil {
 		t.Fatalf("persist recovered offer: %v", err)
 	}
 	if err := recoveryTx.Commit(); err != nil {

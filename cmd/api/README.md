@@ -15,6 +15,9 @@ Relies on `internal/bootstrap` for dependency injection, `internal/transport/htt
 
 ## Invariants & Gotchas
 
+Stage 9 API roles bootstrap Firebase once, install the default-deny boundary and expose metrics only on private probes. Worker roles use PostgreSQL authorization and do not initialize Firebase. The new integration-tag Stage9 tests use official emulator phone fixtures and real independent API/worker processes; historical Stage8 deployed tests still require their historical deployment contract and are not evidence for Firebase authentication. docker-compose.stage9.yml is an isolated test topology.
+
+
 Stage 8.5B.2E benchmark observations use a bounded request-start cohort and drain
 in-flight GPS calls under five-second I/O contexts. Setup/session, GPS, client ACK
 write and acceptance HTTP timings remain distinct from PostgreSQL assignment.
@@ -81,3 +84,5 @@ ADR-0002 (Architecture Style), ADR-0014 (API & Service Communication), ADR-0022 
 ## Known Issues / Tech Debt
 
 Both roles currently construct the shared dependency graph; only role-owned listeners and loops run. Matching still holds the ride transaction during external discovery.
+
+Stage 9 deployed security tests require an isolated stage9_ database and explicit STAGE9_ALLOW_DISPOSABLE_REDIS_LOSS=1; they exercise real Redis loss after committed suspension. Workload guards require 1 GiB free host RAM, 5 GiB disk, fresh complete VM evidence, and no OOM/sustained swap pressure. Test-only fixtures preserve five-second GPS during ramp-up.

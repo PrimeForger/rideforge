@@ -12,6 +12,7 @@ import (
 	"github.com/ashadashraf/ride-hail-app/internal/domain/events"
 	"github.com/ashadashraf/ride-hail-app/internal/domain/outbox"
 	"github.com/ashadashraf/ride-hail-app/internal/domain/ride"
+	"github.com/ashadashraf/ride-hail-app/internal/ports"
 	"github.com/google/uuid"
 )
 
@@ -24,6 +25,14 @@ func (s *RideService) AdvanceRide(ctx context.Context, rideID, driverID uuid.UUI
 		r, err := s.rideRepo.GetByIDForUpdateTx(ctx, tx, rideID)
 		if err != nil {
 			return fmt.Errorf("lock lifecycle ride: %w", err)
+		}
+		if p, ok := ports.PrincipalFromContext(ctx); ok {
+			if s.authorizer == nil || p.DriverID != driverID {
+				return ports.ErrForbidden
+			}
+			if err := s.authorizer.AuthorizeTx(ctx, tx, p, true, false); err != nil {
+				return err
+			}
 		}
 		changed, err := r.AdvanceAssigned(driverID, next)
 		if err != nil {

@@ -1,0 +1,18 @@
+=== RUN   TestOfficialSDKCryptographicContract
+=== RUN   TestOfficialSDKCryptographicContract/wrong_project
+=== RUN   TestOfficialSDKCryptographicContract/wrong_issuer
+=== RUN   TestOfficialSDKCryptographicContract/expired
+=== RUN   TestOfficialSDKCryptographicContract/empty_subject
+=== RUN   TestOfficialSDKCryptographicContract/refresh_token
+=== RUN   TestOfficialSDKCryptographicContract/custom_token
+=== RUN   TestOfficialSDKCryptographicContract/nonphone_provider
+--- PASS: TestOfficialSDKCryptographicContract (0.41s)
+    --- PASS: TestOfficialSDKCryptographicContract/wrong_project (0.00s)
+    --- PASS: TestOfficialSDKCryptographicContract/wrong_issuer (0.00s)
+    --- PASS: TestOfficialSDKCryptographicContract/expired (0.00s)
+    --- PASS: TestOfficialSDKCryptographicContract/empty_subject (0.00s)
+    --- PASS: TestOfficialSDKCryptographicContract/refresh_token (0.01s)
+    --- PASS: TestOfficialSDKCryptographicContract/custom_token (0.00s)
+    --- PASS: TestOfficialSDKCryptographicContract/nonphone_provider (0.00s)
+PASS
+ok  	github.com/ashadashraf/ride-hail-app/internal/infrastructure/firebase	0.461s

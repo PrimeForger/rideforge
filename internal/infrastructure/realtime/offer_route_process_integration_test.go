@@ -25,6 +25,7 @@ import (
 	"github.com/ashadashraf/ride-hail-app/internal/infrastructure/postgres"
 	"github.com/ashadashraf/ride-hail-app/internal/infrastructure/realtime"
 	redisinfra "github.com/ashadashraf/ride-hail-app/internal/infrastructure/redis"
+	"github.com/ashadashraf/ride-hail-app/internal/testsupport/identityfixture"
 	"github.com/ashadashraf/ride-hail-app/internal/transport/http/handlers"
 	"github.com/google/uuid"
 	"github.com/gorilla/websocket"
@@ -421,6 +422,7 @@ func TestOfferRouteAcrossIndependentProcessesAndReconnect(t *testing.T) {
 	if _, err := db.ExecContext(ctx, `INSERT INTO drivers (id,status,lat,lng) VALUES ($1,'ONLINE',0,0)`, driverID); err != nil {
 		t.Fatal(err)
 	}
+	identityfixture.ApproveDriver(t, db, driverID)
 	t.Cleanup(func() {
 		_, _ = db.Exec(`DELETE FROM ride_driver_offers WHERE ride_id=$1`, rideID)
 		_, _ = db.Exec(`DELETE FROM rides WHERE id=$1`, rideID)

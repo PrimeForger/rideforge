@@ -18,9 +18,12 @@ import (
 
 	appevents "github.com/ashadashraf/ride-hail-app/internal/application/events"
 	"github.com/ashadashraf/ride-hail-app/internal/bootstrap"
+	"github.com/ashadashraf/ride-hail-app/internal/config"
 	"github.com/ashadashraf/ride-hail-app/internal/infrastructure/kafka"
 	"github.com/ashadashraf/ride-hail-app/internal/infrastructure/observability"
 	"github.com/ashadashraf/ride-hail-app/internal/infrastructure/outbox"
+	redisadapter "github.com/ashadashraf/ride-hail-app/internal/infrastructure/redis"
+	"github.com/ashadashraf/ride-hail-app/internal/ports"
 	httptransport "github.com/ashadashraf/ride-hail-app/internal/transport/http"
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
@@ -137,14 +140,26 @@ func run() int {
 		}
 		launch("route subscriber", c.OfferRouteSubscriber.Run)
 		mux := http.NewServeMux()
-		if c.Config.Observability.MetricsEnabled {
-			mux.Handle("/metrics", promhttp.Handler())
+		limiter := redisadapter.NewAbuseLimiter(c.RedisClient.GetRaw())
+		identityService, appVerifier, err := bootstrap.BuildIdentity(ctx, c.DB, limiter)
+		if err != nil {
+			c.Logger.Error("identity startup failed")
+			cancel()
+			c.OfferRouteSubscriber.Stop()
+			_ = probeServer.Close()
+			wg.Wait()
+			return 1
 		}
 		srv := httptransport.NewServer(c.RideService, c.DriverService, c.DriverResponseCommandService,
 			c.DriverLocationService, c.DriverDeviceService, c.RealtimeHub, c.GeoService, c.DriverCache,
 			c.DriverSessionRegistry, c.OfferRouteSubscriber, c.OfferDeliveryReader, c.OfferDeliveryTelemetry,
-			c.InstanceID, c.Config.DriverWSJWTSecret, &c.Config.Realtime)
+			c.InstanceID, "", &c.Config.Realtime)
+		srv.SetSessionRevalidator(func(ctx context.Context, raw string) (ports.Principal, error) {
+			return identityService.Authenticate(ctx, raw, false, true)
+		})
+		srv.SetSessionSecurityObserver(bootstrap.NewSessionSecurityObserver(c.DB))
 		srv.RegisterRoutes(mux)
+		secured := httptransport.SecureHandler(mux, identityService, limiter, appVerifier, config.LoadIdentity().AppCheckMode)
 		apiListener, err := net.Listen("tcp", c.Config.HTTPAddr)
 		if err != nil {
 			c.Logger.Error("API listen failed", zap.Error(err))
@@ -154,7 +169,7 @@ func run() int {
 			wg.Wait()
 			return 1
 		}
-		apiServer = &http.Server{Handler: otelhttp.NewHandler(mux, "http.server"), ReadHeaderTimeout: 5 * time.Second,
+		apiServer = &http.Server{Handler: otelhttp.NewHandler(secured, "http.server", otelhttp.WithFilter(func(r *http.Request) bool { return r.URL.RawQuery == "" })), ReadHeaderTimeout: 5 * time.Second, MaxHeaderBytes: 16 * 1024,
 			ReadTimeout: 5 * time.Second, WriteTimeout: 10 * time.Second, IdleTimeout: time.Minute}
 		launch("API listener", func(context.Context) {
 			if err := apiServer.Serve(apiListener); err != nil && !errors.Is(err, http.ErrServerClosed) {

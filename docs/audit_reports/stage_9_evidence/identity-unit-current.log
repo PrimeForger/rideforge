@@ -1,0 +1,11 @@
+# github.com/ashadashraf/ride-hail-app/internal/application/identity
+internal\application\identity\service.go:7:2: could not import errors (open : The system cannot find the file specified.)
+--- FAIL: TestOfficialSDKCryptographicContract (0.13s)
+    identity_test.go:52: {  0001-01-01 00:00:00 +0000 UTC 0001-01-01 00:00:00 +0000 UTC} identity dependency unavailable
+FAIL
+FAIL	github.com/ashadashraf/ride-hail-app/internal/infrastructure/firebase	1.031s
+FAIL	github.com/ashadashraf/ride-hail-app/internal/application/identity [build failed]
+FAIL	github.com/ashadashraf/ride-hail-app/internal/transport/http [build failed]
+ok  	github.com/ashadashraf/ride-hail-app/internal/transport/http/handlers	4.742s
+ok  	github.com/ashadashraf/ride-hail-app/internal/config	0.520s
+FAIL

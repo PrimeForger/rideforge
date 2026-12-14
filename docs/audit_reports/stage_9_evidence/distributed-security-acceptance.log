@@ -1,0 +1,6 @@
+=== RUN   TestStage9FirebaseDistributedSecurity
+    stage9_authentication_integration_test.go:272: Provider-disabled socket detection: 5.005780751s (emulator only)
+    stage9_authentication_integration_test.go:273: Verified real two-API Firebase-emulator mapping, identity denial, approval, session replacement, origins, expiry, renewal and account suspension; no managed-provider claim.
+--- PASS: TestStage9FirebaseDistributedSecurity (34.20s)
+PASS
+ok  	github.com/ashadashraf/ride-hail-app/cmd/api	34.217s

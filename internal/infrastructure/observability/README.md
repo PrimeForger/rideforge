@@ -4,6 +4,8 @@
 Initializes OpenTelemetry distributed tracing and registers Prometheus metrics for HTTP, dispatch, Kafka, Redis, and surge decisions.
 
 ## Public Interface
+
+`IdentityTelemetry.ObserveIdentity`, `RecordAuthorizationDenial` and `IdentitySessionEvents` expose fixed-label authentication/security metrics.
 `DriverLocationUpdatesTotal` and `DriverLocationUpdateDurationSeconds` expose fixed transport and outcome labels for GPS validation, ordering, eligibility, Redis failure, and latency.
 `RealtimeWebSocketConnections`, `OfferRouteSubscriberHealthy`, and `OfferRouteEventsTotal` expose Stage 8.3A routing health and outcomes.
 
@@ -18,6 +20,12 @@ Private profiling additionally uses internal/config, net/http/pprof and runtime.
 The pool collector reads `database/sql.DBStats` at scrape time and starts no polling goroutine.
 
 ## Invariants & Gotchas
+
+`IdentitySessionEvents` counts fixed expiry/revocation/unavailable audit outcomes; `RecordAuthorizationDenial` records handler-level ownership/business denials. SDK VerifyIDToken in emulator mode performs an implicit status RPC, so its token-verification metric is not production local-crypto latency.
+
+
+`IdentityTelemetry.ObserveIdentity` emits bounded stage/outcome counters and stage latency histograms for local verification, provider checks, account resolution and cache behavior. The HTTP boundary records denials and authentication latency before invoking long-lived handlers. No credential, account, phone, UID or session labels are added.
+
 `matching_business_outcomes_total` uses bounded retry_scheduled/matching_failed labels. It counts persistence decisions inside a transaction; authoritative committed results require database verification.
 Projection recovery exposes low-cardinality counters for pass outcome and records examined or repaired, plus duration by `spatial` or `demand`. IDs, sessions, and cells are never metric labels. A paged recovery pass must not set a global active-demand gauge from its page count.
 Stage 8.3A exposes per-process WebSocket connection and offer subscriber health gauges plus bounded-outcome offer route counters. Alert when `offer_route_subscriber_healthy` is zero while the API remains serving traffic; no ride, driver, or session IDs appear as metric labels.

@@ -1,0 +1,60 @@
+?   	github.com/ashadashraf/ride-hail-app/cmd/api	[no test files]
+ok  	github.com/ashadashraf/ride-hail-app/internal/application	0.587s
+ok  	github.com/ashadashraf/ride-hail-app/internal/application/demand	2.499s
+?   	github.com/ashadashraf/ride-hail-app/internal/application/dispatch/candidate	[no test files]
+?   	github.com/ashadashraf/ride-hail-app/internal/application/dispatch/candidate/heap	[no test files]
+?   	github.com/ashadashraf/ride-hail-app/internal/application/dispatch/candidate/pipeline	[no test files]
+ok  	github.com/ashadashraf/ride-hail-app/internal/application/dispatch/candidate/ranking	1.342s
+?   	github.com/ashadashraf/ride-hail-app/internal/application/dispatch/candidate/stage	[no test files]
+?   	github.com/ashadashraf/ride-hail-app/internal/application/dispatch/discovery/contract	[no test files]
+?   	github.com/ashadashraf/ride-hail-app/internal/application/dispatch/discovery/density	[no test files]
+ok  	github.com/ashadashraf/ride-hail-app/internal/application/dispatch/discovery/expansion	3.380s
+?   	github.com/ashadashraf/ride-hail-app/internal/application/dispatch/discovery/lookup	[no test files]
+?   	github.com/ashadashraf/ride-hail-app/internal/application/dispatch/discovery/pipeline	[no test files]
+?   	github.com/ashadashraf/ride-hail-app/internal/application/dispatch/discovery/policy	[no test files]
+ok  	github.com/ashadashraf/ride-hail-app/internal/application/dispatch/discovery/profile	1.112s
+?   	github.com/ashadashraf/ride-hail-app/internal/application/dispatch/discovery/refinement	[no test files]
+ok  	github.com/ashadashraf/ride-hail-app/internal/application/dispatch/discovery/search	1.140s
+?   	github.com/ashadashraf/ride-hail-app/internal/application/dispatch/discovery/selector	[no test files]
+ok  	github.com/ashadashraf/ride-hail-app/internal/application/dispatch/discovery/strategy	3.065s
+ok  	github.com/ashadashraf/ride-hail-app/internal/application/dispatch/routing	1.302s
+?   	github.com/ashadashraf/ride-hail-app/internal/application/driver	[no test files]
+?   	github.com/ashadashraf/ride-hail-app/internal/application/events	[no test files]
+ok  	github.com/ashadashraf/ride-hail-app/internal/application/identity	2.168s
+ok  	github.com/ashadashraf/ride-hail-app/internal/application/locality	1.327s
+ok  	github.com/ashadashraf/ride-hail-app/internal/application/location	4.931s
+?   	github.com/ashadashraf/ride-hail-app/internal/application/matching	[no test files]
+ok  	github.com/ashadashraf/ride-hail-app/internal/application/occupancy	4.536s
+ok  	github.com/ashadashraf/ride-hail-app/internal/application/surge	0.698s
+?   	github.com/ashadashraf/ride-hail-app/internal/bootstrap	[no test files]
+ok  	github.com/ashadashraf/ride-hail-app/internal/bootstrap/builders	4.484s
+ok  	github.com/ashadashraf/ride-hail-app/internal/config	0.950s
+?   	github.com/ashadashraf/ride-hail-app/internal/domain/driver	[no test files]
+?   	github.com/ashadashraf/ride-hail-app/internal/domain/errors	[no test files]
+ok  	github.com/ashadashraf/ride-hail-app/internal/domain/events	1.672s
+ok  	github.com/ashadashraf/ride-hail-app/internal/domain/locality	2.683s
+ok  	github.com/ashadashraf/ride-hail-app/internal/domain/location	2.193s
+ok  	github.com/ashadashraf/ride-hail-app/internal/domain/occupancy	1.762s
+?   	github.com/ashadashraf/ride-hail-app/internal/domain/outbox	[no test files]
+ok  	github.com/ashadashraf/ride-hail-app/internal/domain/ride	2.605s
+ok  	github.com/ashadashraf/ride-hail-app/internal/domain/surgepolicy	1.647s
+?   	github.com/ashadashraf/ride-hail-app/internal/infrastructure/firebase	[no test files]
+# github.com/ashadashraf/ride-hail-app/internal/infrastructure/postgres_test [github.com/ashadashraf/ride-hail-app/internal/infrastructure/postgres.test]
+internal\infrastructure\postgres\dispatch_authority_integration_test.go:16:2: could not import github.com/ashadashraf/ride-hail-app/internal/testsupport/identityfixture (open : The system cannot find the file specified.)
+# github.com/ashadashraf/ride-hail-app/internal/infrastructure/realtime_test [github.com/ashadashraf/ride-hail-app/internal/infrastructure/realtime.test]
+internal\infrastructure\realtime\connected_offer_process_test.go:10:2: could not import github.com/ashadashraf/ride-hail-app/internal/testsupport/identityfixture (open : The system cannot find the file specified.)
+ok  	github.com/ashadashraf/ride-hail-app/internal/infrastructure/geo	1.432s
+ok  	github.com/ashadashraf/ride-hail-app/internal/infrastructure/kafka	1.422s
+?   	github.com/ashadashraf/ride-hail-app/internal/infrastructure/logger	[no test files]
+?   	github.com/ashadashraf/ride-hail-app/internal/infrastructure/memory	[no test files]
+ok  	github.com/ashadashraf/ride-hail-app/internal/infrastructure/observability	0.766s
+ok  	github.com/ashadashraf/ride-hail-app/internal/infrastructure/outbox	5.848s
+FAIL	github.com/ashadashraf/ride-hail-app/internal/infrastructure/postgres [build failed]
+FAIL	github.com/ashadashraf/ride-hail-app/internal/infrastructure/realtime [build failed]
+ok  	github.com/ashadashraf/ride-hail-app/internal/infrastructure/redis	4.644s
+?   	github.com/ashadashraf/ride-hail-app/internal/infrastructure/redis/scripts	[no test files]
+?   	github.com/ashadashraf/ride-hail-app/internal/ports	[no test files]
+?   	github.com/ashadashraf/ride-hail-app/internal/shared/geo	[no test files]
+ok  	github.com/ashadashraf/ride-hail-app/internal/transport/http	4.756s
+ok  	github.com/ashadashraf/ride-hail-app/internal/transport/http/handlers	4.657s
+FAIL

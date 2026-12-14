@@ -1,0 +1,82 @@
+name: rideforge-stage9
+
+x-environment: &environment
+  DATABASE_URL: postgres://postgres:${STAGE9_POSTGRES_PASSWORD:?Set disposable STAGE9_POSTGRES_PASSWORD}@postgres:5432/rideforge?sslmode=disable
+  REDIS_ADDR: redis:6379
+  KAFKA_BROKERS: redpanda:9092
+  ENVIRONMENT: test
+  FIREBASE_PROJECT_ID: demo-rideforge-stage9
+  FIREBASE_AUTH_EMULATOR_HOST: host.docker.internal:9099
+  FIREBASE_APP_CHECK_MODE: "off"
+  TRACING_ENABLED: "false"
+  DATABASE_MAX_OPEN_CONNS: "10"
+  DATABASE_MAX_IDLE_CONNS: "5"
+  PROBE_ADDR: :8082
+
+x-app: &app
+  build: .
+  environment: *environment
+  mem_limit: 256m
+  depends_on:
+    migrate: {condition: service_completed_successfully}
+    redis: {condition: service_healthy}
+    kafka-init: {condition: service_completed_successfully}
+  stop_grace_period: 20s
+
+services:
+  postgres:
+    image: postgis/postgis:15-3.5
+    environment:
+      POSTGRES_PASSWORD: ${STAGE9_POSTGRES_PASSWORD:?Set disposable STAGE9_POSTGRES_PASSWORD}
+      POSTGRES_DB: rideforge
+    ports: ["127.0.0.1:15439:5432"]
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d rideforge"]
+      interval: 3s
+      retries: 20
+  redis:
+    image: redis:7.4.4
+    ports: ["127.0.0.1:16389:6379"]
+    mem_limit: 192m
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      retries: 20
+  redpanda:
+    image: redpandadata/redpanda:v24.3.10
+    command: ["redpanda", "start", "--overprovisioned", "--smp", "1", "--memory", "512M", "--reserve-memory", "0M", "--node-id", "0", "--check=false", "--kafka-addr", "internal://0.0.0.0:9092,external://0.0.0.0:19092", "--advertise-kafka-addr", "internal://redpanda:9092,external://localhost:19099"]
+    ports: ["127.0.0.1:19099:19092"]
+    mem_limit: 768m
+    healthcheck:
+      test: ["CMD", "rpk", "cluster", "health"]
+      interval: 5s
+      retries: 20
+  kafka-init:
+    image: redpandadata/redpanda:v24.3.10
+    entrypoint: ["/bin/sh", "/stage84-kafka-init.sh"]
+    volumes: ["./scripts/stage84-kafka-init.sh:/stage84-kafka-init.sh:ro"]
+    depends_on:
+      redpanda: {condition: service_healthy}
+  migrate:
+    image: migrate/migrate:v4.20.1
+    volumes: ["./migrations:/migrations:ro"]
+    command: ["-path", "/migrations", "-database", "postgres://postgres:${STAGE9_POSTGRES_PASSWORD:?Set disposable STAGE9_POSTGRES_PASSWORD}@postgres:5432/rideforge?sslmode=disable", "up"]
+    depends_on:
+      postgres: {condition: service_healthy}
+  api-1:
+    <<: *app
+    environment: {<<: *environment, RIDEFORGE_ROLE: api}
+    ports: ["127.0.0.1:18091:8080", "127.0.0.1:18191:8082"]
+  api-2:
+    <<: *app
+    environment: {<<: *environment, RIDEFORGE_ROLE: api}
+    ports: ["127.0.0.1:18092:8080", "127.0.0.1:18192:8082"]
+  worker-1:
+    <<: *app
+    environment: {<<: *environment, RIDEFORGE_ROLE: worker}
+    ports: ["127.0.0.1:18193:8082"]
+  worker-2:
+    <<: *app
+    environment: {<<: *environment, RIDEFORGE_ROLE: worker}
+    ports: ["127.0.0.1:18194:8082"]

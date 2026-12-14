@@ -1,0 +1,6 @@
+os/exec: open C:\Users\user\AppData\Local\Temp\go-build702605744\b115\vet.cfg: The system cannot find the path specified.
+=== RUN   TestConcurrentIdentityBootstrapAndSuspension
+--- PASS: TestConcurrentIdentityBootstrapAndSuspension (1.13s)
+PASS
+ok  	github.com/ashadashraf/ride-hail-app/internal/infrastructure/postgres	1.746s
+FAIL

@@ -14,7 +14,13 @@ Uses `net/http`, `internal/application`, `internal/application/driver`, `interna
 
 ## Invariants & Gotchas
 
-Handlers validate and map transport input before invoking application services. The WebSocket handler verifies a signed, unexpired driver JWT with the `rideforge-driver-ws` audience and uses its `sub` as the routing identity. It rejects a WebSocket connection while the offer route subscriber is unavailable. The upgrader applies gorilla/websocket's default same-origin check for browser requests, then delegates client lifecycle to the realtime adapter.
+Session close precedes a one-second best-effort security audit. Profile evidence is shared between GPS and socket checks for at most fifteen seconds; provider status evidence is shared by verified login identity for at most 45 seconds. Handler ownership denials are observable without identity labels.
+
+
+Stage 9 supersedes the historical HS256 production contract below: production routes receive an authoritative internal principal from SecureHandler. Rider/driver actors derive from that principal; inconsistent legacy body IDs are denied. NewServer receives an empty legacy secret in the real API, so historical direct-handler token fixtures are not a production bypass. Native sockets reject browser Origin and URL credentials, close at credential expiry and revalidate accounts/provider evidence every five seconds. Atomic session installation, predecessor fencing and reconnect recovery are preserved.
+
+
+Handlers validate input and use trusted internal principal IDs before invoking application services. WebSocket upgrades reject browser Origins and unavailable offer routing, bind the authorized driver, and delegate fenced lifecycle to the realtime adapter. Legacy HS256 validation is isolated to direct component fixtures; the real API supplies an empty legacy secret.
 Ride creation rejects client region fields and invalid or missing coordinates. Unsupported and ambiguous geographic coverage returns HTTP 422; infrastructure failures return HTTP 503 without exposing database details.
 `POST /driver/location/session` and `/driver/location` require the same signed driver subject. The body driver ID, if present, must match it. Location updates require a server-issued instance/session pair and a positive sequence; accepted, duplicate, stale, obsolete, ineligible, malformed, and unavailable results map to distinct HTTP statuses.
 
@@ -32,4 +38,6 @@ ADR-0014 (API and Service Communication), ADR-0023 (Security and Secret Manageme
 
 ## Known Issues / Tech Debt
 
-The trusted driver token issuer is outside this repository; several other HTTP commands (including availability) still need launch-stage authentication hardening.
+Managed Firebase staging, real mobile OTP and App Check acceptance remain separate launch gates. Historical direct-handler HS256 fixtures do not certify provider behavior.
+
+Unavailable driver commands map to HTTP 409. Active-trip offline rejection preserves BUSY GPS; unknown dependency errors remain 503 without provider details.

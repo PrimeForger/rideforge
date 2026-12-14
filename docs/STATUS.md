@@ -1,7 +1,7 @@
 # RideForge — Living System Status
 
 > **Document Type:** Living Operational Status & Next Tasks
-> **Last Updated:** 2026-12-09
+> **Last Updated:** 2026-12-14
 > **Rule for AI Agents:** Read this file first when starting a session to orient on current state. Only mark tasks "Done" after automated tests/builds pass. Never append past session history here (use `docs/sessions/YYYY-MM-DD.md` for session archives).
 
 ---
@@ -10,7 +10,8 @@
 
 * **Active Phase:** Phase 1 — Core Dispatch Engine & Spatial State
 * **Active Milestone:** Milestone 2 — Adaptive Candidate Search & Density-Aware Expansion
-* **Recent Subsystem Focus:** Stage 8.5C is COMPLETE ? LOCALLY VERIFIED for the declared representative synthetic architecture scope. Connected offer/context/session corrections, full Redis loss, actual process/dependency recovery, 500-driver/3,000-ride/60-minute endurance and 100-moving-driver/45-ride longer-trip checks passed. Current native and Linux required-service races each passed 397 checks, zero failures, 11 explicit skips. Failed/partial fault workloads and counter-lineage censoring remain qualified; production/security/cloud/commercial acceptance is separate. See [final verification](audit_reports/stage_8_5c_verification_report.md).
+* **Recent Subsystem Focus:** Stage 9 Firebase authentication/identity/authorization is implemented and locally security-verified. Final-source native tests passed 290 checks; required-service Linux races passed 463, coverage passed 428 (41.1% overall), and vet/module/query/migration/security checks are recorded in the [Stage 9 verification report](audit_reports/stage_9_authentication_verification_report.md). Actual two-API/two-worker security checks include ownership, suspension, expiry/reconnect and Redis loss/recovery. Stage 9 is not marked COMPLETE: final fully guarded performance acceptance remains open while host resources are freed; managed Firebase/mobile/production/public-launch gates are separate.
+* **Prior verified baseline:** Stage 8.5C is COMPLETE ? LOCALLY VERIFIED for the declared representative synthetic architecture scope. Connected offer/context/session corrections, full Redis loss, actual process/dependency recovery, 500-driver/3,000-ride/60-minute endurance and 100-moving-driver/45-ride longer-trip checks passed. Current native and Linux required-service races each passed 397 checks, zero failures, 11 explicit skips. Failed/partial fault workloads and counter-lineage censoring remain qualified; production/security/cloud/commercial acceptance is separate. See [final verification](audit_reports/stage_8_5c_verification_report.md).
 
 ---
 

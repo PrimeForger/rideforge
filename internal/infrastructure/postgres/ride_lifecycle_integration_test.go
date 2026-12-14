@@ -111,7 +111,7 @@ func TestLifecycleAtomicityConcurrentReplayAndNewAssignment(t *testing.T) {
 	}
 }
 
-func TestConcurrentFirstCompletionAndOfflinePreservesIntent(t *testing.T) {
+func TestConcurrentFirstCompletionAndOfflineRetryPreservesIntent(t *testing.T) {
 	db, rides, drivers := dispatchTestDB(t)
 	ctx := context.Background()
 	owner, id := uuid.New(), uuid.New()
@@ -126,7 +126,11 @@ func TestConcurrentFirstCompletionAndOfflinePreservesIntent(t *testing.T) {
 		}
 	}
 	start := make(chan struct{})
-	errs := make(chan error, 9)
+	type availabilityResult struct {
+		offline bool
+		err     error
+	}
+	errs := make(chan availabilityResult, 9)
 	var wg sync.WaitGroup
 	for i := 0; i < 8; i++ {
 		wg.Add(1)
@@ -134,20 +138,40 @@ func TestConcurrentFirstCompletionAndOfflinePreservesIntent(t *testing.T) {
 			defer wg.Done()
 			<-start
 			_, err := s.AdvanceRide(ctx, id, owner, ride.StatusCompleted)
-			errs <- err
+			errs <- availabilityResult{err: err}
 		}()
 	}
 	wg.Add(1)
 	go func() {
 		defer wg.Done()
 		<-start
-		errs <- driverapp.NewDriverService(drivers, txm, out, nil).GoOffline(ctx, owner, "manual")
+		errs <- availabilityResult{offline: true, err: driverapp.NewDriverService(drivers, txm, out, nil).GoOffline(ctx, owner, "manual")}
 	}()
 	close(start)
 	wg.Wait()
 	close(errs)
-	for err := range errs {
-		if err != nil {
+	retryOffline := false
+	for result := range errs {
+		if result.offline && errors.Is(result.err, ports.ErrDriverUnavailable) {
+			// An explicit 409 during the active assignment does not promise an
+			// offline intent. The client retries after completion has committed.
+			retryOffline = true
+			continue
+		}
+		if result.err != nil {
+			t.Fatal(result.err)
+		}
+	}
+	if retryOffline {
+		before, err := drivers.GetByID(ctx, owner)
+		if err != nil || before.Status != "ONLINE" {
+			t.Fatalf("rejected offline changed active availability: %+v %v", before, err)
+		}
+		var premature int
+		if err := db.QueryRow(`SELECT count(*) FROM outbox_events WHERE aggregate_id=$1 AND event_type='driver.offline'`, owner).Scan(&premature); err != nil || premature != 0 {
+			t.Fatalf("rejected offline emitted event: %d %v", premature, err)
+		}
+		if err := driverapp.NewDriverService(drivers, txm, out, nil).GoOffline(ctx, owner, "manual retry after completion"); err != nil {
 			t.Fatal(err)
 		}
 	}

@@ -6,3 +6,6 @@
 .agents
 docs
 *.log
+**/*firebase-adminsdk*.json
+**/*service-account*.json
+**/application_default_credentials.json

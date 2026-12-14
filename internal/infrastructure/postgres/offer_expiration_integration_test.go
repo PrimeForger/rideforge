@@ -22,6 +22,13 @@ import (
 
 func insertExpiredDispatchOffer(t *testing.T, db *sql.DB, rideID, driverID uuid.UUID, generation int) {
 	t.Helper()
+	var exists bool
+	if err := db.QueryRow(`SELECT EXISTS(SELECT 1 FROM drivers WHERE id=$1)`, driverID).Scan(&exists); err != nil {
+		t.Fatal(err)
+	}
+	if !exists {
+		insertDispatchDriver(t, db, driverID, "ONLINE")
+	}
 	if _, err := db.Exec(`INSERT INTO ride_driver_offers (ride_id, driver_id, status, attempt, expires_at)
 		VALUES ($1, $2, 'OFFERED', $3, clock_timestamp() - interval '1 second')`, rideID, driverID, generation); err != nil {
 		t.Fatal(err)
@@ -31,6 +38,7 @@ func insertExpiredDispatchOffer(t *testing.T, db *sql.DB, rideID, driverID uuid.
 func TestOfferDeadlineIsRequiredForEveryOffer(t *testing.T) {
 	db, _, _ := dispatchTestDB(t)
 	rideID, driverID := uuid.New(), uuid.New()
+	insertDispatchDriver(t, db, driverID, "ONLINE")
 	insertDispatchRide(t, db, rideID, ride.StatusMatching, nil)
 	_, err := db.Exec(`INSERT INTO ride_driver_offers (ride_id, driver_id, status, attempt)
 		VALUES ($1, $2, 'OFFERED', 1)`, rideID, driverID)
@@ -150,6 +158,7 @@ func TestOfferExpirationTransitionIsConditional(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
 	rideID, driverID := uuid.New(), uuid.New()
+	insertDispatchDriver(t, db, driverID, "ONLINE")
 	insertDispatchRide(t, db, rideID, ride.StatusMatching, nil)
 	if _, err := db.ExecContext(ctx, "UPDATE rides SET dispatch_attempt = 1 WHERE id = $1", rideID); err != nil {
 		t.Fatal(err)

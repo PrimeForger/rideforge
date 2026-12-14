@@ -1,0 +1,214 @@
+=== RUN   TestConcurrentProviderRefreshIsCoalesced
+--- PASS: TestConcurrentProviderRefreshIsCoalesced (0.00s)
+=== RUN   TestRevokedEvidenceCannotReusePositiveCache
+--- PASS: TestRevokedEvidenceCannotReusePositiveCache (0.00s)
+=== RUN   TestProviderEvidenceStorageIsBounded
+--- PASS: TestProviderEvidenceStorageIsBounded (0.06s)
+=== RUN   TestRefreshedTokensReuseLoginStatusAndBootstrapQuotaPrecedesFreshLookup
+--- PASS: TestRefreshedTokensReuseLoginStatusAndBootstrapQuotaPrecedesFreshLookup (0.00s)
+=== RUN   TestBoundedEvidenceAndFreshBusinessResolution
+--- PASS: TestBoundedEvidenceAndFreshBusinessResolution (0.00s)
+=== RUN   TestSuspensionNeverFallsBackToCachedGPS
+--- PASS: TestSuspensionNeverFallsBackToCachedGPS (0.00s)
+PASS
+ok  	github.com/ashadashraf/ride-hail-app/internal/application/identity	0.066s
+=== RUN   TestOfficialSDKAppCheckProjectNumberContract
+=== RUN   TestOfficialSDKAppCheckProjectNumberContract/wrong_numeric_audience
+=== RUN   TestOfficialSDKAppCheckProjectNumberContract/wrong_issuer_project
+=== RUN   TestOfficialSDKAppCheckProjectNumberContract/expired
+--- PASS: TestOfficialSDKAppCheckProjectNumberContract (0.08s)
+    --- PASS: TestOfficialSDKAppCheckProjectNumberContract/wrong_numeric_audience (0.00s)
+    --- PASS: TestOfficialSDKAppCheckProjectNumberContract/wrong_issuer_project (0.00s)
+    --- PASS: TestOfficialSDKAppCheckProjectNumberContract/expired (0.00s)
+=== RUN   TestFirebasePhoneEmulatorContract
+--- PASS: TestFirebasePhoneEmulatorContract (1.14s)
+=== RUN   TestProductionLocalVerificationDoesNotLookupProviderUser
+--- PASS: TestProductionLocalVerificationDoesNotLookupProviderUser (3.29s)
+=== RUN   TestOfficialSDKExpiredVerificationKeysFailClosed
+--- PASS: TestOfficialSDKExpiredVerificationKeysFailClosed (0.03s)
+=== RUN   TestOfficialSDKCryptographicContract
+=== RUN   TestOfficialSDKCryptographicContract/wrong_project
+=== RUN   TestOfficialSDKCryptographicContract/wrong_issuer
+=== RUN   TestOfficialSDKCryptographicContract/expired
+=== RUN   TestOfficialSDKCryptographicContract/empty_subject
+=== RUN   TestOfficialSDKCryptographicContract/refresh_token
+=== RUN   TestOfficialSDKCryptographicContract/future_authentication_time
+=== RUN   TestOfficialSDKCryptographicContract/custom_token
+=== RUN   TestOfficialSDKCryptographicContract/nonphone_provider
+--- PASS: TestOfficialSDKCryptographicContract (0.10s)
+    --- PASS: TestOfficialSDKCryptographicContract/wrong_project (0.00s)
+    --- PASS: TestOfficialSDKCryptographicContract/wrong_issuer (0.00s)
+    --- PASS: TestOfficialSDKCryptographicContract/expired (0.00s)
+    --- PASS: TestOfficialSDKCryptographicContract/empty_subject (0.00s)
+    --- PASS: TestOfficialSDKCryptographicContract/refresh_token (0.00s)
+    --- PASS: TestOfficialSDKCryptographicContract/future_authentication_time (0.00s)
+    --- PASS: TestOfficialSDKCryptographicContract/custom_token (0.00s)
+    --- PASS: TestOfficialSDKCryptographicContract/nonphone_provider (0.00s)
+PASS
+ok  	github.com/ashadashraf/ride-hail-app/internal/infrastructure/firebase	4.659s
+=== RUN   TestDiscoveryBudgetValidation
+--- PASS: TestDiscoveryBudgetValidation (0.00s)
+=== RUN   TestOutboxPollingBounds
+=== RUN   TestOutboxPollingBounds/1ms
+=== RUN   TestOutboxPollingBounds/3s
+=== RUN   TestOutboxPollingBounds/invalid
+=== RUN   TestOutboxPollingBounds/0s
+=== RUN   TestOutboxPollingBounds/50ms
+=== RUN   TestOutboxPollingBounds/100ms
+=== RUN   TestOutboxPollingBounds/2s
+--- PASS: TestOutboxPollingBounds (0.00s)
+    --- PASS: TestOutboxPollingBounds/1ms (0.00s)
+    --- PASS: TestOutboxPollingBounds/3s (0.00s)
+    --- PASS: TestOutboxPollingBounds/invalid (0.00s)
+    --- PASS: TestOutboxPollingBounds/0s (0.00s)
+    --- PASS: TestOutboxPollingBounds/50ms (0.00s)
+    --- PASS: TestOutboxPollingBounds/100ms (0.00s)
+    --- PASS: TestOutboxPollingBounds/2s (0.00s)
+=== RUN   TestLoadDatabaseSettings
+--- PASS: TestLoadDatabaseSettings (0.00s)
+=== RUN   TestRuntimeRoleAndPoolValidation
+--- PASS: TestRuntimeRoleAndPoolValidation (0.00s)
+=== RUN   TestRealtimeTTLExceedsSocketPingPeriod
+--- PASS: TestRealtimeTTLExceedsSocketPingPeriod (0.00s)
+=== RUN   TestLoadKafkaConsumerRetrySettings
+--- PASS: TestLoadKafkaConsumerRetrySettings (0.00s)
+=== RUN   TestConfig_ValidateH3_NonPositiveInterval
+--- PASS: TestConfig_ValidateH3_NonPositiveInterval (0.00s)
+=== RUN   TestValidateSurgePolicyKeepsBoundedPositiveRefresh
+--- PASS: TestValidateSurgePolicyKeepsBoundedPositiveRefresh (0.00s)
+=== RUN   TestConfig_ValidateDemand_NonPositiveInterval
+--- PASS: TestConfig_ValidateDemand_NonPositiveInterval (0.00s)
+=== RUN   TestRecoveryBatchAndDeadlineConfiguration
+--- PASS: TestRecoveryBatchAndDeadlineConfiguration (0.00s)
+=== RUN   TestConfig_Load_NormalizesDemandReconciliationInterval
+=== RUN   TestConfig_Load_NormalizesDemandReconciliationInterval/0
+=== RUN   TestConfig_Load_NormalizesDemandReconciliationInterval/-5
+--- PASS: TestConfig_Load_NormalizesDemandReconciliationInterval (0.00s)
+    --- PASS: TestConfig_Load_NormalizesDemandReconciliationInterval/0 (0.00s)
+    --- PASS: TestConfig_Load_NormalizesDemandReconciliationInterval/-5 (0.00s)
+=== RUN   TestConfig_ExpansionDefaults
+--- PASS: TestConfig_ExpansionDefaults (0.00s)
+=== RUN   TestConfig_ExpansionEnvOverrides
+--- PASS: TestConfig_ExpansionEnvOverrides (0.00s)
+=== RUN   TestConfig_NormalizeWeights
+--- PASS: TestConfig_NormalizeWeights (0.00s)
+=== RUN   TestConfig_ValidateMatching
+--- PASS: TestConfig_ValidateMatching (0.00s)
+=== RUN   TestConfig_HelperParsers
+--- PASS: TestConfig_HelperParsers (0.00s)
+=== RUN   TestProductionRejectsInsecureIdentityConfiguration
+=== RUN   TestProductionRejectsInsecureIdentityConfiguration/FIREBASE_AUTH_EMULATOR_HOST
+=== RUN   TestProductionRejectsInsecureIdentityConfiguration/DRIVER_WS_JWT_SECRET
+=== RUN   TestProductionRejectsInsecureIdentityConfiguration/FIREBASE_AUTH_MODE
+--- PASS: TestProductionRejectsInsecureIdentityConfiguration (0.00s)
+    --- PASS: TestProductionRejectsInsecureIdentityConfiguration/FIREBASE_AUTH_EMULATOR_HOST (0.00s)
+    --- PASS: TestProductionRejectsInsecureIdentityConfiguration/DRIVER_WS_JWT_SECRET (0.00s)
+    --- PASS: TestProductionRejectsInsecureIdentityConfiguration/FIREBASE_AUTH_MODE (0.00s)
+=== RUN   TestAppCheckRequiresTrustedNumericProject
+--- PASS: TestAppCheckRequiresTrustedNumericProject (0.00s)
+=== RUN   TestProductionWorkerRejectsEmulatorWithoutRequiringFirebase
+--- PASS: TestProductionWorkerRejectsEmulatorWithoutRequiringFirebase (0.00s)
+PASS
+ok  	github.com/ashadashraf/ride-hail-app/internal/config	0.009s
+=== RUN   TestDefaultDenyAndDependencyFailures
+=== RUN   TestDefaultDenyAndDependencyFailures/missing
+=== RUN   TestDefaultDenyAndDependencyFailures/invalid
+=== RUN   TestDefaultDenyAndDependencyFailures/provider_unavailable
+=== RUN   TestDefaultDenyAndDependencyFailures/database_unavailable
+=== RUN   TestDefaultDenyAndDependencyFailures/suspended
+=== RUN   TestDefaultDenyAndDependencyFailures/redis_unavailable
+=== RUN   TestDefaultDenyAndDependencyFailures/rate_limit
+=== RUN   TestDefaultDenyAndDependencyFailures/unknown_route
+=== RUN   TestDefaultDenyAndDependencyFailures/URL_credentials_rejected
+=== RUN   TestDefaultDenyAndDependencyFailures/rider_allowed
+=== RUN   TestDefaultDenyAndDependencyFailures/rider_cannot_drive
+--- PASS: TestDefaultDenyAndDependencyFailures (0.00s)
+    --- PASS: TestDefaultDenyAndDependencyFailures/missing (0.00s)
+    --- PASS: TestDefaultDenyAndDependencyFailures/invalid (0.00s)
+    --- PASS: TestDefaultDenyAndDependencyFailures/provider_unavailable (0.00s)
+    --- PASS: TestDefaultDenyAndDependencyFailures/database_unavailable (0.00s)
+    --- PASS: TestDefaultDenyAndDependencyFailures/suspended (0.00s)
+    --- PASS: TestDefaultDenyAndDependencyFailures/redis_unavailable (0.00s)
+    --- PASS: TestDefaultDenyAndDependencyFailures/rate_limit (0.00s)
+    --- PASS: TestDefaultDenyAndDependencyFailures/unknown_route (0.00s)
+    --- PASS: TestDefaultDenyAndDependencyFailures/URL_credentials_rejected (0.00s)
+    --- PASS: TestDefaultDenyAndDependencyFailures/rider_allowed (0.00s)
+    --- PASS: TestDefaultDenyAndDependencyFailures/rider_cannot_drive (0.00s)
+=== RUN   TestStrictBearerCredential
+--- PASS: TestStrictBearerCredential (0.00s)
+=== RUN   TestDriverApprovalPolicies
+--- PASS: TestDriverApprovalPolicies (0.00s)
+=== RUN   TestDriverWebSocketRouteIsReachable
+--- PASS: TestDriverWebSocketRouteIsReachable (0.00s)
+PASS
+ok  	github.com/ashadashraf/ride-hail-app/internal/transport/http	0.016s
+=== RUN   TestVerifyDriverTokenBindsSubjectAndRejectsInvalidClaims
+=== RUN   TestVerifyDriverTokenBindsSubjectAndRejectsInvalidClaims/expired
+=== RUN   TestVerifyDriverTokenBindsSubjectAndRejectsInvalidClaims/wrong_audience
+=== RUN   TestVerifyDriverTokenBindsSubjectAndRejectsInvalidClaims/bad_subject
+=== RUN   TestVerifyDriverTokenBindsSubjectAndRejectsInvalidClaims/malformed
+=== RUN   TestVerifyDriverTokenBindsSubjectAndRejectsInvalidClaims/wrong_secret
+--- PASS: TestVerifyDriverTokenBindsSubjectAndRejectsInvalidClaims (0.00s)
+    --- PASS: TestVerifyDriverTokenBindsSubjectAndRejectsInvalidClaims/expired (0.00s)
+    --- PASS: TestVerifyDriverTokenBindsSubjectAndRejectsInvalidClaims/wrong_audience (0.00s)
+    --- PASS: TestVerifyDriverTokenBindsSubjectAndRejectsInvalidClaims/bad_subject (0.00s)
+    --- PASS: TestVerifyDriverTokenBindsSubjectAndRejectsInvalidClaims/malformed (0.00s)
+    --- PASS: TestVerifyDriverTokenBindsSubjectAndRejectsInvalidClaims/wrong_secret (0.00s)
+=== RUN   TestDriverSocketRejectsUnauthenticatedIdentity
+=== RUN   TestDriverSocketRejectsUnauthenticatedIdentity/missing
+=== RUN   TestDriverSocketRejectsUnauthenticatedIdentity/forged
+--- PASS: TestDriverSocketRejectsUnauthenticatedIdentity (0.00s)
+    --- PASS: TestDriverSocketRejectsUnauthenticatedIdentity/missing (0.00s)
+    --- PASS: TestDriverSocketRejectsUnauthenticatedIdentity/forged (0.00s)
+=== RUN   TestDriverSocketRejectsUnavailableRouteSubscriber
+--- PASS: TestDriverSocketRejectsUnavailableRouteSubscriber (0.00s)
+=== RUN   TestDriverLocationHTTPRequiresAuthenticatedIdentityAndVersion
+=== RUN   TestDriverLocationHTTPRequiresAuthenticatedIdentityAndVersion/missing_token
+=== RUN   TestDriverLocationHTTPRequiresAuthenticatedIdentityAndVersion/forged_driver
+=== RUN   TestDriverLocationHTTPRequiresAuthenticatedIdentityAndVersion/missing_version
+--- PASS: TestDriverLocationHTTPRequiresAuthenticatedIdentityAndVersion (0.00s)
+    --- PASS: TestDriverLocationHTTPRequiresAuthenticatedIdentityAndVersion/missing_token (0.00s)
+    --- PASS: TestDriverLocationHTTPRequiresAuthenticatedIdentityAndVersion/forged_driver (0.00s)
+    --- PASS: TestDriverLocationHTTPRequiresAuthenticatedIdentityAndVersion/missing_version (0.00s)
+=== RUN   TestRiderCannotCreateForAnotherRider
+--- PASS: TestRiderCannotCreateForAnotherRider (0.00s)
+=== RUN   TestDriverCannotMutateOtherDriver
+=== RUN   TestDriverCannotMutateOtherDriver//driver/online
+=== RUN   TestDriverCannotMutateOtherDriver//driver/offline
+=== RUN   TestDriverCannotMutateOtherDriver//driver/push-token
+--- PASS: TestDriverCannotMutateOtherDriver (0.00s)
+    --- PASS: TestDriverCannotMutateOtherDriver//driver/online (0.00s)
+    --- PASS: TestDriverCannotMutateOtherDriver//driver/offline (0.00s)
+    --- PASS: TestDriverCannotMutateOtherDriver//driver/push-token (0.00s)
+=== RUN   TestCreateRideRejectsInvalidOrClientSelectedGeography
+=== RUN   TestCreateRideRejectsInvalidOrClientSelectedGeography/missing_destination
+=== RUN   TestCreateRideRejectsInvalidOrClientSelectedGeography/legacy_client_region
+=== RUN   TestCreateRideRejectsInvalidOrClientSelectedGeography/invalid_destination
+=== RUN   TestCreateRideRejectsInvalidOrClientSelectedGeography/multiple_JSON_objects
+--- PASS: TestCreateRideRejectsInvalidOrClientSelectedGeography (0.00s)
+    --- PASS: TestCreateRideRejectsInvalidOrClientSelectedGeography/missing_destination (0.00s)
+    --- PASS: TestCreateRideRejectsInvalidOrClientSelectedGeography/legacy_client_region (0.00s)
+    --- PASS: TestCreateRideRejectsInvalidOrClientSelectedGeography/invalid_destination (0.00s)
+    --- PASS: TestCreateRideRejectsInvalidOrClientSelectedGeography/multiple_JSON_objects (0.00s)
+=== RUN   TestLifecycleRequiresCommandScopeAndBindsIdentity
+=== RUN   TestLifecycleRequiresCommandScopeAndBindsIdentity/missing
+=== RUN   TestLifecycleRequiresCommandScopeAndBindsIdentity/nil_ride
+=== RUN   TestLifecycleRequiresCommandScopeAndBindsIdentity/trailing_body
+=== RUN   TestLifecycleRequiresCommandScopeAndBindsIdentity/oversized_body
+=== RUN   TestLifecycleRequiresCommandScopeAndBindsIdentity/expired
+=== RUN   TestLifecycleRequiresCommandScopeAndBindsIdentity/invalid
+=== RUN   TestLifecycleRequiresCommandScopeAndBindsIdentity/ws_scope
+=== RUN   TestLifecycleRequiresCommandScopeAndBindsIdentity/foreign_body
+=== RUN   TestLifecycleRequiresCommandScopeAndBindsIdentity/valid
+--- PASS: TestLifecycleRequiresCommandScopeAndBindsIdentity (0.00s)
+    --- PASS: TestLifecycleRequiresCommandScopeAndBindsIdentity/missing (0.00s)
+    --- PASS: TestLifecycleRequiresCommandScopeAndBindsIdentity/nil_ride (0.00s)
+    --- PASS: TestLifecycleRequiresCommandScopeAndBindsIdentity/trailing_body (0.00s)
+    --- PASS: TestLifecycleRequiresCommandScopeAndBindsIdentity/oversized_body (0.00s)
+    --- PASS: TestLifecycleRequiresCommandScopeAndBindsIdentity/expired (0.00s)
+    --- PASS: TestLifecycleRequiresCommandScopeAndBindsIdentity/invalid (0.00s)
+    --- PASS: TestLifecycleRequiresCommandScopeAndBindsIdentity/ws_scope (0.00s)
+    --- PASS: TestLifecycleRequiresCommandScopeAndBindsIdentity/foreign_body (0.00s)
+    --- PASS: TestLifecycleRequiresCommandScopeAndBindsIdentity/valid (0.00s)
+PASS
+ok  	github.com/ashadashraf/ride-hail-app/internal/transport/http/handlers	0.017s

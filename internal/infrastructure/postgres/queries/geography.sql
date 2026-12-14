@@ -27,6 +27,7 @@ SELECT id FROM service_area_routes WHERE origin_area_id = $1 AND active
 -- name: GeographyGetEligibleDriverIDs :many
 SELECT driver_id FROM driver_region_authorizations
 WHERE driver_id = ANY(sqlc.arg(driver_ids)::uuid[]) AND active
+  AND rideforge_driver_operational(driver_id)
   AND administrative_region_id = ANY(sqlc.arg(region_ids)::uuid[])
 GROUP BY driver_id HAVING count(DISTINCT administrative_region_id) = sqlc.arg(required_region_count)::bigint;
 

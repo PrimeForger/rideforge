@@ -1,0 +1,1 @@
+All changed Go files are gofmt clean

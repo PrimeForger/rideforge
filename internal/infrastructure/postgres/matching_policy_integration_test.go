@@ -34,6 +34,11 @@ func TestPersistedMatchingPolicyCapsAllAttempts(t *testing.T) {
 	if maximum != 5 || delay != 10000 || remaining < 115 || remaining > 120 {
 		t.Fatalf("policy %d/%d remaining=%f", maximum, delay, remaining)
 	}
+	driverIDs := make([]uuid.UUID, 15)
+	for i := range driverIDs {
+		driverIDs[i] = uuid.New()
+		insertDispatchDriver(t, db, driverIDs[i], "ONLINE")
+	}
 	for expected := 0; expected < 5; expected++ {
 		err := postgres.NewTxManager(db).WithinTx(ctx, func(tx *sql.Tx) error {
 			generation, err := drivers.ClaimMatchingAttemptTx(ctx, tx, id, expected)
@@ -45,7 +50,7 @@ func TestPersistedMatchingPolicyCapsAllAttempts(t *testing.T) {
 			}
 			// Every attempt made authoritative offers, not empty attempts.
 			for i := 0; i < 3; i++ {
-				if err := drivers.InsertRideOfferTx(ctx, tx, id, uuid.New(), generation, generation, time.Minute); err != nil {
+				if err := drivers.InsertRideOfferTx(ctx, tx, id, driverIDs[expected*3+i], generation, generation, time.Minute); err != nil {
 					return err
 				}
 			}
@@ -162,6 +167,7 @@ func TestMatchingDeadlineWorkerAndOfferCap(t *testing.T) {
 	db, rides, drivers := dispatchTestDB(t)
 	ctx := context.Background()
 	id, driver := uuid.New(), uuid.New()
+	insertDispatchDriver(t, db, driver, "ONLINE")
 	insertDispatchRide(t, db, id, ride.StatusMatching, nil)
 	err := postgres.NewTxManager(db).WithinTx(ctx, func(tx *sql.Tx) error {
 		g, err := drivers.ClaimMatchingAttemptTx(ctx, tx, id, 0)

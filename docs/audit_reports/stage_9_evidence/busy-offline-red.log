@@ -1,0 +1,13 @@
+=== RUN   TestOfflinePreservesActiveAssignmentAndFailsClosed
+=== RUN   TestOfflinePreservesActiveAssignmentAndFailsClosed/active_passenger
+    driver_service_test.go:71: GoOffline error=<nil> want=driver is not available
+=== RUN   TestOfflinePreservesActiveAssignmentAndFailsClosed/unavailable_assignment_evidence
+    driver_service_test.go:71: GoOffline error=<nil> want=assignment lookup unavailable
+=== RUN   TestOfflinePreservesActiveAssignmentAndFailsClosed/idle_driver
+--- FAIL: TestOfflinePreservesActiveAssignmentAndFailsClosed (0.00s)
+    --- FAIL: TestOfflinePreservesActiveAssignmentAndFailsClosed/active_passenger (0.00s)
+    --- FAIL: TestOfflinePreservesActiveAssignmentAndFailsClosed/unavailable_assignment_evidence (0.00s)
+    --- PASS: TestOfflinePreservesActiveAssignmentAndFailsClosed/idle_driver (0.00s)
+FAIL
+FAIL	github.com/ashadashraf/ride-hail-app/internal/application/driver	0.017s
+FAIL

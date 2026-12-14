@@ -1,0 +1,61 @@
+?   	github.com/ashadashraf/ride-hail-app/cmd/api	[no test files]
+ok  	github.com/ashadashraf/ride-hail-app/internal/application	1.082s
+ok  	github.com/ashadashraf/ride-hail-app/internal/application/demand	0.935s
+?   	github.com/ashadashraf/ride-hail-app/internal/application/dispatch/candidate	[no test files]
+?   	github.com/ashadashraf/ride-hail-app/internal/application/dispatch/candidate/heap	[no test files]
+?   	github.com/ashadashraf/ride-hail-app/internal/application/dispatch/candidate/pipeline	[no test files]
+ok  	github.com/ashadashraf/ride-hail-app/internal/application/dispatch/candidate/ranking	0.463s
+?   	github.com/ashadashraf/ride-hail-app/internal/application/dispatch/candidate/stage	[no test files]
+?   	github.com/ashadashraf/ride-hail-app/internal/application/dispatch/discovery/contract	[no test files]
+?   	github.com/ashadashraf/ride-hail-app/internal/application/dispatch/discovery/density	[no test files]
+ok  	github.com/ashadashraf/ride-hail-app/internal/application/dispatch/discovery/expansion	1.236s
+?   	github.com/ashadashraf/ride-hail-app/internal/application/dispatch/discovery/lookup	[no test files]
+?   	github.com/ashadashraf/ride-hail-app/internal/application/dispatch/discovery/pipeline	[no test files]
+?   	github.com/ashadashraf/ride-hail-app/internal/application/dispatch/discovery/policy	[no test files]
+ok  	github.com/ashadashraf/ride-hail-app/internal/application/dispatch/discovery/profile	0.460s
+?   	github.com/ashadashraf/ride-hail-app/internal/application/dispatch/discovery/refinement	[no test files]
+ok  	github.com/ashadashraf/ride-hail-app/internal/application/dispatch/discovery/search	0.515s
+?   	github.com/ashadashraf/ride-hail-app/internal/application/dispatch/discovery/selector	[no test files]
+ok  	github.com/ashadashraf/ride-hail-app/internal/application/dispatch/discovery/strategy	0.808s
+ok  	github.com/ashadashraf/ride-hail-app/internal/application/dispatch/routing	0.440s
+?   	github.com/ashadashraf/ride-hail-app/internal/application/driver	[no test files]
+?   	github.com/ashadashraf/ride-hail-app/internal/application/events	[no test files]
+ok  	github.com/ashadashraf/ride-hail-app/internal/application/identity	0.482s
+ok  	github.com/ashadashraf/ride-hail-app/internal/application/locality	0.462s
+ok  	github.com/ashadashraf/ride-hail-app/internal/application/location	1.290s
+?   	github.com/ashadashraf/ride-hail-app/internal/application/matching	[no test files]
+ok  	github.com/ashadashraf/ride-hail-app/internal/application/occupancy	0.937s
+ok  	github.com/ashadashraf/ride-hail-app/internal/application/surge	0.411s
+?   	github.com/ashadashraf/ride-hail-app/internal/bootstrap	[no test files]
+ok  	github.com/ashadashraf/ride-hail-app/internal/bootstrap/builders	0.760s
+ok  	github.com/ashadashraf/ride-hail-app/internal/config	0.492s
+?   	github.com/ashadashraf/ride-hail-app/internal/domain/driver	[no test files]
+?   	github.com/ashadashraf/ride-hail-app/internal/domain/errors	[no test files]
+ok  	github.com/ashadashraf/ride-hail-app/internal/domain/events	0.479s
+ok  	github.com/ashadashraf/ride-hail-app/internal/domain/locality	0.467s
+ok  	github.com/ashadashraf/ride-hail-app/internal/domain/location	0.435s
+ok  	github.com/ashadashraf/ride-hail-app/internal/domain/occupancy	0.468s
+?   	github.com/ashadashraf/ride-hail-app/internal/domain/outbox	[no test files]
+ok  	github.com/ashadashraf/ride-hail-app/internal/domain/ride	1.179s
+ok  	github.com/ashadashraf/ride-hail-app/internal/domain/surgepolicy	0.577s
+--- FAIL: TestOfficialSDKAppCheckProjectNumberContract (0.07s)
+    appcheck_test.go:35: google: could not find default credentials. See https://cloud.google.com/docs/authentication/external/set-up-adc for more information
+FAIL
+FAIL	github.com/ashadashraf/ride-hail-app/internal/infrastructure/firebase	3.970s
+ok  	github.com/ashadashraf/ride-hail-app/internal/infrastructure/geo	0.294s
+ok  	github.com/ashadashraf/ride-hail-app/internal/infrastructure/kafka	0.425s
+?   	github.com/ashadashraf/ride-hail-app/internal/infrastructure/logger	[no test files]
+?   	github.com/ashadashraf/ride-hail-app/internal/infrastructure/memory	[no test files]
+ok  	github.com/ashadashraf/ride-hail-app/internal/infrastructure/observability	0.189s
+ok  	github.com/ashadashraf/ride-hail-app/internal/infrastructure/outbox	3.348s
+ok  	github.com/ashadashraf/ride-hail-app/internal/infrastructure/postgres	0.856s
+ok  	github.com/ashadashraf/ride-hail-app/internal/infrastructure/realtime	4.367s
+ok  	github.com/ashadashraf/ride-hail-app/internal/infrastructure/redis	1.536s
+?   	github.com/ashadashraf/ride-hail-app/internal/infrastructure/redis/scripts	[no test files]
+?   	github.com/ashadashraf/ride-hail-app/internal/ports	[no test files]
+?   	github.com/ashadashraf/ride-hail-app/internal/shared/geo	[no test files]
+?   	github.com/ashadashraf/ride-hail-app/internal/testsupport/firebasefixture	[no test files]
+?   	github.com/ashadashraf/ride-hail-app/internal/testsupport/identityfixture	[no test files]
+ok  	github.com/ashadashraf/ride-hail-app/internal/transport/http	1.129s
+ok  	github.com/ashadashraf/ride-hail-app/internal/transport/http/handlers	1.387s
+FAIL
